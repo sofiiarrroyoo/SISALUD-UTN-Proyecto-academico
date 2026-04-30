@@ -1,0 +1,25 @@
+{
+  "name": "2026-1c-ma-tn-grupo-06",
+  "version": "1.0.0",
+  "description": "- Integrante 1: Sofia Arroyo\r - Integrante 2: Joaquin Bidart\r - Integrante 3: Bruno Dipietro\r - Integrante 4: Joaquin Santa Cruz \r - Integrante 5: Ignacio Joaquin Quiroga",
+  "homepage": "https://github.com/ddso-utn/2026-1C-MA-TN-grupo-06#readme",
+  "bugs": {
+    "url": "https://github.com/ddso-utn/2026-1C-MA-TN-grupo-06/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddso-utn/2026-1C-MA-TN-grupo-06.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "zod": "^4.4.1"
+  }
+}
