@@ -14,3 +14,6 @@
 - `main` : rama principal, donde entregamos el proyecto
 - `Entrega #` : rama donde trabajamos cada entrega, para luego mergear a main
 - `feature/nombreFeature`: donde trabajamos cada funcionalidad por separado, para luego mergear a la branch de entrega correspondiente
+
+## Diagrama De Clases
+![Diagrama de clases](./Sweet Medical.png)
