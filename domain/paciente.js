@@ -1,8 +1,10 @@
-export class Paciente{
-    constructor(nombre, plan){
-        this.nombre=nombre
-        this.plan=plan
-        this.turnos=[]
+import { Usuario } from "./usuario.js";
+
+export class Paciente extends Usuario {
+    constructor(id, nombre, apellido, email, plan){
+        super(id, nombre, apellido, email)
+        this.plan = plan
+        this.turnos = []
     }
 }
 
@@ -36,6 +38,6 @@ let coberturasPremium = [new Cobertura("cardiologia", total), new Cobertura("oto
 
 let osdePremium = new Plan(coberturasPremium)
 
-let pacientePrueba = new Paciente("Pepe", osdePremium)
+let pacientePrueba = new Paciente("1", "Pepe", "Perez", "pepe@example.com", osdePremium)
 
 
