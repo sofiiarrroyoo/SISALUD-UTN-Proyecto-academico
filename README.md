@@ -8,3 +8,9 @@
 
 ### Enunciados
 - [Pre-entrega](https://docs.google.com/document/d/1Ytqtm7hJdTK3DPiv-6Z5EkwqWf8UeKy5c9B6Nkj0tCY/edit?usp=sharing)
+
+
+## Git flow
+- `main` : rama principal, donde entregamos el proyecto
+- `Entrega #` : rama donde trabajamos cada entrega, para luego mergear a main
+- `feature/nombreFeature`: donde trabajamos cada funcionalidad por separado, para luego mergear a la branch de entrega correspondiente
