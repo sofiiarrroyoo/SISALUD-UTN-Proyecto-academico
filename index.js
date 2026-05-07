@@ -18,6 +18,11 @@ app.get("/health", (req, res) => {
 app.post("/turnos", TurnosController.crearTurno)
 app.get("/turnos", TurnosController.verTurnos)
 
+app.put("/pacientes/:pacienteId/turnos/:turnoId/reservar", TurnosController.reservarTurno);
+app.put("/pacientes/:pacienteId/turnos/:turnoId/cancelar", TurnosController.cancelarTurnoPaciente);
+
+app.put("/medicos/:medicoId/turnos/:turnoId/cancelar", TurnosController.cancelarTurnoMedico);
+
 
 app.listen(3000, () => {
     console.log("Servidor corriendo en puerto 3000")
