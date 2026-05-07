@@ -30,6 +30,7 @@ export class TipoCobertura{
 
 
 //Ejemplo de instanciaciones
+/*
 let total = new TipoCobertura(100)
 let parcial50 = new TipoCobertura(50)
 let ninguna = new TipoCobertura(0)
@@ -39,5 +40,5 @@ let coberturasPremium = [new Cobertura("cardiologia", total), new Cobertura("oto
 let osdePremium = new Plan(coberturasPremium)
 
 let pacientePrueba = new Paciente("1", "Pepe", "Perez", "pepe@example.com", osdePremium)
-
+*/
 

@@ -1,0 +1,55 @@
+import {remove} from "lodash-es";
+import {MedicoInexistente} from "../excepciones/excepcionesMedicos.js";
+import { Medico } from "../domain/Medico.js";
+
+
+export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com", ["cardiologia"])
+export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com", ["odontologia"])
+
+export const MedicosRepository = {
+  medicos: [medicoPrueba, medicoPrueba2],
+
+  agregarMedico(medico){
+    medico.id = this.obtenerSiguienteId()
+    this.medicos.push(medico);
+    return medico
+  },
+
+  listar(){
+    return this.medicos;
+  },
+
+  obtenerMedicoPorId(id){
+    const medico = this.medicos.find(p => p.id === id);
+    if(!medico){
+      throw new MedicoInexistente(id)
+    }
+    return medico;
+  },
+
+  guardarMedico(medicoActualizado){
+    remove(this.medicos, p => p.id === medicoActualizado.id)
+    this.medicos.push(medicoActualizado);
+    return medicoActualizado
+  },
+
+  buscarMedicoPorIdTurno(turnoId) {
+    const medicoEncontrado = this.medicos.find(medico => 
+      medico.turnos.some(turno => turno.id === turnoId)
+    );
+
+    if (!medicoEncontrado) {
+      throw new MedicoInexistente(`No se encontró ningún médico asociado al turno con ID ${turnoId}`);
+    }
+
+    return medicoEncontrado;
+  },
+
+  borrar(medico){
+    remove(this.medicos, p => p.nombre === medico.nombre);
+  },
+
+  obtenerSiguienteId() { //TODO en una DB real no es necesario
+    return (this.medicos[this.medicos.length - 1]?.id || 0) + 1;
+  }
+}
