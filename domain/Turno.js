@@ -8,6 +8,7 @@ export class Turno {
         this.hora = hora
         this.monto = monto
         this.especialidad = especialidad
+        this.posibleFecha = fecha //por default para no tirar errores con el cambio de fecha
         
         this.estadoActual = Estado.DISPONIBLE //siempre disponible x consigna
         this.historialEstados = []

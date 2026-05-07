@@ -31,6 +31,90 @@ const deTurnoRest = (turnoRest) => {
   }
 };
 
+//unifico con una funcion que recibe los metodos relevante segun medico/paciente para evitar repeticion de codigo
+const procesarCancelacion = (res, turnoId, obtenerActor, validarPertenencia, mensajeCancelacion, ClaseErrorActor) => {
+  try {
+    const actor = obtenerActor(); 
+    const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+
+    if (turno.estadoActual !== Estado.RESERVADO || !validarPertenencia(turno, actor)) {
+      console.log("estadoActual:" + turno.estadoActual);
+      throw new TurnoInvalido("El turno no se encuentra reservado o no pertenece a este usuario");
+    }
+
+    turno.cambiarEstado(Estado.CANCELADO, actor, mensajeCancelacion);
+    return res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
+
+    } catch (error) {
+        if (error instanceof TurnoInexistente) {
+            return res.status(404).json({ error: error.message });
+        } else if (error instanceof TurnoInvalido) {
+            return res.status(400).json({ error: error.message });
+        } else if (error instanceof ClaseErrorActor) {  //aca atrapa el pacienteInexistente o medicoInexistente segun quien lo haya llamdo
+            return res.status(400).json({ error: error.message });
+        } else {
+            console.error(error);
+            return res.status(500).json({ error: "Error interno del servidor" });
+        }
+    }
+};
+
+const procesarModificacion = (res, turnoId, nuevaFecha, obtenerActor, validarPertenencia, mensaje, ClaseErrorActor) => {
+  try {
+    const actor = obtenerActor(); 
+    const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+
+    if (turno.estadoActual !== Estado.RESERVADO || !validarPertenencia(turno, actor)) {
+      console.log("estadoActual:" + turno.estadoActual);
+      throw new TurnoInvalido("El turno no se encuentra reservado o no pertenece a este usuario");
+    }
+
+    turno.posibleFecha = nuevaFecha
+
+    return res.status(200).json({ mensaje: 'Solicitud de cambio de turno enviada exitosamente' });
+
+    } catch (error) {
+        if (error instanceof TurnoInexistente) {
+            return res.status(404).json({ error: error.message });
+        } else if (error instanceof TurnoInvalido) {
+            return res.status(400).json({ error: error.message });
+        } else if (error instanceof ClaseErrorActor) {  //aca atrapa el pacienteInexistente o medicoInexistente segun quien lo haya llamdo
+            return res.status(400).json({ error: error.message });
+        } else {
+            console.error(error);
+            return res.status(500).json({ error: "Error interno del servidor" });
+        }
+    }
+};
+
+const aceptarModificacion = (res, turnoId, obtenerActor, validarPertenencia, mensajeCancelacion, ClaseErrorActor) => {
+  try {
+    const actor = obtenerActor(); 
+    const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+
+    if (turno.estadoActual !== Estado.RESERVADO || !validarPertenencia(turno, actor)) {
+      console.log("estadoActual:" + turno.estadoActual);
+      throw new TurnoInvalido("El turno no se encuentra reservado o no pertenece a este usuario");
+    }
+
+    turno.fecha = turno.posibleFecha
+
+    return res.status(200).json({ mensaje: 'Solicitud de cambio de turno aceptada exitosamente' });
+
+    } catch (error) {
+        if (error instanceof TurnoInexistente) {
+            return res.status(404).json({ error: error.message });
+        } else if (error instanceof TurnoInvalido) {
+            return res.status(400).json({ error: error.message });
+        } else if (error instanceof ClaseErrorActor) {  //aca atrapa el pacienteInexistente o medicoInexistente segun quien lo haya llamdo
+            return res.status(400).json({ error: error.message });
+        } else {
+            console.error(error);
+            return res.status(500).json({ error: "Error interno del servidor" });
+        }
+    }
+};
+
 export const TurnosController = {
 
   //TO DO: hacer periodico esto
@@ -100,69 +184,100 @@ export const TurnosController = {
   },
 
   cancelarTurnoPaciente(req, res) {
-    try {
-      const turnoId = parseInt(req.params.turnoId);
-      const pacienteId = parseInt(req.params.pacienteId);
-      const motivo = req.body.motivo;
+    const turnoId = parseInt(req.params.turnoId);
+    const pacienteId = parseInt(req.params.pacienteId);
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
-      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
-
-      if (turno.estadoActual !== Estado.RESERVADO || turno.paciente.id !== pacienteId) {
-        console.log("estadoActual:" + turno.estadoActual)
-        throw new TurnoInvalido("El turno no se encuentra reservado para este cliente");
-      }
-
-      turno.cambiarEstado(Estado.CANCELADO, paciente, "Reserva cancelada por el paciente");
-
-      res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
-
-    } catch (error) {
-      if (error instanceof TurnoInexistente) {
-        res.status(404).json({ error: error.message });
-      } else if (error instanceof TurnoInvalido || error.message.includes("anticipación")) {
-        res.status(400).json({ error: error.message });
-      } else if(error instanceof PacienteInexistente){
-        res.status(400).json({ error: error.message });
-      }
-      else {
-        console.error(error);
-        res.status(500).json({ error: "Error interno del servidor" });
-      }
-    }
+    procesarCancelacion(
+      res,
+      turnoId,
+      () => PacientesRepository.obtenerPacientePorId(pacienteId),    // Como obtener al actor (medio/paciente)
+      (turno) => turno.paciente.id === pacienteId,                   // Como validar que le pertenece el turno
+      "Reserva cancelada por el paciente",                           // Mensaje de estado
+      PacienteInexistente                                            // Que error atrapar
+    );
   },
-  
+
   cancelarTurnoMedico(req, res) {
-    try {
-      const turnoId = parseInt(req.params.turnoId);
-      const medicoId = parseInt(req.params.medicoId);
-      const motivo = req.body.motivo;
+    const turnoId = parseInt(req.params.turnoId);
+    const medicoId = parseInt(req.params.medicoId);
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
-      const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
+    procesarCancelacion(
+      res,
+      turnoId,
+      () => MedicosRepository.obtenerMedicoPorId(medicoId),         
+      (turno, medico) => medico.turnos.some(turno => turno.id === turnoId), 
+      "Reserva cancelada por el medico",                             
+      MedicoInexistente                                             
+    );
+  },
 
-      if (turno.estadoActual !== Estado.RESERVADO || !(medico.turnos.some(turno => turno.id === turnoId))) {
-        console.log("estadoActual:" + turno.estadoActual)
-        throw new TurnoInvalido("El turno no se encuentra reservado para este medico");
-      }
+  marcarComoRealizado(req, res){
+    const turnoId = parseInt(req.params.turnoId);
+    const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+    const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId)
+    
+    medico.marcarTurnoRealizado(turno)
+    res.status(204).json({ mensaje: "realizado" }); //agregue el .json porque sino postman no me mostraba la respuesta 204
+  },
 
-      turno.cambiarEstado(Estado.CANCELADO, medico, "Reserva cancelada por el paciente");
+  modificarFechaPaciente(req, res) {
+    const turnoId = parseInt(req.params.turnoId);
+    const pacienteId = parseInt(req.params.pacienteId);
+    const nuevaFecha = req.body.nuevaFecha
 
-      res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
+    procesarModificacion(
+      res,
+      turnoId,
+      nuevaFecha,
+      () => PacientesRepository.obtenerPacientePorId(pacienteId),    // Como obtener al actor (medio/paciente)
+      (turno) => turno.paciente.id === pacienteId,                   // Como validar que le pertenece el turno
+      "Peticion de modificacion de fecha por el paciente",           // Mensaje de estado
+      PacienteInexistente                                            // Que error atrapar
+    );
+  },
 
-    } catch (error) {
-      if (error instanceof TurnoInexistente) {
-        res.status(404).json({ error: error.message });
-      } else if (error instanceof TurnoInvalido || error.message.includes("anticipación")) {
-        res.status(400).json({ error: error.message });
-      } else if(error instanceof MedicoInexistente){
-        res.status(400).json({ error: error.message });
-      }
-      else {
-        console.error(error);
-        res.status(500).json({ error: "Error interno del servidor" });
-      }
-    }
+  modificarFechaMedico(req, res) {
+    const turnoId = parseInt(req.params.turnoId);
+    const medicoId = parseInt(req.params.medicoId);
+    const nuevaFecha = req.body.nuevaFecha
+
+    procesarModificacion(
+      res,
+      turnoId,
+      nuevaFecha,
+      () => MedicosRepository.obtenerMedicoPorId(medicoId),         
+      (turno, medico) => medico.turnos.some(turno => turno.id === turnoId), 
+      "Peticion de modificacion de fecha por el medico",                             
+      MedicoInexistente                                             
+    );
+  },
+
+
+  aceptarCambioFechaMedico(req,res){
+    const turnoId = parseInt(req.params.turnoId);
+    const medicoId = parseInt(req.params.medicoId);
+
+    aceptarModificacion(
+      res,
+      turnoId,
+      () => MedicosRepository.obtenerMedicoPorId(medicoId),         
+      (turno, medico) => medico.turnos.some(turno => turno.id === turnoId), 
+      "Cambio de fecha aceptado por medico",                             
+      MedicoInexistente                                             
+    );
+  },
+
+  aceptarCambioFechaPaciente(req,res){
+    const turnoId = parseInt(req.params.turnoId);
+    const pacienteId = parseInt(req.params.pacienteId);
+
+    aceptarModificacion(
+      res,
+      turnoId,
+      () => PacientesRepository.obtenerPacientePorId(pacienteId),   
+      (turno) => turno.paciente.id === pacienteId,                  
+      "Cambio de fecha aceptado por el paciente",        
+      PacienteInexistente                                              
+    );
   }
-
 };

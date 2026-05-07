@@ -33,6 +33,18 @@ export const MedicosRepository = {
     return medicoActualizado
   },
 
+  buscarMedicoPorIdTurno(turnoId) {
+    const medicoEncontrado = this.medicos.find(medico => 
+      medico.turnos.some(turno => turno.id === turnoId)
+    );
+
+    if (!medicoEncontrado) {
+      throw new MedicoInexistente(`No se encontró ningún médico asociado al turno con ID ${turnoId}`);
+    }
+
+    return medicoEncontrado;
+  },
+
   borrar(medico){
     remove(this.medicos, p => p.nombre === medico.nombre);
   },
