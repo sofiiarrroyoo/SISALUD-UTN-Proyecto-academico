@@ -24,16 +24,9 @@ export class Turno {
         this.paciente = paciente
     }
 
+    estaDisponible(){
+        return this.estadoActual === Estado.DISPONIBLE
+    }
+
 } 
 
-// --- MINI TEST ---
-/*
-console.log("PROBANDO TURNO.JS");
-const miPrueba = new Turno('2026-05-15', '14:00', 5000, 'Cardiología');
-
-console.log("Estado inicial:", miPrueba.estadoActual); // DISPONIBLE
-
-miPrueba.cambiarEstado(Estado.RESERVADO, "Sofi", "Reserva de prueba");
-console.log("Nuevo estado:", miPrueba.estadoActual);
-console.log("Historial registrado:", miPrueba.historialEstados.length);
-*/

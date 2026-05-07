@@ -1,6 +1,7 @@
 import {remove} from "lodash-es";
 import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
+import { Estado } from "../domain/EstadoTurno.js"
 
 export const TurnosRepository = {
   turnos: [],
@@ -35,5 +36,58 @@ export const TurnosRepository = {
 
   obtenerSiguienteId() { //TODO en una DB real no es necesario
     return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
+  },
+
+  //busqueda turnos
+  obtenerTodos() {
+    return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
+  },
+
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+    let turnos = this.obtenerTodos()
+
+    if (filtros.medicoId !== undefined) {
+      turnos = turnos.filter(t => t.medico.id === filtros.medicoId)
+    }
+
+    if (filtros.sedeId !== undefined) {
+      turnos = turnos.filter(t => t.sedeId === filtros.sedeId)
+    }
+
+    if (filtros.fechaDesde !== undefined) {
+      const desde = new Date(filtros.fechaDesde)
+      turnos = turnos.filter(t => t.fechaHora >= desde)
+    }
+
+    if (filtros.fechaHasta !== undefined) {
+      const hasta = new Date(filtros.fechaHasta)
+      turnos = turnos.filter(t => t.fechaHora <= hasta)
+    }
+
+    if (filtros.especialidad !== undefined) {
+      const normalizada = filtros.especialidad.trim().toLowerCase()
+      turnos = turnos.filter(t => t.especialidad.trim().toLowerCase() === normalizada)
+    }
+
+
+    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
+
+    const inicio = (numeroPagina - 1) * limitePorPagina
+    const fin = inicio + limitePorPagina
+
+    return {
+        turnos: turnos.slice(inicio, fin),
+        totalTurnos: turnos.length
+    }
+  },
+
+  ordenar(turnos, ordenarPor = "fecha", orden = "asc") {
+    const factor = orden === "desc" ? -1 : 1
+
+    return [...turnos].sort((a, b) => {
+      if (ordenarPor === "costo") return (a.monto - b.monto) * factor
+      return (new Date(a.fecha) - new Date(b.fecha)) * factor
+    })
   }
+
 }

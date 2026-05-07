@@ -279,5 +279,50 @@ export const TurnosController = {
       "Cambio de fecha aceptado por el paciente",        
       PacienteInexistente                                              
     );
+  },
+
+  buscarTurnos(req, res) {
+    const {
+      medicoId,
+      especialidad,
+      practica,
+      sedeId,
+      fechaDesde,
+      fechaHasta,
+      ordenarPor,
+      orden,
+      pagina = 1,
+      limite = 10
+    } = req.query
+
+    const numeroPagina = parseInt(pagina)
+    const limitePorPagina = parseInt(limite)
+
+    try {
+      if (isNaN(numeroPagina) || numeroPagina < 1) {
+        throw new TurnoInvalido("El número de página no es válido")
+      }
+
+      if (isNaN(limitePorPagina) || limitePorPagina < 1) {
+        throw new TurnoInvalido("El límite por página no es válido")
+      }
+
+      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
+
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros)
+
+      return res.status(200).json({
+        turnos: resultado.turnos.map(aTurnoRest),
+        totalTurnos: resultado.totalTurnos
+      })
+
+    } catch (error) {
+      if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message })
+      }
+      console.error(error)
+      return res.status(500).json({ error: "Error interno del servidor" })
+    }
   }
 };
