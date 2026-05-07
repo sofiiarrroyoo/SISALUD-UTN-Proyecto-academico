@@ -1,5 +1,6 @@
 import express from "express"
 import { TurnosController } from "../controllers/turnosController.js"
+import swaggerJSDoc from "swagger-jsdoc"
 
 const router = express.Router()
 
