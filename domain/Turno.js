@@ -1,6 +1,7 @@
 import { EstadoTurno, Estado } from "./EstadoTurno.js"
 
 export class Turno {     
+    id;
     constructor(fecha, hora, monto, especialidad){
         this.fecha = fecha
         this.hora = hora
