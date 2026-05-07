@@ -26,5 +26,8 @@
     "yaml": "^2.8.4",
     "zod": "^4.4.1"
   },
-  "keywords": []
+  "keywords": [],
+  "devDependencies": {
+    "vitest": "^4.1.5"
+  }
 }

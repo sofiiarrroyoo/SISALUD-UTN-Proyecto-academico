@@ -1,4 +1,4 @@
-import express from "express"
+/*import express from "express"
 import { TurnosController } from "./controllers/turnosController.js"
 
 import bodyParser from "body-parser";
@@ -17,6 +17,7 @@ app.get("/health", (req, res) => {
 
 app.post("/turnos", TurnosController.crearTurno)
 app.get("/turnos", TurnosController.verTurnos)
+app.get("/turnos/buscar", TurnosController.buscarTurnos)
 
 app.put("/pacientes/:pacienteId/turnos/:turnoId/reservar", TurnosController.reservarTurno); //es como que "actualizo el turno"
 app.put("/pacientes/:pacienteId/turnos/:turnoId/cancelar", TurnosController.cancelarTurnoPaciente);
@@ -33,4 +34,18 @@ app.patch("/medicos/:medicoId/turnos/:turnoId/aceptarModificacion", TurnosContro
 
 app.listen(3000, () => {
     console.log("Servidor corriendo en puerto 3000")
-})
+})*/
+
+import express from "express"
+import bodyParser from "body-parser"
+import router from "./routes/router.js"
+
+const app = express()
+
+app.use(bodyParser.json())
+
+app.get("/health", (req, res) => res.json({ status: "ok" }))
+
+app.use('/', router)
+
+app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"))
