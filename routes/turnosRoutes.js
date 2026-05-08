@@ -7,6 +7,7 @@ const router = express.Router()
 //GET
 router.route('/').get((req, res) => TurnosController.verTurnos(req, res))
 router.route('/buscar').get((req, res) => TurnosController.buscarTurnos(req, res))
+
 //POST
 router.route('/').post((req, res) => TurnosController.crearTurno(req, res))
 //PUT
