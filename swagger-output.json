@@ -11,7 +11,7 @@
     "http"
   ],
   "paths": {
-    "/": {
+    "/turnos/": {
       "get": {
         "description": "",
         "responses": {
@@ -32,7 +32,7 @@
         }
       }
     },
-    "/buscar": {
+    "/turnos/buscar": {
       "get": {
         "description": "",
         "parameters": [
@@ -100,25 +100,7 @@
         }
       }
     },
-    "/{turnoId}": {
-      "patch": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
+    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
       "put": {
         "description": "",
         "parameters": [
@@ -151,7 +133,7 @@
         }
       }
     },
-    "/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
+    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
       "put": {
         "description": "",
         "parameters": [
@@ -175,7 +157,7 @@
         }
       }
     },
-    "/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
+    "/turnos/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
       "put": {
         "description": "",
         "parameters": [
@@ -199,7 +181,25 @@
         }
       }
     },
-    "/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
+    "/turnos/{turnoId}": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -235,7 +235,7 @@
         }
       }
     },
-    "/medicos/{medicoId}/turnos/{turnoId}/modificar": {
+    "/turnos/medicos/{medicoId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -271,7 +271,7 @@
         }
       }
     },
-    "/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion": {
+    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion": {
       "patch": {
         "description": "",
         "parameters": [
@@ -295,7 +295,7 @@
         }
       }
     },
-    "/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
+    "/turnos/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
       "patch": {
         "description": "",
         "parameters": [
