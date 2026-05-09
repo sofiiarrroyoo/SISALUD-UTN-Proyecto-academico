@@ -51,5 +51,39 @@ export const MedicosRepository = {
 
   obtenerSiguienteId() { //TODO en una DB real no es necesario
     return (this.medicos[this.medicos.length - 1]?.id || 0) + 1;
+  },
+
+  // Disponibilidades
+  agregarDisponibilidad(medicoId, disponibilidad) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    medico.agregarDisponibilidad(disponibilidad);
+    return medico;
+  },
+
+  obtenerDisponibilidades(medicoId) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    return medico.obtenerDisponibilidades();
+  },
+
+  obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    return medico.obtenerDisponibilidadPorId(idDisponibilidad);
+  },
+
+  obtenerDisponibilidadPorDia(medicoId, dia) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    return medico.obtenerDisponibilidadPorDia(dia);
+  },
+
+  actualizarDisponibilidad(medicoId, idDisponibilidad, nuevosDatos) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    const disponibilidad = medico.actualizarDisponibilidad(idDisponibilidad, nuevosDatos);
+    return disponibilidad;
+  },
+
+  eliminarDisponibilidad(medicoId, idDisponibilidad) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    const disponibilidadEliminada = medico.eliminarDisponibilidad(idDisponibilidad);
+    return disponibilidadEliminada;
   }
 }

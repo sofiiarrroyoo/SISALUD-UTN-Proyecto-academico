@@ -1,11 +1,59 @@
 export class DisponibilidadHoraria {     
-    constructor(dia, horaInicio, horaFin){
+    constructor(id, dia, horaInicio, horaFin){
+        this.id = id
         this.dia = dia
         this.horaInicio = horaInicio
         this.horaFin = horaFin
-    } 
+    }
 
-} 
+    validar() {
+        if (!this.esValidoDia(this.dia)) {
+            throw new Error(`Día inválido: ${this.dia}`)
+        }
 
-const pruebaDia = new DisponibilidadHoraria('Lunes', '09:00', '18:00');
-console.log("Disponibilidad horaria creada:", pruebaDia.dia, pruebaDia.horaInicio, pruebaDia.horaFin);
+        this.validarHoras()
+        return true
+    }
+
+    validarHoras() {
+        const horaInicioNum = this.convertirHoraAMinutos(this.horaInicio)
+        const horaFinNum = this.convertirHoraAMinutos(this.horaFin)
+        
+        if (horaInicioNum >= horaFinNum) {
+            throw new Error("La hora de inicio debe ser menor a la hora de fin")
+        }
+        return true
+    }
+
+    convertirHoraAMinutos(hora) {
+        const [h, m] = hora.split(':').map(Number)
+        return h * 60 + m
+    }
+
+    esValidoDia(dia) {
+        const diasValidos = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+        return diasValidos.includes(dia)
+    }
+
+    solapaCon(otraDisponibilidad) {
+        if (this.dia !== otraDisponibilidad.dia) {
+            return false
+        }
+
+        const inicio1 = this.convertirHoraAMinutos(this.horaInicio)
+        const fin1 = this.convertirHoraAMinutos(this.horaFin)
+        const inicio2 = this.convertirHoraAMinutos(otraDisponibilidad.horaInicio)
+        const fin2 = this.convertirHoraAMinutos(otraDisponibilidad.horaFin)
+
+        return inicio1 < fin2 && inicio2 < fin1
+    }
+
+    obtenerInformacion() {
+        return {
+            id: this.id,
+            dia: this.dia,
+            horaInicio: this.horaInicio,
+            horaFin: this.horaFin
+        }
+    }
+}
