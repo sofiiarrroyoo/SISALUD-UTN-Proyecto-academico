@@ -7,5 +7,6 @@ router.route('/:pacienteId/turnos/:turnoId/reservar').put((req, res) => TurnosCo
 router.route('/:pacienteId/turnos/:turnoId/cancelar').put((req, res) => TurnosController.cancelarTurnoPaciente(req, res))
 router.route('/:pacienteId/turnos/:turnoId/modificar').patch((req, res) => TurnosController.modificarFechaPaciente(req, res))
 router.route('/:pacienteId/turnos/:turnoId/aceptarModificacion').patch((req, res) => TurnosController.aceptarCambioFechaPaciente(req, res))
+router.route('/:pacienteId/turnos').get((req,res)=>TurnosController.consultarHistorialPaciente(req,res))
 
 export default router
