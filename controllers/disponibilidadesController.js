@@ -1,6 +1,5 @@
 import { MedicosRepository } from "../repositories/medicosRepository.js";
-import { MedicoInexistente } from "../excepciones/excepcionesMedicos.js";
-import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesDisponibilidades.js";
+import { MedicoInexistente, SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesMedicos.js";
 import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
 
 const aDisponibilidadRest = (disponibilidad) => {
