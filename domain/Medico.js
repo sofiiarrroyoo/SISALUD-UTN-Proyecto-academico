@@ -1,6 +1,7 @@
 import { Estado } from "./EstadoTurno.js"
 import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesMedicos.js"
-
+import { Servicio, TipoServicio} from "./Servicio.js"
+import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
 export class Medico {
     turnos = [];
     constructor(id, nombre, apellido, email, especialidades = [], sedes = []) {
@@ -8,7 +9,7 @@ export class Medico {
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.especialidades = especialidades
+        this.servicios = []
         this.sedes = sedes
         this.disponibilidades = []
     }
@@ -87,4 +88,41 @@ export class Medico {
     agregarTurno(turno){
         this.turnos.push(turno)
     }
+
+    agregarServicio(servicio) {
+    const yaExiste = this.servicios.some(s => s.nombre === servicio.nombre && s.tipo === servicio.tipo)
+    if (yaExiste) {
+        throw new ServicioYaExistente(servicio.nombre, servicio.tipo)
+    }
+    this.servicios.push(servicio)
+    return servicio
+}
+
+eliminarServicio(idServicio) {
+    const index = this.servicios.findIndex(s => s.id === idServicio)
+    if (index === -1) {
+        throw new ServicioInexistente(idServicio)
+    }
+    return this.servicios.splice(index, 1)[0]
+}
+
+actualizarServicio(idServicio, datos) {
+    const servicio = this.obtenerServicioPorId(idServicio)
+    if (datos.nombre) servicio.nombre = datos.nombre
+    if (datos.tipo) servicio.tipo = datos.tipo
+    return servicio
+}
+
+obtenerServicios() {
+    return this.servicios
+}
+
+obtenerServicioPorId(id) {
+    const servicio = this.servicios.find(s => s.id === id)
+    if (!servicio) {
+        throw new ServicioInexistente(id)
+    }
+    return servicio
+}
+
 }
