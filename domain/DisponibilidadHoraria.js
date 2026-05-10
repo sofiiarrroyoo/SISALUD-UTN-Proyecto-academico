@@ -31,7 +31,8 @@ export class DisponibilidadHoraria {
     }
 
     esValidoDia(dia) {
-        const diasValidos = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+        const diasValidos = ['Lunes', 'Martes', 'Miércoles','Miercoles', 'Jueves', 'Viernes', 'Sábado','Sabado', 'Domingo',
+            'lunes', 'martes', 'miércoles', 'miercoles','jueves', 'viernes', 'sábado', 'sabado','domingo']
         return diasValidos.includes(dia)
     }
 

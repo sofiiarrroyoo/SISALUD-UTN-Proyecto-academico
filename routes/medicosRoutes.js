@@ -1,6 +1,6 @@
 import express from "express"
 import { TurnosController } from "../controllers/turnosController.js"
-
+import { DisponibilidadesController } from "../controllers/disponibilidadesController.js"
 const router = express.Router()
 
 router.route('/:medicoId/turnos/:turnoId/cancelar').put((req, res) => TurnosController.cancelarTurnoMedico(req, res))
