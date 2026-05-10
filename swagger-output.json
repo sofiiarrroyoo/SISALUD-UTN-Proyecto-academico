@@ -100,7 +100,25 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
+    "/turnos/{turnoId}": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
       "put": {
         "description": "",
         "parameters": [
@@ -133,7 +151,7 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
+    "/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
       "put": {
         "description": "",
         "parameters": [
@@ -157,49 +175,7 @@
         }
       }
     },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
-      "put": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "medicoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/turnos/{turnoId}": {
-      "patch": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
+    "/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -235,7 +211,31 @@
         }
       }
     },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/modificar": {
+    "/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -271,31 +271,7 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion": {
-      "patch": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "pacienteId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
+    "/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
       "patch": {
         "description": "",
         "parameters": [
@@ -315,6 +291,146 @@
         "responses": {
           "default": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/disponibilidades": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/disponibilidades/dia/{dia}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "dia",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/disponibilidades/{idDisponibilidad}": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "idDisponibilidad",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "idDisponibilidad",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       }
