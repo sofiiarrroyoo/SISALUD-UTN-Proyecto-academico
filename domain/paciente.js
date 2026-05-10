@@ -1,8 +1,9 @@
-import { Usuario } from "./usuario.js";
-
-export class Paciente extends Usuario {
+export class Paciente{
     constructor(id, nombre, apellido, email, plan){
-        super(id, nombre, apellido, email)
+        this.id = id;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.email = email;
         this.plan = plan
         this.turnos = []
     }

@@ -1,11 +1,13 @@
-import { Usuario } from "./Usuario.js"
 import { Estado } from "./EstadoTurno.js"
 import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesMedicos.js"
 
-export class Medico extends Usuario {
+export class Medico {
     turnos = [];
     constructor(id, nombre, apellido, email, especialidades = [], sedes = []) {
-        super(id, nombre, apellido, email)
+        this.id = id;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.email = email;
         this.especialidades = especialidades
         this.sedes = sedes
         this.disponibilidades = []

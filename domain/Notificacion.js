@@ -1,12 +1,14 @@
 export class Notificacion {
-  constructor(id, mensaje, fecha = new Date()) {
-    this.id = id;
-    this.mensaje = mensaje;
-    this.fecha = fecha;
-    this.leida = false;
-  }
+    constructor(id, destinatario, remitente, mensaje) {
+        this.id = id;
+        this.destinatario = destinatario;
+        this.remitente = remitente;
+        this.mensaje = mensaje;
+        this.fechaHoraCreacion = new Date();
+        this.leida = false;
+    }
 
-  marcarComoLeida() {
-    this.leida = true;
-  }
+    marcarComoLeida() {
+        this.leida = true;
+    }
 }
