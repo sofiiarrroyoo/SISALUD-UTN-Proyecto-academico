@@ -100,7 +100,7 @@ paths:
           description: Turno marcado como realizado.
 
   # --- RESERVAS Y CANCELACIONES ---
-  /turnos/pacientes/{pacienteId}/turnos/{turnoId}/reservar:
+  /pacientes/{pacienteId}/turnos/{turnoId}/reservar:
     put:
       summary: Reservar un turno para un paciente
       tags: [Turnos]
@@ -121,7 +121,7 @@ paths:
         '404':
           description: Turno no encontrado.
 
-  /turnos/pacientes/{pacienteId}/turnos/{turnoId}/cancelar:
+  /pacientes/{pacienteId}/turnos/{turnoId}/cancelar:
     put:
       summary: Cancelar reserva (Paciente)
       tags: [Turnos]
@@ -138,7 +138,7 @@ paths:
         '200':
           description: Turno cancelado por el paciente.
 
-  /turnos/medicos/{medicoId}/turnos/{turnoId}/cancelar:
+  /medicos/{medicoId}/turnos/{turnoId}/cancelar:
     put:
       summary: Cancelar reserva (Médico)
       tags: [Turnos]
@@ -156,7 +156,7 @@ paths:
           description: Turno cancelado por el médico.
 
   # --- MODIFICACIONES DE FECHA ---
-  /turnos/pacientes/{pacienteId}/turnos/{turnoId}/modificar:
+  /pacientes/{pacienteId}/turnos/{turnoId}/modificar:
     patch:
       summary: Solicitar cambio de fecha (Paciente)
       tags: [Turnos]
@@ -178,7 +178,7 @@ paths:
         '200':
           description: Solicitud enviada.
 
-  /turnos/medicos/{medicoId}/turnos/{turnoId}/modificar:
+  /medicos/{medicoId}/turnos/{turnoId}/modificar:
     patch:
       summary: Proponer cambio de fecha (Médico)
       tags: [Turnos]
@@ -200,7 +200,7 @@ paths:
         '200':
           description: Propuesta enviada.
 
-  /turnos/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion:
+  /pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion:
     patch:
       summary: Aceptar cambio de fecha (Paciente)
       tags: [Turnos]
@@ -209,7 +209,7 @@ paths:
         '200':
           description: Cambio aceptado.
 
-  /turnos/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion:
+  /medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion:
     patch:
       summary: Aceptar cambio de fecha (Médico)
       tags: [Turnos]
