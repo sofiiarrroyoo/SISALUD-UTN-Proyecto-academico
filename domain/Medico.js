@@ -1,6 +1,6 @@
 import { Usuario } from "./Usuario.js"
 import { Estado } from "./EstadoTurno.js"
-import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesDisponibilidades.js"
+import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesMedicos.js"
 
 export class Medico extends Usuario {
     turnos = [];
