@@ -11,6 +11,9 @@ import { medicoPrueba } from "../repositories/medicosRepository.js";
 import { PacienteInexistente } from "../excepciones/excepcionesPacientes.js";
 import { MedicoInexistente } from "../excepciones/excepcionesMedicos.js";
 
+import { NotificacionesRepository } from "../repositories/notificacionesRepository.js";
+import { Notificacion } from "../domain/Notificacion.js";
+
 const aTurnoRest = (datosDelTurno) => {
   return {
     id: datosDelTurno.id,
@@ -32,7 +35,7 @@ const deTurnoRest = (turnoRest) => {
 };
 
 //unifico con una funcion que recibe los metodos relevante segun medico/paciente para evitar repeticion de codigo
-const procesarCancelacion = (res, turnoId, obtenerActor, validarPertenencia, mensajeCancelacion, ClaseErrorActor) => {
+const procesarCancelacion = (res, turnoId, obtenerActor, validarPertenencia, mensajeCancelacion, ClaseErrorActor, notificarContraparte) => {
   try {
     const actor = obtenerActor(); 
     const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
@@ -43,6 +46,11 @@ const procesarCancelacion = (res, turnoId, obtenerActor, validarPertenencia, men
     }
 
     turno.cambiarEstado(Estado.CANCELADO, actor, mensajeCancelacion);
+
+    if (notificarContraparte) {
+      notificarContraparte(turno, actor);
+    }
+
     return res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
 
     } catch (error) {
@@ -166,6 +174,13 @@ export const TurnosController = {
       turno.reservar(paciente)
       turno.cambiarEstado(Estado.RESERVADO, paciente, "Reserva realizada por el paciente");
 
+      const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId);
+      if (medico) {
+        const mensaje = `El paciente ${paciente.nombre} ha reservado un turno de ${turno.especialidad} para el ${turno.fecha} a las ${turno.hora}.`;
+        const nuevaNoti = new Notificacion(null, medico.id, "Sistema", mensaje);
+        NotificacionesRepository.agregarNotificacion(nuevaNoti);
+      }
+      
       res.status(200).json(aTurnoRest(turno));
 
     } catch (error) {
@@ -193,7 +208,14 @@ export const TurnosController = {
       () => PacientesRepository.obtenerPacientePorId(pacienteId),    // Como obtener al actor (medio/paciente)
       (turno) => turno.paciente.id === pacienteId,                   // Como validar que le pertenece el turno
       "Reserva cancelada por el paciente",                           // Mensaje de estado
-      PacienteInexistente                                            // Que error atrapar
+      PacienteInexistente,                                            // Que error atrapar
+      (turno, paciente) => {
+        const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId);
+        if (medico) {
+          const mensaje = `El paciente ${paciente.nombre} canceló su turno del ${turno.fecha}.`;
+          NotificacionesRepository.agregarNotificacion(new Notificacion(null, medico.id, "Sistema", mensaje));
+        }
+      }
     );
   },
 
@@ -207,7 +229,13 @@ export const TurnosController = {
       () => MedicosRepository.obtenerMedicoPorId(medicoId),         
       (turno, medico) => medico.turnos.some(turno => turno.id === turnoId), 
       "Reserva cancelada por el medico",                             
-      MedicoInexistente                                             
+      MedicoInexistente,
+      (turno, medico) => {
+        if (turno.paciente) {
+          const mensaje = `El médico ${medico.nombre} tuvo que cancelar su turno del ${turno.fecha}.`;
+          NotificacionesRepository.agregarNotificacion(new Notificacion(null, turno.paciente.id, "Sistema", mensaje));
+        }
+      }                                             
     );
   },
 
