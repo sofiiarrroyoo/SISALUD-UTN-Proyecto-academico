@@ -100,7 +100,25 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
+    "/turnos/{turnoId}": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/pacientes/{pacienteId}/turnos/{turnoId}/reservar": {
       "put": {
         "description": "",
         "parameters": [
@@ -133,7 +151,7 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
+    "/pacientes/{pacienteId}/turnos/{turnoId}/cancelar": {
       "put": {
         "description": "",
         "parameters": [
@@ -157,49 +175,7 @@
         }
       }
     },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
-      "put": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "medicoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/turnos/{turnoId}": {
-      "patch": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "turnoId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
+    "/pacientes/{pacienteId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -235,7 +211,55 @@
         }
       }
     },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/modificar": {
+    "/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "pacienteId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/turnos/{turnoId}/cancelar": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "turnoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/turnos/{turnoId}/modificar": {
       "patch": {
         "description": "",
         "parameters": [
@@ -271,12 +295,12 @@
         }
       }
     },
-    "/turnos/pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion": {
+    "/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
       "patch": {
         "description": "",
         "parameters": [
           {
-            "name": "pacienteId",
+            "name": "medicoId",
             "in": "path",
             "required": true,
             "type": "string"
@@ -295,8 +319,42 @@
         }
       }
     },
-    "/turnos/medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion": {
-      "patch": {
+    "/medicos/{medicoId}/disponibilidades": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/disponibilidades/dia/{dia}": {
+      "get": {
         "description": "",
         "parameters": [
           {
@@ -306,7 +364,53 @@
             "type": "string"
           },
           {
-            "name": "turnoId",
+            "name": "dia",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/medicos/{medicoId}/disponibilidades/{idDisponibilidad}": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "idDisponibilidad",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "medicoId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "idDisponibilidad",
             "in": "path",
             "required": true,
             "type": "string"

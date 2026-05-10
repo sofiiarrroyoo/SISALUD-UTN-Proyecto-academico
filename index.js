@@ -3,13 +3,15 @@ import bodyParser from "body-parser"
 import router from "./routes/router.js"
 import swaggerUi from 'swagger-ui-express'
 import { readFileSync } from 'fs'
+import { parse } from 'yaml' // Importamos parse de yaml
 
-const swaggerFile = JSON.parse(readFileSync('./swagger-output.json'))
+const spec = parse(readFileSync('./docs.yaml', 'utf-8'))
 
 const app = express()
 
 app.use(bodyParser.json())
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile))
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec))
 
 app.get("/health", (req, res) => res.json({ status: "ok" }))
 

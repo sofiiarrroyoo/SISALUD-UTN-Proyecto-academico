@@ -1,0 +1,302 @@
+openapi: 3.0.0
+info:
+  title: Sweet Medical API
+  version: 1.0.0
+  description: API para la gestión de turnos médicos y notificaciones.
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor local
+
+paths:
+  # --- ENDPOINTS DE TURNOS ---
+  /turnos/:
+    get:
+      summary: Ver todos los turnos
+      tags: [Turnos]
+      responses:
+        '200':
+          description: Lista de turnos devuelta con éxito.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Turno'
+    post:
+      summary: Crear un nuevo turno médico
+      tags: [Turnos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoTurno'
+      responses:
+        '201':
+          description: Turno creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turno'
+        '400':
+          description: Turno inválido.
+
+  /turnos/buscar:
+    get:
+      summary: Buscar turnos con filtros y paginación
+      tags: [Turnos]
+      parameters:
+        - in: query
+          name: medicoId
+          schema: { type: string }
+        - in: query
+          name: especialidad
+          schema: { type: string }
+        - in: query
+          name: practica
+          schema: { type: string }
+        - in: query
+          name: sedeId
+          schema: { type: string }
+        - in: query
+          name: fechaDesde
+          schema: { type: string, format: date }
+        - in: query
+          name: fechaHasta
+          schema: { type: string, format: date }
+        - in: query
+          name: pagina
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limite
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Resultados de búsqueda.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  turnos:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Turno'
+                  totalTurnos:
+                    type: integer
+
+  /turnos/{turnoId}:
+    patch:
+      summary: Marcar un turno como realizado
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Turno marcado como realizado.
+
+  # --- RESERVAS Y CANCELACIONES ---
+  /pacientes/{pacienteId}/turnos/{turnoId}/reservar:
+    put:
+      summary: Reservar un turno para un paciente
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Reserva realizada con éxito.
+        '400':
+          description: El turno no está disponible o el paciente no existe.
+        '404':
+          description: Turno no encontrado.
+
+  /pacientes/{pacienteId}/turnos/{turnoId}/cancelar:
+    put:
+      summary: Cancelar reserva (Paciente)
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Turno cancelado por el paciente.
+
+  /medicos/{medicoId}/turnos/{turnoId}/cancelar:
+    put:
+      summary: Cancelar reserva (Médico)
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Turno cancelado por el médico.
+
+  # --- MODIFICACIONES DE FECHA ---
+  /pacientes/{pacienteId}/turnos/{turnoId}/modificar:
+    patch:
+      summary: Solicitar cambio de fecha (Paciente)
+      tags: [Turnos]
+      parameters: &paramsModificar
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioFecha'
+      responses:
+        '200':
+          description: Solicitud enviada.
+
+  /medicos/{medicoId}/turnos/{turnoId}/modificar:
+    patch:
+      summary: Proponer cambio de fecha (Médico)
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioFecha'
+      responses:
+        '200':
+          description: Propuesta enviada.
+
+  /pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion:
+    patch:
+      summary: Aceptar cambio de fecha (Paciente)
+      tags: [Turnos]
+      parameters: *paramsModificar
+      responses:
+        '200':
+          description: Cambio aceptado.
+
+  /medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion:
+    patch:
+      summary: Aceptar cambio de fecha (Médico)
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Cambio aceptado.
+
+  # --- NOTIFICACIONES ---
+  /notificaciones/no-leidas/{idUsuario}:
+    get:
+      summary: Ver notificaciones pendientes
+      tags: [Notificaciones]
+      parameters:
+        - in: path
+          name: idUsuario
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista de notificaciones.
+
+  /notificaciones/{idNotificacion}/leer:
+    patch:
+      summary: Marcar notificación como leída
+      tags: [Notificaciones]
+      parameters:
+        - in: path
+          name: idNotificacion
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Notificación actualizada.
+
+components:
+  schemas:
+    NuevoTurno:
+      type: object
+      required: [fecha, hora, monto, especialidad]
+      properties:
+        fecha:
+          type: string
+          example: "2026-05-20"
+        hora:
+          type: string
+          example: "09:00"
+        monto:
+          type: number
+          example: 12500.50
+        especialidad:
+          type: string
+          example: "Oftalmología"
+
+    Turno:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        fecha:
+          type: string
+        hora:
+          type: string
+        especialidad:
+          type: string
+        estado:
+          type: string
+          example: "DISPONIBLE"
+        paciente:
+          type: integer
+          nullable: true
+          example: 101
+
+    CambioFecha:
+      type: object
+      required: [nuevaFecha]
+      properties:
+        nuevaFecha:
+          type: string
+          format: date-time
+          example: "2026-06-01T15:30:00.000Z"
