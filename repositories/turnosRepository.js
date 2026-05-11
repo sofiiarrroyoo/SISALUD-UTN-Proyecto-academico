@@ -49,7 +49,7 @@ export const TurnosRepository = {
     return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
   },
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, paciente = null) {
     let turnos = this.obtenerTodos()
 
     if (filtros.medicoId !== undefined) {
@@ -81,7 +81,7 @@ export const TurnosRepository = {
     }
 
 
-    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
+    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden, paciente)
 
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina
@@ -92,11 +92,19 @@ export const TurnosRepository = {
     }
   },
 
-  ordenar(turnos, ordenarPor = "fecha", orden = "asc") {
+  ordenar(turnos, ordenarPor = "fecha", orden = "asc", paciente = null) {
     const factor = orden === "desc" ? -1 : 1
 
     return [...turnos].sort((a, b) => {
-      if (ordenarPor === "costo") return (a.monto - b.monto) * factor
+      if (ordenarPor === "costo") {
+        const costoA = paciente?.plan
+          ? paciente.plan.calcularCosto(a.monto, a.especialidad).costoTotal
+          : a.monto
+        const costoB = paciente?.plan
+          ? paciente.plan.calcularCosto(b.monto, b.especialidad).costoTotal
+          : b.monto
+        return (costoA - costoB) * factor
+        }
       return (new Date(a.fecha) - new Date(b.fecha)) * factor
     })
   }

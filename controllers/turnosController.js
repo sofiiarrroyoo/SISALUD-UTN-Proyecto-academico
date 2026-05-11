@@ -376,12 +376,11 @@ export const TurnosController = {
       const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
       Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
 
-      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros)
-
       let paciente = null
       if (pacienteId) {
         paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
       }
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros)
 
       return res.status(200).json({
         turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente)),
