@@ -148,7 +148,7 @@ export const TurnosController = {
 
   verTurno(req, res) {
     try{
-      res.status(200).json(aTurnoRest(TurnosRepository.obtenerTurnoPorId(parseInt(req.params.id))))
+      res.status(200).json(aTurnoRest(TurnosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId))))
     } catch (error) {
       if(error instanceof TurnoInexistente){
         res.status(404).json({

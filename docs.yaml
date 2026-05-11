@@ -87,6 +87,23 @@ paths:
                     type: integer
 
   /turnos/{turnoId}:
+    get:
+      summary: Ver un turno por ID
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Turno encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turno'
+        '404':
+          description: Turno no encontrado.
     patch:
       summary: Marcar un turno como realizado
       tags: [Turnos]
