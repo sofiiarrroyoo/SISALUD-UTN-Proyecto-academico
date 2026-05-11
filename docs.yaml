@@ -252,6 +252,117 @@ paths:
       responses:
         '200':
           description: Notificación actualizada.
+    /notificaciones/leidas/{idUsuario}:
+    get:
+      summary: Ver notificaciones leídas
+      tags: [Notificaciones]
+      parameters:
+        - in: path
+          name: idUsuario
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista de notificaciones leídas.
+
+  /pacientes/{pacienteId}/turnos:
+    get:
+      summary: Ver historial de turnos del paciente
+      tags: [Pacientes]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Historial de turnos del paciente.
+
+  /medicos/{medicoId}/disponibilidades:
+    get:
+      summary: Listar disponibilidades de médico
+      tags: [Medicos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Lista de disponibilidades del médico.
+    post:
+      summary: Crear disponibilidad
+      tags: [Medicos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaDisponibilidad'
+      responses:
+        '201':
+          description: Disponibilidad creada.
+
+  /medicos/{medicoId}/disponibilidades/dia/{dia}:
+    get:
+      summary: Listar disponibilidades por día
+      tags: [Medicos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: dia
+          required: true
+          schema: { type: string }
+          example: lunes
+      responses:
+        '200':
+          description: Disponibilidades del médico para ese día.
+
+  /medicos/{medicoId}/disponibilidades/{idDisponibilidad}:
+    put:
+      summary: Actualizar disponibilidad
+      tags: [Medicos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: idDisponibilidad
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaDisponibilidad'
+      responses:
+        '200':
+          description: Disponibilidad actualizada.
+    delete:
+      summary: Eliminar disponibilidad
+      tags: [Medicos]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: idDisponibilidad
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Disponibilidad eliminada.
 
   # --- SERVICIOS ---
   /medicos/{medicoId}/servicios:
