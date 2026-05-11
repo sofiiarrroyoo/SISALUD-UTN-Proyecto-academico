@@ -1,6 +1,7 @@
 import {remove} from "lodash-es";
 import {PacienteInexistente} from "../excepciones/excepcionesPacientes.js";
-import { Paciente, TipoCobertura, Cobertura, Plan } from "../domain/paciente.js";
+import { Paciente} from "../domain/paciente.js";
+import { Plan, TipoCobertura, Cobertura} from "../domain/Plan.js";
 
 let total = new TipoCobertura(100)
 let parcial50 = new TipoCobertura(50)
