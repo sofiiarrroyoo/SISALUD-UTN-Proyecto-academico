@@ -85,5 +85,35 @@ export const MedicosRepository = {
     const medico = this.obtenerMedicoPorId(medicoId);
     const disponibilidadEliminada = medico.eliminarDisponibilidad(idDisponibilidad);
     return disponibilidadEliminada;
-  }
+  },
+
+  //Servicios
+  agregarServicio(medicoId, servicio){
+    const medico = this.obtenerMedicoPorId(medicoId);
+    medico.agregarServicio(servicio);
+    return medico;
+  },
+
+  obtenerServicios(medicoId){
+    const medico= this.obtenerMedicoPorId(medicoId);
+    return medico.obtenerServicios();
+  },
+
+  obtenerServicioPorId(medicoId,servicioId){
+    const medico = this.obtenerMedicoPorId(medicoId);
+    return medico.obtenerServicioPorId(servicioId);
+  },
+
+  actualizarServicio(medicoId, servicioId, datos){
+    const medico = this.obtenerMedicoPorId(medicoId);
+    const servicio = medico.actualizarServicio(servicioId, datos);
+    return servicio;
+  },
+
+  eliminarServicio(medicoId, servicioId) {
+    const medico = this.obtenerMedicoPorId(medicoId);
+    const servicioEliminado = medico.eliminarServicio(servicioId);
+    return servicioEliminado;  
+  },
+
 }

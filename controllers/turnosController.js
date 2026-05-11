@@ -309,6 +309,26 @@ export const TurnosController = {
     );
   },
 
+  consultarHistorialPaciente(req,res){
+    try{
+      const pacienteId = parseInt(req.params.pacienteId);
+      
+      const historial = TurnosRepository.consultarHistorialPaciente(pacienteId)
+
+      return res.status(200).json(historial.map(aTurnoRest)); 
+    }
+
+    catch (error) {
+      if(error instanceof PacienteInexistente){
+        res.status(400).json({ error: error.message });
+      } 
+      else {
+        console.error(error);
+        res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+
   buscarTurnos(req, res) {
     const {
       medicoId,

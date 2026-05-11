@@ -2,6 +2,7 @@ import {remove} from "lodash-es";
 import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
+import { PacientesRepository } from "./pacientesRepository.js";
 
 export const TurnosRepository = {
   turnos: [],
@@ -41,6 +42,11 @@ export const TurnosRepository = {
   //busqueda turnos
   obtenerTodos() {
     return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
+  },
+
+  consultarHistorialPaciente(pacienteId) {
+    PacientesRepository.obtenerPacientePorId(pacienteId); //reviso que el id correponda a un paciente reusando la logica del pacientesRepo
+    return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
   },
 
   obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
