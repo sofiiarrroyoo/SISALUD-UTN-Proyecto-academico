@@ -9,25 +9,7 @@ export class Paciente{
     }
 }
 
-export class Plan{
-    constructor(coberturas){
-        this.coberturas=coberturas
-    }
-}
 
-
-export class Cobertura{
-    constructor(especialidad, tipoCobertura){
-        this.especialidad=especialidad
-        this.tipoCobertura=tipoCobertura
-    }
-}
-
-export class TipoCobertura{
-    constructor(totalCubierto){
-        this.totalCubierto=totalCubierto
-    }
-}
 
 
 //Ejemplo de instanciaciones
