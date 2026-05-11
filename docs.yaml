@@ -253,6 +253,105 @@ paths:
         '200':
           description: Notificación actualizada.
 
+  # --- SERVICIOS ---
+  /medicos/{medicoId}/servicios:
+    get:
+      summary: Listar servicios de un médico
+      tags: [Servicios]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Lista de servicios obtenida con éxito.
+        '404':
+          description: Médico no encontrado.
+
+    post:
+      summary: Agregar un servicio a un médico
+      tags: [Servicios]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoServicio'
+      responses:
+        '201':
+          description: Servicio creado con éxito.
+        '404':
+          description: Médico no encontrado.
+        '409':
+          description: El servicio ya existe.
+
+  /medicos/{medicoId}/servicios/{servicioId}:
+    get:
+      summary: Obtener un servicio específico
+      tags: [Servicios]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: servicioId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Servicio obtenido con éxito.
+        '404':
+          description: Médico o servicio no encontrado.
+
+    put:
+      summary: Actualizar un servicio
+      tags: [Servicios]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: servicioId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoServicio'
+      responses:
+        '200':
+          description: Servicio actualizado con éxito.
+        '404':
+          description: Médico o servicio no encontrado.
+
+    delete:
+      summary: Eliminar un servicio
+      tags: [Servicios]
+      parameters:
+        - in: path
+          name: medicoId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: servicioId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Servicio eliminado con éxito.
+        '404':
+          description: Médico o servicio no encontrado.
+
 components:
   schemas:
     NuevoTurno:
@@ -300,3 +399,15 @@ components:
           type: string
           format: date-time
           example: "2026-06-01T15:30:00.000Z"
+
+    NuevoServicio:
+      type: object
+      required: [nombre, tipo]
+      properties:
+        nombre:
+          type: string
+          example: "Cardiología"
+        tipo:
+          type: string
+          enum: [ESPECIALIDAD, PRACTICA]
+          example: "ESPECIALIDAD"
