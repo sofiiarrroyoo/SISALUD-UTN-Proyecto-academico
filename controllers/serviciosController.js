@@ -2,12 +2,21 @@ import { MedicosRepository } from "../repositories/medicosRepository.js"
 import { MedicoInexistente } from "../excepciones/excepcionesMedicos.js"
 import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
 import { Servicio } from "../domain/Servicio.js"
-
+/*
 const aServicioRest = (servicio) => {
   return {
     id: servicio.id,
     nombre: servicio.nombre,
     tipo: servicio.tipo
+  }
+}*/
+
+const aServicioRest = (servicio) => {
+  return {
+    id: servicio.id,
+    nombre: servicio.nombre,
+    tipo: servicio.tipo,
+    duracionEnMins: servicio.duracionEnMins  // agregar esto
   }
 }
 
