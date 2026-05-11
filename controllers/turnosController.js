@@ -136,9 +136,11 @@ const aTurnoRestConCobertura = (turno, paciente) => {
     }
 
     if (paciente?.plan) {
-        const { estado, costoEstimado } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
+        const { estado, costo, descuento, costoTotal } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
         base.coberturaEstado = estado           // "CUBIERTA" | "PARCIALMENTE_CUBIERTA" | "NO_CUBIERTA"
-        base.costoEstimado = costoEstimado
+        base.costo = costo
+        base.descuento = `${descuento}%`
+        base.costoTotal = costoTotal
     }
 
     return base

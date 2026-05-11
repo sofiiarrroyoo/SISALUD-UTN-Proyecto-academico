@@ -8,19 +8,13 @@ export class Plan{
             c => c.especialidad.toLowerCase() === especialidad?.toLowerCase()
         )
 
-        if (!cobertura) {
-            // No cubierta: paga todo
-            return { estado: "NO_CUBIERTA", costoEstimado: monto }
-        }
+        const porcentajeDescuento = cobertura ? cobertura.tipoCobertura.totalCubierto : 0
 
-        const porcentajePago = 100 - cobertura.tipoCobertura.totalCubierto
-
-        if (porcentajePago === 0) {
-            return { estado: "CUBIERTA", costoEstimado: 0 }
-        } else if (porcentajePago < 100) {
-            return { estado: "PARCIALMENTE_CUBIERTA", costoEstimado: monto * porcentajePago / 100 }
-        } else {
-            return { estado: "NO_CUBIERTA", costoEstimado: monto }
+        return {
+            estado: porcentajeDescuento === 0 ? "NO_CUBIERTA" : porcentajeDescuento === 100 ? "CUBIERTA" : "PARCIALMENTE_CUBIERTA",
+            costo: monto,
+            descuento: porcentajeDescuento,
+            costoTotal: monto * (100 - porcentajeDescuento) / 100
         }
     }
 }

@@ -1,3 +1,4 @@
+import { Plan, Cobertura, TipoCobertura } from "./plan.js";
 export class Paciente{
     constructor(id, nombre, apellido, email, plan){
         this.id = id;
