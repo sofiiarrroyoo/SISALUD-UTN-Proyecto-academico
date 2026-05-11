@@ -133,18 +133,24 @@ const aTurnoRestConCobertura = (turno, paciente) => {
         sede: turno.sede,
         medico: turno.medico ? { id: turno.medico.id, nombre: turno.medico.nombre, apellido: turno.medico.apellido } : null,
         estado: turno.estadoActual,  // siempre DISPONIBLE en búsqueda
+        costo: turno.monto
     }
 
     if (paciente?.plan) {
-        const { estado, costo, descuento, costoTotal } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
-        base.coberturaEstado = estado           // "CUBIERTA" | "PARCIALMENTE_CUBIERTA" | "NO_CUBIERTA"
-        base.costo = costo
-        base.descuento = `${descuento}%`
-        base.costoTotal = costoTotal
+      const { estado, costo, descuento, costoTotal } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
+      base.coberturaEstado = estado
+      base.costo = costo
+      base.descuento = `${descuento}%`
+      base.costoTotal = costoTotal
+    } else {
+      // Si no hay paciente, el costo total es el monto base y no hay descuento
+      base.coberturaEstado = "SIN_CONSULTAR" 
+      base.descuento = "0%"
+      base.costoTotal = turno.monto
     }
 
     return base
-  };
+};
 
 export const TurnosController = {
 
@@ -380,7 +386,7 @@ export const TurnosController = {
       if (pacienteId) {
         paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
       }
-      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros)
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
 
       return res.status(200).json({
         turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente)),
