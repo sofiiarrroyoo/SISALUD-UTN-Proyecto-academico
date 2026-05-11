@@ -123,6 +123,27 @@ const aceptarModificacion = (res, turnoId, obtenerActor, validarPertenencia, men
     }
 };
 
+const aTurnoRestConCobertura = (turno, paciente) => {
+    const base = {
+        id: turno.id,
+        fecha: turno.fecha,
+        hora: turno.hora,
+        especialidad: turno.especialidad,
+        practica: turno.practica,
+        sede: turno.sede,
+        medico: turno.medico ? { id: turno.medico.id, nombre: turno.medico.nombre, apellido: turno.medico.apellido } : null,
+        estado: turno.estadoActual,  // siempre DISPONIBLE en búsqueda
+    }
+
+    if (paciente?.plan) {
+        const { estado, costoEstimado } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
+        base.coberturaEstado = estado           // "CUBIERTA" | "PARCIALMENTE_CUBIERTA" | "NO_CUBIERTA"
+        base.costoEstimado = costoEstimado
+    }
+
+    return base
+  };
+
 export const TurnosController = {
 
   //TO DO: hacer periodico esto
@@ -329,8 +350,11 @@ export const TurnosController = {
     }
   },
 
+  
+
   buscarTurnos(req, res) {
     const {
+      pacienteId,
       medicoId,
       especialidad,
       practica,
@@ -347,21 +371,18 @@ export const TurnosController = {
     const limitePorPagina = parseInt(limite)
 
     try {
-      if (isNaN(numeroPagina) || numeroPagina < 1) {
-        throw new TurnoInvalido("El número de página no es válido")
-      }
-
-      if (isNaN(limitePorPagina) || limitePorPagina < 1) {
-        throw new TurnoInvalido("El límite por página no es válido")
-      }
-
       const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
       Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
 
       const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros)
 
+      let paciente = null
+      if (pacienteId) {
+        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+      }
+
       return res.status(200).json({
-        turnos: resultado.turnos.map(aTurnoRest),
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente)),
         totalTurnos: resultado.totalTurnos
       })
 
@@ -369,6 +390,9 @@ export const TurnosController = {
       if (error instanceof TurnoInvalido) {
         return res.status(400).json({ error: error.message })
       }
+      if(error instanceof PacienteInexistente){
+        res.status(400).json({ error: error.message });
+      } 
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }

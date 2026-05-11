@@ -75,6 +75,11 @@ export const TurnosRepository = {
       turnos = turnos.filter(t => t.especialidad.trim().toLowerCase() === normalizada)
     }
 
+    if (filtros.practica !== undefined) {
+      const normalizada = filtros.practica.trim().toLowerCase()
+      turnos = turnos.filter(t => t.practica?.trim().toLowerCase() === normalizada)
+    }
+
 
     turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
 
