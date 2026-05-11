@@ -40,7 +40,7 @@ export const NotificacionesController = {
 
   marcarComoLeida(req, res) {
     try {
-      const idNotificacion = parseInt(req.params.idNotificacion);
+      const idNotificacion = req.params.idNotificacion;
       const notificacion = NotificacionesRepository.obtenerNotificacionPorId(idNotificacion);
       
       notificacion.marcarComoLeida();

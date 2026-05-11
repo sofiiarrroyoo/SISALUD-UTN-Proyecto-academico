@@ -2,14 +2,15 @@ import { remove } from "lodash-es";
 import { NotificacionInexistente } from "../excepciones/excepcionesNotificaciones.js"; 
 import { Notificacion } from "../domain/Notificacion.js";
 
+/*
 let notificacionPrueba1 = new Notificacion(1, "1", "Sistema", "Su turno para Cardiología ha sido reservado con éxito.");
 let notificacionPrueba2 = new Notificacion(2, "1", "Dr. Simi", "Estimado paciente, me veo obligado a cancelar el turno del día 15.");
 notificacionPrueba2.marcarComoLeida();
 let notificacionPrueba3 = new Notificacion(3, "2", "Sistema", "Recordatorio: Mañana a las 14:00 tiene un turno programado.");
-
+*/
 
 export const NotificacionesRepository = {
-  notificaciones: [notificacionPrueba1, notificacionPrueba2, notificacionPrueba3],
+  notificaciones: [],
 
   agregarNotificacion(notificacion) {
     notificacion.id = this.obtenerSiguienteId();

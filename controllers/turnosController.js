@@ -177,7 +177,7 @@ export const TurnosController = {
       const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId);
       if (medico) {
         const mensaje = `El paciente ${paciente.nombre} ha reservado un turno de ${turno.especialidad} para el ${turno.fecha} a las ${turno.hora}.`;
-        const nuevaNoti = new Notificacion(null, medico.id, "Sistema", mensaje);
+        const nuevaNoti = new Notificacion(null, `MEDICO${medico.id}`, "Sistema", mensaje);
         NotificacionesRepository.agregarNotificacion(nuevaNoti);
       }
       
@@ -213,7 +213,7 @@ export const TurnosController = {
         const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId);
         if (medico) {
           const mensaje = `El paciente ${paciente.nombre} canceló su turno del ${turno.fecha}.`;
-          NotificacionesRepository.agregarNotificacion(new Notificacion(null, medico.id, "Sistema", mensaje));
+          NotificacionesRepository.agregarNotificacion(new Notificacion(null,`MEDICO${medico.id}`, "Sistema", mensaje));
         }
       }
     );
@@ -233,7 +233,7 @@ export const TurnosController = {
       (turno, medico) => {
         if (turno.paciente) {
           const mensaje = `El médico ${medico.nombre} tuvo que cancelar su turno del ${turno.fecha}.`;
-          NotificacionesRepository.agregarNotificacion(new Notificacion(null, turno.paciente.id, "Sistema", mensaje));
+          NotificacionesRepository.agregarNotificacion(new Notificacion(null, `PACIENTE${turno.paciente.id}`, "Sistema", mensaje));
         }
       }                                             
     );
