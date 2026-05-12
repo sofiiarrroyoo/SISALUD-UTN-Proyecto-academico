@@ -8,6 +8,6 @@ export class Servicio {
     this.id = id
     this.nombre = nombre
     this.tipo = tipo
-    duracionEnMins = duracionEnMins
+    this.duracionEnMins = duracionEnMins
   }
 }
