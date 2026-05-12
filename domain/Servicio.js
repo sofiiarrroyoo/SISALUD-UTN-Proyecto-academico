@@ -4,10 +4,11 @@ export const TipoServicio = Object.freeze({
 })
 
 export class Servicio {
-  constructor(id, nombre, tipo, duracionEnMins) {
+  constructor(id, nombre, tipo, duracionEnMins, costoServicio) {
     this.id = id
     this.nombre = nombre
     this.tipo = tipo
     this.duracionEnMins = duracionEnMins
+    this.costoServicio = costoServicio
   }
 }

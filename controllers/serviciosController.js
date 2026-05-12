@@ -16,7 +16,8 @@ const aServicioRest = (servicio) => {
     id: servicio.id,
     nombre: servicio.nombre,
     tipo: servicio.tipo,
-    duracionEnMins: servicio.duracionEnMins  // agregar esto
+    duracionEnMins: servicio.duracionEnMins,
+    costoServicio: servicio.costoServicio
   }
 }
 
@@ -56,7 +57,14 @@ export const ServiciosController = {
       const medicoId = parseInt(req.params.medicoId)
       const medico = MedicosRepository.obtenerMedicoPorId(medicoId)
       const idServicio = medico.servicios.length + 1
-      const nuevoServicio = new Servicio(idServicio, req.body.nombre, req.body.tipo)
+      const nuevoServicio = new Servicio(
+        idServicio,
+        req.body.nombre,
+        req.body.tipo,
+        req.body.duracionEnMins,
+        req.body.costoServicio
+      )
+      //const nuevoServicio = new Servicio(idServicio, req.body.nombre, req.body.tipo)
       MedicosRepository.agregarServicio(medicoId, nuevoServicio)
       res.status(201).json(aServicioRest(nuevoServicio))
     } catch (error) {

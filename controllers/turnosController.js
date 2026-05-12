@@ -170,7 +170,75 @@ export const TurnosController = {
       }
     }
   },
+  generarTurnos(req, res) {
+    try {
+        const medicoId = parseInt(req.params.medicoId)
+        const medico = MedicosRepository.obtenerMedicoPorId(medicoId)
+        const servicioId = req.body.servicioId
 
+        const disponibilidades = medico.obtenerDisponibilidades()
+        const servicios = medico.obtenerServicios()
+
+        if (disponibilidades.length === 0) {
+            return res.status(400).json({ error: "El médico no tiene disponibilidades cargadas" })
+        }
+
+        if (servicios.length === 0) {
+            return res.status(400).json({ error: "El médico no tiene servicios cargados" })
+        }
+
+        const servicio = servicioId
+            ? medico.obtenerServicioPorId(servicioId)
+            : servicios[0]
+
+        const duracionMins = servicio.duracionEnMins ?? 30
+        const turnosGenerados = []
+
+        for (const disponibilidad of disponibilidades) {
+            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number)
+            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number)
+
+            let minutosActuales = horaInicioH * 60 + horaInicioM
+            const minutosFin = horaFinH * 60 + horaFinM
+
+            while (minutosActuales + duracionMins <= minutosFin) {
+                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0")
+                const minutos = (minutosActuales % 60).toString().padStart(2, "0")
+                const hora = `${horas}:${minutos}`
+
+                const turno = new Turno({
+                    fecha: disponibilidad.dia,
+                    hora: hora,
+                    monto: servicio.costoServicio ?? 0,
+                    especialidad: servicio.nombre,
+                    medico: medico
+                })
+
+                const turnoGuardado = TurnosRepository.agregarTurno(turno)
+                medico.agregarTurno(turnoGuardado)
+                turnosGenerados.push(turnoGuardado)
+
+                minutosActuales += duracionMins
+            }
+        }
+
+        return res.status(201).json({
+            mensaje: `Se generaron ${turnosGenerados.length} turnos`,
+            turnos: turnosGenerados.map(aTurnoRest)
+        })
+
+    } catch (error) {
+        if (error instanceof MedicoInexistente) {
+            return res.status(404).json({ error: error.message })
+        }
+        if (error instanceof ServicioInexistente) {
+            return res.status(404).json({ error: error.message })
+        }
+        console.error(error)
+        return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   generarTurnos(req, res) {
     try {
         const medicoId = parseInt(req.params.medicoId)
@@ -230,7 +298,7 @@ export const TurnosController = {
         console.error(error)
         return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  },*/
 
 
   verTurnos(req, res) {
