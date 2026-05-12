@@ -3,13 +3,14 @@ import { NotificacionInexistente } from "../excepciones/excepcionesNotificacione
 import { Notificacion } from "../domain/Notificacion.js";
 
 /*
-let notificacionPrueba1 = new Notificacion(1, "1", "Sistema", "Su turno para Cardiología ha sido reservado con éxito.");
-let notificacionPrueba2 = new Notificacion(2, "1", "Dr. Simi", "Estimado paciente, me veo obligado a cancelar el turno del día 15.");
+let notificacionPrueba1 = new Notificacion(1, "Paciente1", "Sistema", "Su turno para Cardiología ha sido reservado con éxito.");
+let notificacionPrueba2 = new Notificacion(2, "Paciente2", "Dr. Simi", "Estimado paciente, me veo obligado a cancelar el turno del día 15.");
 notificacionPrueba2.marcarComoLeida();
-let notificacionPrueba3 = new Notificacion(3, "2", "Sistema", "Recordatorio: Mañana a las 14:00 tiene un turno programado.");
+let notificacionPrueba3 = new Notificacion(3, "Paciente3", "Sistema", "Recordatorio: Mañana a las 14:00 tiene un turno programado.");
 */
 
 export const NotificacionesRepository = {
+  //notificaciones: [notificacionPrueba1, notificacionPrueba2, notificacionPrueba3],
   notificaciones: [],
 
   agregarNotificacion(notificacion) {
@@ -49,6 +50,10 @@ export const NotificacionesRepository = {
   },
 
   obtenerSiguienteId() {
-    return (this.notificaciones[this.notificaciones.length - 1]?.id || 0) + 1;
+    if (this.notificaciones.length === 0) {
+      return 1;
+    }
+    const maxId = Math.max(...this.notificaciones.map(n => n.id));
+    return maxId + 1;
   }
 };
