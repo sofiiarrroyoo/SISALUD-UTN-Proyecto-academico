@@ -171,11 +171,13 @@ export const TurnosController = {
         const disponibilidades = medico.obtenerDisponibilidades()
         const servicios = medico.obtenerServicios()
 
-        if (disponibilidades.length === 0 || servicios.length === 0) {
-          continue  // si no tiene disponibilidades o servicios, saltea este médico
+        if (disponibilidades.length === 0) {
+          continue
         }
 
-        const duracionMins = servicios[0].duracionEnMins ?? 30
+        const duracionMins = servicios[0]?.duracionEnMins ?? 30  // usa 30 mins por defecto si no hay servicio
+
+        //const duracionMins = servicios[0].duracionEnMins ?? 30
 
         for (const disponibilidad of disponibilidades) {
           const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number)
