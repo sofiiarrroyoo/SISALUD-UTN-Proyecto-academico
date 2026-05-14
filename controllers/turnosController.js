@@ -239,9 +239,10 @@ export const TurnosController = {
     }
   },
   
+  /* //creo que se puede borrar
   verTurnos(req, res) {
     res.status(200).json(TurnosRepository.listar().map(aTurnoRest))
-  },
+  },*/
 
   verTurno(req, res) {
     try{

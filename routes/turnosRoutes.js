@@ -4,8 +4,10 @@ import { TurnosController } from "../controllers/turnosController.js"
 export const router = express.Router()
 
 //GET
-router.route('/').get((req, res) => TurnosController.verTurnos(req, res))
-router.route('/buscar').get((req, res) => TurnosController.buscarTurnos(req, res))
+//unifico en esta ruta
+router.route('/').get((req, res) => TurnosController.buscarTurnos(req, res))
+//router.route('/').get((req, res) => TurnosController.verTurnos(req, res))
+//router.route('/buscar').get((req, res) => TurnosController.buscarTurnos(req, res))
 router.route('/:turnoId').get((req, res) => TurnosController.verTurno(req, res))
 
 
