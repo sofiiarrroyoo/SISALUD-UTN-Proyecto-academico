@@ -129,24 +129,15 @@ const aTurnoRestConCobertura = (turno, paciente) => {
         fecha: turno.fecha,
         hora: turno.hora,
         especialidad: turno.especialidad,
-        practica: turno.practica,
-        sede: turno.sede,
         medico: turno.medico ? { id: turno.medico.id, nombre: turno.medico.nombre, apellido: turno.medico.apellido } : null,
-        estado: turno.estadoActual,  // siempre DISPONIBLE en búsqueda
+        estado: turno.estadoActual,
         costo: turno.monto
     }
 
     if (paciente?.plan) {
-      const { estado, costo, descuento, costoTotal } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
-      base.coberturaEstado = estado
-      base.costo = costo
-      base.descuento = `${descuento}%`
-      base.costoTotal = costoTotal
-    } else {
-      // Si no hay paciente, el costo total es el monto base y no hay descuento
-      base.coberturaEstado = "SIN_CONSULTAR" 
-      base.descuento = "0%"
-      base.costoTotal = turno.monto
+        const { estado, costoTotal } = paciente.plan.calcularCosto(turno.monto, turno.especialidad)
+        base.cobertura = estado
+        base.costoFinal = costoTotal
     }
 
     return base
@@ -417,8 +408,9 @@ export const TurnosController = {
   
 
   buscarTurnos(req, res) {
+    const pacienteId = req.params.pacienteId 
     const {
-      pacienteId,
+      //pacienteId,
       medicoId,
       especialidad,
       practica,
