@@ -12,39 +12,7 @@ paths:
   # --- SECCIÓN: TURNOS ---
   /turnos/:
     get:
-      summary: Ver todos los turnos
-      tags: [Turnos]
-      responses:
-        '200':
-          description: Lista de turnos devuelta con éxito.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Turno'
-    post:
-      summary: Crear un nuevo turno médico
-      tags: [Turnos]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NuevoTurno'
-      responses:
-        '201':
-          description: Turno creado con éxito.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Turno'
-        '400':
-          description: Turno inválido.
-
-  /turnos/buscar:
-    get:
-      summary: Buscar turnos con filtros y paginación
+      summary: Ver y buscar turnos disponibles
       tags: [Turnos]
       parameters:
         - in: query
@@ -66,6 +34,12 @@ paths:
           name: fechaHasta
           schema: { type: string, format: date }
         - in: query
+          name: ordenarPor
+          schema: { type: string, enum: [fecha, costo] }
+        - in: query
+          name: orden
+          schema: { type: string, enum: [asc, desc] }
+        - in: query
           name: pagina
           schema: { type: integer, default: 1 }
         - in: query
@@ -73,7 +47,7 @@ paths:
           schema: { type: integer, default: 10 }
       responses:
         '200':
-          description: Resultados de búsqueda.
+          description: Lista de turnos devuelta con éxito.
           content:
             application/json:
               schema:
@@ -119,21 +93,48 @@ paths:
   # --- SECCIÓN: PACIENTES ---
   /pacientes/{pacienteId}/turnos:
     get:
-      summary: Ver historial de turnos del paciente
+      summary: Buscar turnos con cobertura del paciente
       tags: [Pacientes]
       parameters:
         - in: path
           name: pacienteId
           required: true
           schema: { type: integer }
+        - in: query
+          name: medicoId
+          schema: { type: string }
+        - in: query
+          name: especialidad
+          schema: { type: string }
+        - in: query
+          name: sedeId
+          schema: { type: string }
+        - in: query
+          name: fechaDesde
+          schema: { type: string, format: date }
+        - in: query
+          name: fechaHasta
+          schema: { type: string, format: date }
+        - in: query
+          name: ordenarPor
+          schema: { type: string, enum: [fecha, costo] }
+        - in: query
+          name: orden
+          schema: { type: string, enum: [asc, desc] }
+        - in: query
+          name: pagina
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limite
+          schema: { type: integer, default: 10 }
       responses:
         '200':
-          description: Historial de turnos del paciente.
+          description: Lista de turnos con cobertura del paciente.
 
   /pacientes/{pacienteId}/turnos/{turnoId}/reservar:
     put:
       summary: Reservar un turno para un paciente
-      tags: [Turnos] # Mantenemos el tag para Swagger
+      tags: [Pacientes]
       parameters:
         - in: path
           name: pacienteId
@@ -154,7 +155,7 @@ paths:
   /pacientes/{pacienteId}/turnos/{turnoId}/cancelar:
     put:
       summary: Cancelar reserva (Paciente)
-      tags: [Turnos]
+      tags: [Pacientes]
       parameters:
         - in: path
           name: pacienteId
@@ -171,7 +172,7 @@ paths:
   /pacientes/{pacienteId}/turnos/{turnoId}/modificar:
     patch:
       summary: Solicitar cambio de fecha (Paciente)
-      tags: [Turnos]
+      tags: [Pacientes]
       parameters: &paramsModificar
         - in: path
           name: pacienteId
@@ -193,13 +194,23 @@ paths:
   /pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion:
     patch:
       summary: Aceptar cambio de fecha (Paciente)
-      tags: [Turnos]
+      tags: [Pacientes]
       parameters: *paramsModificar
       responses:
         '200':
           description: Cambio aceptado.
 
   # --- SECCIÓN: MÉDICOS ---
+  /medicos/turnos:
+    post:
+      summary: Generar turnos para todos los médicos
+      tags: [Medicos]
+      responses:
+        '201':
+          description: Turnos generados con éxito.
+        '400':
+          description: Ningún médico tiene disponibilidades cargadas.
+
   /medicos/{medicoId}/disponibilidades:
     get:
       summary: Listar disponibilidades de médico
@@ -289,7 +300,7 @@ paths:
   /medicos/{medicoId}/turnos/{turnoId}/cancelar:
     put:
       summary: Cancelar reserva (Médico)
-      tags: [Turnos]
+      tags: [Medicos]
       parameters:
         - in: path
           name: medicoId
@@ -306,7 +317,7 @@ paths:
   /medicos/{medicoId}/turnos/{turnoId}/modificar:
     patch:
       summary: Proponer cambio de fecha (Médico)
-      tags: [Turnos]
+      tags: [Medicos]
       parameters:
         - in: path
           name: medicoId
@@ -328,7 +339,7 @@ paths:
   /medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion:
     patch:
       summary: Aceptar cambio de fecha (Médico)
-      tags: [Turnos]
+      tags: [Medicos]
       parameters:
         - in: path
           name: medicoId
@@ -341,33 +352,6 @@ paths:
       responses:
         '200':
           description: Cambio aceptado.
-
-  /medicos/{medicoId}/turnos/generar:
-    post:
-      summary: Generar turnos a partir de disponibilidades del médico
-      tags: [Medicos]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                servicioId:
-                  type: integer
-                  example: 1
-      responses:
-        '201':
-          description: Turnos generados con éxito.
-        '400':
-          description: El médico no tiene disponibilidades o servicios cargados.
-        '404':
-          description: Médico o servicio no encontrado.
 
   # --- SECCIÓN: SERVICIOS ---
   /medicos/{medicoId}/servicios:
@@ -495,24 +479,16 @@ paths:
 
 components:
   schemas:
-    NuevoTurno:
-      type: object
-      required: [fecha, hora, monto, especialidad]
-      properties:
-        fecha: { type: string, example: "2026-05-20" }
-        hora: { type: string, example: "09:00" }
-        monto: { type: number, example: 12500.50 }
-        especialidad: { type: string, example: "Oftalmología" }
-
     Turno:
       type: object
       properties:
         id: { type: integer, example: 1 }
         fecha: { type: string }
         hora: { type: string }
-        especialidad: { type: string }
+        especialidad: { type: string, nullable: true }
         estado: { type: string, example: "DISPONIBLE" }
-        paciente: { type: integer, nullable: true, example: 101 }
+        paciente: { type: integer, nullable: true }
+        costo: { type: number, example: 5000 }
 
     CambioFecha:
       type: object
@@ -526,3 +502,13 @@ components:
       properties:
         nombre: { type: string, example: "Cardiología" }
         tipo: { type: string, enum: [ESPECIALIDAD, PRACTICA], example: "ESPECIALIDAD" }
+        duracionEnMins: { type: integer, example: 30 }
+        costoServicio: { type: number, example: 5000 }
+
+    NuevaDisponibilidad:
+      type: object
+      required: [dia, horaInicio, horaFin]
+      properties:
+        dia: { type: string, example: "lunes" }
+        horaInicio: { type: string, example: "09:00" }
+        horaFin: { type: string, example: "12:00" }
