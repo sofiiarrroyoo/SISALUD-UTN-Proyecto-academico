@@ -1,5 +1,6 @@
 import { EstadoTurno, Estado } from "./EstadoTurno.js"
 import { Paciente } from "./paciente.js";
+import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 export class Turno {     
     id;
     paciente;
@@ -24,7 +25,13 @@ export class Turno {
     }
 
     reservar(paciente){
+        if (!this.estaDisponible()) {
+            console.log("estadoActual:" + this.estadoActual)
+            throw new TurnoInvalido("El turno ya no se encuentra disponible para reserva.");
+        }
         this.paciente = paciente
+        this.cambiarEstado(Estado.RESERVADO, paciente, "Reserva realizada por el paciente");
+
     }
 
     estaDisponible(){

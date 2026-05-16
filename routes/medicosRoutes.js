@@ -3,15 +3,9 @@ import { TurnosController } from "../controllers/turnosController.js"
 import { DisponibilidadesController } from "../controllers/disponibilidadesController.js"
 const router = express.Router()
 
-//reemplazo rutaxx
+
 //router.route('/:medicoId/turnos/generar').post((req, res) => TurnosController.generarTurnos(req, res))
 router.route('/turnos').post((req, res) => TurnosController.generarTurnos(req, res))
-
-router.route('/:medicoId/turnos/:turnoId/cancelar').put((req, res) => TurnosController.cancelarTurnoMedico(req, res))
-
-router.route('/:medicoId/turnos/:turnoId/modificar').patch((req, res) => TurnosController.modificarFechaMedico(req, res))
-
-router.route('/:medicoId/turnos/:turnoId/aceptarModificacion').patch((req, res) => TurnosController.aceptarCambioFechaMedico(req, res))
 
 //Disponibilidades
 router.route('/:medicoId/disponibilidades').get((req, res) => DisponibilidadesController.obtenerDisponibilidades(req, res))

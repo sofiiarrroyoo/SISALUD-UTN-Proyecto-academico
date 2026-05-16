@@ -4,12 +4,12 @@ import { Servicio, TipoServicio} from "./Servicio.js"
 import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
 export class Medico {
     turnos = [];
-    constructor(id, nombre, apellido, email, especialidades = [], sedes = []) {
+    constructor(id, nombre, apellido, email, servicios, sedes = []) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.servicios = []
+        this.servicios = servicios
         this.sedes = sedes
         this.disponibilidades = []
     }
