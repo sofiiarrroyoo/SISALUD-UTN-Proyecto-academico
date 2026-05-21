@@ -59,6 +59,32 @@ paths:
                       $ref: '#/components/schemas/Turno'
                   totalTurnos:
                     type: integer
+    post:
+      summary: Crear un turno manualmente (uso interno/admin)
+      tags: [Turnos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Turno'
+      responses:
+        '201':
+          description: Turno creado exitosamente.
+
+  /turnos/debug:
+    get:
+      summary: Ver absolutamente todos los turnos (Debug)
+      tags: [Turnos]
+      responses:
+        '200':
+          description: Lista completa de turnos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Turno'
 
   /turnos/{turnoId}:
     get:
@@ -78,6 +104,50 @@ paths:
                 $ref: '#/components/schemas/Turno'
         '404':
           description: Turno no encontrado.
+          
+    post:
+      summary: Reservar un turno
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+      responses:
+        '200':
+          description: Reserva realizada con éxito.
+        '400':
+          description: El turno no está disponible o el paciente no existe.
+        '404':
+          description: Turno no encontrado.
+          
+    put:
+      summary: Solicitar o aceptar modificación de fecha
+      description: 'Enviar `nuevaFecha` para proponer cambio, o `estado: "CONFIRMADO"` para aceptar.'
+      tags: [Turnos]
+      parameters:
+        - in: path
+          name: turnoId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModificacionRequest'
+      responses:
+        '200':
+          description: Modificación procesada con éxito.
+        '400':
+          description: Petición mal formada o turno inválido.
+          
     patch:
       summary: Marcar un turno como realizado
       tags: [Turnos]
@@ -89,127 +159,51 @@ paths:
       responses:
         '204':
           description: Turno marcado como realizado.
-
-  # --- SECCIÓN: PACIENTES ---
-  /pacientes/{pacienteId}/turnos:
-    get:
-      summary: Buscar turnos con cobertura del paciente
-      tags: [Pacientes]
+          
+    delete:
+      summary: Cancelar un turno
+      tags: [Turnos]
       parameters:
-        - in: path
-          name: pacienteId
-          required: true
-          schema: { type: integer }
-        - in: query
-          name: medicoId
-          schema: { type: string }
-        - in: query
-          name: especialidad
-          schema: { type: string }
-        - in: query
-          name: sedeId
-          schema: { type: string }
-        - in: query
-          name: fechaDesde
-          schema: { type: string, format: date }
-        - in: query
-          name: fechaHasta
-          schema: { type: string, format: date }
-        - in: query
-          name: ordenarPor
-          schema: { type: string, enum: [fecha, costo] }
-        - in: query
-          name: orden
-          schema: { type: string, enum: [asc, desc] }
-        - in: query
-          name: pagina
-          schema: { type: integer, default: 1 }
-        - in: query
-          name: limite
-          schema: { type: integer, default: 10 }
-      responses:
-        '200':
-          description: Lista de turnos con cobertura del paciente.
-
-  /pacientes/{pacienteId}/turnos/{turnoId}/reservar:
-    put:
-      summary: Reservar un turno para un paciente
-      tags: [Pacientes]
-      parameters:
-        - in: path
-          name: pacienteId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      responses:
-        '200':
-          description: Reserva realizada con éxito.
-        '400':
-          description: El turno no está disponible o el paciente no existe.
-        '404':
-          description: Turno no encontrado.
-
-  /pacientes/{pacienteId}/turnos/{turnoId}/cancelar:
-    put:
-      summary: Cancelar reserva (Paciente)
-      tags: [Pacientes]
-      parameters:
-        - in: path
-          name: pacienteId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      responses:
-        '200':
-          description: Turno cancelado por el paciente.
-
-  /pacientes/{pacienteId}/turnos/{turnoId}/modificar:
-    patch:
-      summary: Solicitar cambio de fecha (Paciente)
-      tags: [Pacientes]
-      parameters: &paramsModificar
-        - in: path
-          name: pacienteId
-          required: true
-          schema: { type: integer }
         - in: path
           name: turnoId
           required: true
           schema: { type: integer }
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CambioFecha'
+              $ref: '#/components/schemas/CancelacionRequest'
       responses:
         '200':
-          description: Solicitud enviada.
+          description: Turno cancelado exitosamente.
+        '400':
+          description: Regla de negocio no cumplida (ej. anticipación).
 
-  /pacientes/{pacienteId}/turnos/{turnoId}/aceptarModificacion:
-    patch:
-      summary: Aceptar cambio de fecha (Paciente)
+  # --- SECCIÓN: PACIENTES ---
+  /pacientes/{pacienteId}/turnos:
+    get:
+      summary: Consultar historial de turnos del paciente
       tags: [Pacientes]
-      parameters: *paramsModificar
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
       responses:
         '200':
-          description: Cambio aceptado.
+          description: Historial de turnos obtenido con éxito.
 
   # --- SECCIÓN: MÉDICOS ---
   /medicos/turnos:
     post:
-      summary: Generar turnos para todos los médicos
+      summary: Generar turnos automáticos periódicos
       tags: [Medicos]
       responses:
         '201':
           description: Turnos generados con éxito.
-        '400':
-          description: Ningún médico tiene disponibilidades cargadas.
+        '500':
+          description: Error interno al generar turnos.
 
   /medicos/{medicoId}/disponibilidades:
     get:
@@ -296,62 +290,6 @@ paths:
       responses:
         '200':
           description: Disponibilidad eliminada.
-
-  /medicos/{medicoId}/turnos/{turnoId}/cancelar:
-    put:
-      summary: Cancelar reserva (Médico)
-      tags: [Medicos]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      responses:
-        '200':
-          description: Turno cancelado por el médico.
-
-  /medicos/{medicoId}/turnos/{turnoId}/modificar:
-    patch:
-      summary: Proponer cambio de fecha (Médico)
-      tags: [Medicos]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CambioFecha'
-      responses:
-        '200':
-          description: Propuesta enviada.
-
-  /medicos/{medicoId}/turnos/{turnoId}/aceptarModificacion:
-    patch:
-      summary: Aceptar cambio de fecha (Médico)
-      tags: [Medicos]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      responses:
-        '200':
-          description: Cambio aceptado.
 
   # --- SECCIÓN: SERVICIOS ---
   /medicos/{medicoId}/servicios:
@@ -490,11 +428,28 @@ components:
         paciente: { type: integer, nullable: true }
         costo: { type: number, example: 5000 }
 
-    CambioFecha:
+    ReservaRequest:
       type: object
-      required: [nuevaFecha]
+      required: [pacienteId]
       properties:
+        pacienteId: { type: integer, example: 12 }
+
+    CancelacionRequest:
+      type: object
+      required: [usuarioId, rol]
+      properties:
+        usuarioId: { type: integer, example: 1 }
+        rol: { type: string, enum: [PACIENTE, MEDICO], example: "PACIENTE" }
+        motivo: { type: string, example: "Me surgió un imprevisto" }
+
+    ModificacionRequest:
+      type: object
+      required: [usuarioId, rol]
+      properties:
+        usuarioId: { type: integer, example: 1 }
+        rol: { type: string, enum: [PACIENTE, MEDICO], example: "MEDICO" }
         nuevaFecha: { type: string, format: date-time, example: "2026-06-01T15:30:00.000Z" }
+        estado: { type: string, enum: [CONFIRMADO], example: "CONFIRMADO" }
 
     NuevoServicio:
       type: object
