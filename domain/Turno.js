@@ -24,6 +24,16 @@ export class Turno {
         this.historialEstados.push(registro)
     }
 
+    prepararYReservar(paciente, servicioId) {
+        if (servicioId && this.medico) {
+            const servicio = this.medico.obtenerServicioPorId(parseInt(servicioId));
+            this.especialidad = servicio.nombre;
+            this.monto = servicio.costoServicio;
+        }
+        
+        this.reservar(paciente);
+    }
+
     reservar(paciente){
         if (!this.estaDisponible()) {
             console.log("estadoActual:" + this.estadoActual)
@@ -32,6 +42,26 @@ export class Turno {
         this.paciente = paciente
         this.cambiarEstado(Estado.RESERVADO, paciente, "Reserva realizada por el paciente");
 
+    }
+
+    validarYCancelar(rol, actor, motivo) {
+        if (this.estadoActual !== Estado.RESERVADO) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+
+        if (rol === 'PACIENTE') {
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
+        } else if (rol === 'MEDICO') {
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
+        } else {
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
+        }
+
+        this.cambiarEstado(Estado.CANCELADO, actor, motivo);
     }
 
     estaDisponible(){

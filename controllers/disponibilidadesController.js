@@ -7,7 +7,8 @@ const aDisponibilidadRest = (disponibilidad) => {
     id: disponibilidad.id,
     dia: disponibilidad.dia,
     horaInicio: disponibilidad.horaInicio,
-    horaFin: disponibilidad.horaFin
+    horaFin: disponibilidad.horaFin,
+    sede: disponibilidad.sede  
   }
 };
 
@@ -15,7 +16,8 @@ const deDisponibilidadRest = (disponibilidadRest) => {
   return {
     dia: disponibilidadRest.dia,
     horaInicio: disponibilidadRest.horaInicio,
-    horaFin: disponibilidadRest.horaFin
+    horaFin: disponibilidadRest.horaFin,
+    sede: disponibilidadRest.sede  
   }
 };
 
@@ -64,7 +66,8 @@ export const DisponibilidadesController = {
         idDisponibilidad,
         datosDisponibilidad.dia,
         datosDisponibilidad.horaInicio,
-        datosDisponibilidad.horaFin
+        datosDisponibilidad.horaFin,
+        datosDisponibilidad.sede
       );
 
       MedicosRepository.agregarDisponibilidad(medicoId, nuevaDisponibilidad);

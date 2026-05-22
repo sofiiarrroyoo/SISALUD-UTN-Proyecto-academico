@@ -2,6 +2,8 @@ import { Estado } from "./EstadoTurno.js"
 import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadInexistente } from "../excepciones/excepcionesMedicos.js"
 import { Servicio, TipoServicio} from "./Servicio.js"
 import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
+import { Turno } from "./Turno.js"
+
 export class Medico {
     turnos = [];
     constructor(id, nombre, apellido, email, servicios, sedes = []) {
@@ -9,9 +11,52 @@ export class Medico {
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.servicios = servicios
+        this.servicios = []
         this.sedes = sedes
         this.disponibilidades = []
+    }
+
+    //generarturnos
+    
+    generarTurnosMensuales(TurnosRepository) {
+        const disponibilidades = this.obtenerDisponibilidades();
+        const servicios = this.obtenerServicios();
+        const turnosGenerados = [];
+
+        if (disponibilidades.length === 0) return turnosGenerados;
+
+        const duracionMins = servicios[0]?.duracionEnMins ?? 30;
+
+        for (const disponibilidad of disponibilidades) {
+            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number);
+            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number);
+
+            let minutosActuales = horaInicioH * 60 + horaInicioM;
+            const minutosFin = horaFinH * 60 + horaFinM;
+
+            while (minutosActuales + duracionMins <= minutosFin) {
+                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0");
+                const minutos = (minutosActuales % 60).toString().padStart(2, "0");
+                const hora = `${horas}:${minutos}`;
+
+                // Instanciamos el turno pasando la referencia de "this" (este médico)
+                const nuevoTurno = new Turno({
+                    fecha: disponibilidad.dia,
+                    hora: hora,
+                    monto: 0,
+                    especialidad: null,
+                    medico: this, 
+                    sede: disponibilidad.sede
+                });
+
+                const turnoGuardado = TurnosRepository.agregarTurno(nuevoTurno);
+                this.agregarTurno(turnoGuardado);
+                turnosGenerados.push(turnoGuardado);
+
+                minutosActuales += duracionMins;
+            }
+        }
+        return turnosGenerados;
     }
 
     agregarDisponibilidad(disponibilidad) {
