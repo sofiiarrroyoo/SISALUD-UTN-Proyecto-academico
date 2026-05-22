@@ -436,6 +436,46 @@ export const TurnosController = {
     }
   },
   
+  //temporal, le paso lo de calcular monto al repo
+  buscarTurnos(req, res) {
+    const pacienteId = req.params.pacienteId 
+    const { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden, pagina = 1, limite = 10 } = req.query
+
+    const numeroPagina = parseInt(pagina)
+    const limitePorPagina = parseInt(limite)
+
+    try {
+      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
+
+      let paciente = null
+      if (pacienteId) {
+        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+      }
+
+      // 1. Obtenemos los turnos paginados nativos
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+
+      // 2. Si piden ordenar por monto, le delegamos el trabajo pesado al Repositorio
+      if (ordenarPor === 'monto') {
+        resultado.turnos = TurnosRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
+      }
+
+      // 3. El controlador mapea el resultado final limpito
+      return res.status(200).json({
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
+        totalTurnos: resultado.totalTurnos
+      })
+
+    } catch (error) {
+      if (error instanceof TurnoInvalido || error instanceof PacienteInexistente) {
+        return res.status(400).json({ error: error.message })
+      }
+      console.error(error)
+      return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   buscarTurnos(req, res) {
     const pacienteId = req.params.pacienteId 
     const {
@@ -518,7 +558,7 @@ export const TurnosController = {
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  },*/
   
   
 };

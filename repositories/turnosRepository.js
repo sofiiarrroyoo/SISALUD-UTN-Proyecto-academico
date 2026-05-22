@@ -92,6 +92,7 @@ export const TurnosRepository = {
         totalTurnos: turnos.length
     }
   },
+
   ordenar(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
     const factor = orden === "desc" ? -1 : 1
 
@@ -114,6 +115,7 @@ export const TurnosRepository = {
     const comparar = criterios[ordenarPor] ?? criterios.fecha
     return [...turnos].sort(comparar)
   },
+
   /*
   ordenar(turnos, ordenarPor = "fecha", orden = "asc", paciente = null) {
     const factor = orden === "desc" ? -1 : 1
@@ -131,5 +133,45 @@ export const TurnosRepository = {
       return (new Date(a.fecha) - new Date(b.fecha)) * factor
     })
   }*/
+  //temporal, lo dejo aca xq sino molesta en el controller y ademas no tenemos service
+  ordenarTurnosPorMonto(turnos, filtros, paciente) {
+    const { especialidad, practica, orden } = filtros;
+    const busquedaEspecialidad = especialidad ?? practica;
+
+    return turnos.sort((a, b) => {
+      let montoA = a.monto;
+      if (montoA === 0 && busquedaEspecialidad && a.medico) {
+        const sA = a.medico.obtenerServicios().find(s => s.nombre === busquedaEspecialidad);
+        montoA = sA?.costoServicio ?? 0;
+      }
+      if (paciente?.plan && busquedaEspecialidad && montoA > 0) {
+        montoA = paciente.plan.calcularCosto(montoA, busquedaEspecialidad).costoTotal;
+      }
+
+      let montoB = b.monto;
+      if (montoB === 0 && busquedaEspecialidad && b.medico) {
+        const sB = b.medico.obtenerServicios().find(s => s.nombre === busquedaEspecialidad);
+        montoB = sB?.costoServicio ?? 0;
+      }
+      if (paciente?.plan && busquedaEspecialidad && montoB > 0) {
+        montoB = paciente.plan.calcularCosto(montoB, busquedaEspecialidad).costoTotal;
+      }
+
+      if (montoA === 0 && a.medico) {
+        const costos = a.medico.obtenerServicios().map(s => s.costoServicio);
+        montoA = orden?.toLowerCase() === 'desc' ? Math.max(...costos, 0) : Math.min(...costos, 0);
+      }
+      if (montoB === 0 && b.medico) {
+        const costos = b.medico.obtenerServicios().map(s => s.costoServicio);
+        montoB = orden?.toLowerCase() === 'desc' ? Math.max(...costos, 0) : Math.min(...costos, 0);
+      }
+
+      if (orden?.toLowerCase() === 'desc') {
+        return montoB - montoA;
+      } else {
+        return montoA - montoB;
+      }
+    });
+  }
 
 }
