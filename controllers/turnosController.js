@@ -100,63 +100,6 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
 
     return base;
 };
-/*
-const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = false) => {
-    const especialidadTurno = turno.especialidad ?? filtros.especialidad;
-    const busqueda = filtros.especialidad ?? filtros.practica;
-
-    let montoTurno = turno.monto;
-    if (montoTurno === 0 && especialidadTurno && turno.medico) {
-        const servicio = turno.medico.obtenerServicios().find(
-            s => s.nombre === especialidadTurno
-        );
-        montoTurno = servicio?.costoServicio ?? 0;
-    }
-
-    let medicoMapeado = null;
-    if (turno.medico) {
-        if (esHistorial) {
-            medicoMapeado = {
-                id: turno.medico.id,
-                nombre: turno.medico.nombre,
-                apellido: turno.medico.apellido
-            };
-        } else {
-            medicoMapeado = {
-                id: turno.medico.id,
-                nombre: turno.medico.nombre,
-                apellido: turno.medico.apellido,
-                servicios: turno.medico.obtenerServicios()
-                    .filter(s => !busqueda || s.nombre === busqueda)
-                    .sort((a, b) => a.costoServicio - b.costoServicio)
-                    .map(s => ({
-                        id: s.id,
-                        nombre: s.nombre,
-                        costo: s.costoServicio
-                    }))
-            };
-        }
-    }
-
-    const base = {
-        id: turno.id,
-        fecha: turno.fecha,
-        hora: turno.hora,
-        especialidad: especialidadTurno,
-        sede: turno.sede,
-        medico: medicoMapeado,
-        estado: turno.estado ?? turno.estadoActual ?? "RESERVADO",
-        monto: montoTurno
-    };
-
-    if (paciente?.plan && especialidadTurno) {
-        const resultadoCosto = paciente.plan.calcularCosto(montoTurno, especialidadTurno);
-        base.cobertura = resultadoCosto.estado;      
-        base.costoFinal = resultadoCosto.costoTotal;  
-    }
-
-    return base;
-};*/
 
 
 export const TurnosController = {
@@ -177,6 +120,27 @@ export const TurnosController = {
     }
   },
   
+
+  generarTurnos(req, res) {
+    try {
+      const medicos = MedicosRepository.listar()
+      let totalGenerados = 0
+
+      // El ciclo le delega la responsabilidad matemática a cada objeto médico
+      for (const medico of medicos) {
+        const generados = medico.generarTurnosMensuales(TurnosRepository)
+        totalGenerados += generados.length
+      }
+
+      return res.status(201).json({
+          mensaje: `Se generaron ${totalGenerados} turnos`
+      })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   generarTurnos(req, res) {
     try {
       const medicos = MedicosRepository.listar()
@@ -233,7 +197,7 @@ export const TurnosController = {
         console.error(error)
         return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  },*/
   
   //mas de debug, para ver todos los turnos juntos
   verTurnos(req, res) {
@@ -563,72 +527,6 @@ export const TurnosController = {
       return res.status(500).json({ error: "Error interno del servidor" })
     }
   },
-  /*
-  buscarTurnos(req, res) {
-    const pacienteId = req.params.pacienteId 
-    const {
-      medicoId,
-      especialidad,
-      practica,
-      sedeId,
-      fechaDesde,
-      fechaHasta,
-      ordenarPor,
-      orden,
-      pagina = 1,
-      limite = 10
-    } = req.query
-
-    const numeroPagina = parseInt(pagina)
-    const limitePorPagina = parseInt(limite)
-
-    try {
-      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
-      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
-
-      let paciente = null
-      if (pacienteId) {
-        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
-      }
-
-      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
-
-      
-      if (ordenarPor === 'monto') {
-        resultado.turnos.sort((a, b) => {
-          
-          const busquedaEspecialidad = (especialidad ?? practica)?.toLowerCase();
-          
-          const servicioA = a.medico?.obtenerServicios().find(s => s.nombre.toLowerCase() === busquedaEspecialidad);
-          const servicioB = b.medico?.obtenerServicios().find(s => s.nombre.toLowerCase() === busquedaEspecialidad);
-
-          // Si el turno ya está reservado usa su monto, sino el del servicio del médico, sino 0
-          const montoA = a.monto > 0 ? a.monto : (servicioA?.costoServicio ?? 0);
-          const montoB = b.monto > 0 ? b.monto : (servicioB?.costoServicio ?? 0);
-
-          if (orden?.toLowerCase() === 'desc') {
-            return montoB - montoA; // desc
-          } else {
-            return montoA - montoB; //asc
-          }
-        });
-      }
-
-      return res.status(200).json({
-        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
-        totalTurnos: resultado.totalTurnos
-      })
-
-    } catch (error) {
-      if (error instanceof TurnoInvalido) {
-        return res.status(400).json({ error: error.message })
-      }
-      if (error instanceof PacienteInexistente) {
-        return res.status(400).json({ error: error.message })
-      }
-      console.error(error)
-      return res.status(500).json({ error: "Error interno del servidor" })
-    }
-  },*/
+  
   
 };
