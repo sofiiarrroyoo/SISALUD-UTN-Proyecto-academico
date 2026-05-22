@@ -8,7 +8,7 @@ const aDisponibilidadRest = (disponibilidad) => {
     dia: disponibilidad.dia,
     horaInicio: disponibilidad.horaInicio,
     horaFin: disponibilidad.horaFin,
-    sede: disponibilidad.sede  // agregar esto
+    sede: disponibilidad.sede  
   }
 };
 
@@ -17,7 +17,7 @@ const deDisponibilidadRest = (disponibilidadRest) => {
     dia: disponibilidadRest.dia,
     horaInicio: disponibilidadRest.horaInicio,
     horaFin: disponibilidadRest.horaFin,
-    sede: disponibilidadRest.sede  // agregar esto
+    sede: disponibilidadRest.sede  
   }
 };
 
