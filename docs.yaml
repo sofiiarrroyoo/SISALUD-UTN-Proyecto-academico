@@ -59,18 +59,6 @@ paths:
                       $ref: '#/components/schemas/Turno'
                   totalTurnos:
                     type: integer
-    post:
-      summary: Crear un turno manualmente (uso interno/admin)
-      tags: [Turnos]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Turno'
-      responses:
-        '201':
-          description: Turno creado exitosamente.
 
   /turnos/debug:
     get:
@@ -104,7 +92,6 @@ paths:
                 $ref: '#/components/schemas/Turno'
         '404':
           description: Turno no encontrado.
-          
     post:
       summary: Reservar un turno
       tags: [Turnos]
@@ -126,7 +113,6 @@ paths:
           description: El turno no está disponible o el paciente no existe.
         '404':
           description: Turno no encontrado.
-          
     put:
       summary: Solicitar o aceptar modificación de fecha
       description: 'Enviar `nuevaFecha` para proponer cambio, o `estado: "CONFIRMADO"` para aceptar.'
@@ -147,7 +133,6 @@ paths:
           description: Modificación procesada con éxito.
         '400':
           description: Petición mal formada o turno inválido.
-          
     patch:
       summary: Marcar un turno como realizado
       tags: [Turnos]
@@ -159,7 +144,6 @@ paths:
       responses:
         '204':
           description: Turno marcado como realizado.
-          
     delete:
       summary: Cancelar un turno
       tags: [Turnos]
@@ -178,10 +162,50 @@ paths:
         '200':
           description: Turno cancelado exitosamente.
         '400':
-          description: Regla de negocio no cumplida (ej. anticipación).
+          description: Regla de negocio no cumplida.
 
   # --- SECCIÓN: PACIENTES ---
   /pacientes/{pacienteId}/turnos:
+    get:
+      summary: Buscar turnos con cobertura del paciente
+      tags: [Pacientes]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: medicoId
+          schema: { type: string }
+        - in: query
+          name: especialidad
+          schema: { type: string }
+        - in: query
+          name: sedeId
+          schema: { type: string }
+        - in: query
+          name: fechaDesde
+          schema: { type: string, format: date }
+        - in: query
+          name: fechaHasta
+          schema: { type: string, format: date }
+        - in: query
+          name: ordenarPor
+          schema: { type: string, enum: [fecha, costo] }
+        - in: query
+          name: orden
+          schema: { type: string, enum: [asc, desc] }
+        - in: query
+          name: pagina
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limite
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Lista de turnos con cobertura del paciente.
+
+  /pacientes/{pacienteId}/turnos/historial:
     get:
       summary: Consultar historial de turnos del paciente
       tags: [Pacientes]
@@ -197,7 +221,7 @@ paths:
   # --- SECCIÓN: MÉDICOS ---
   /medicos/turnos:
     post:
-      summary: Generar turnos automáticos periódicos
+      summary: Generar turnos automáticos para todos los médicos
       tags: [Medicos]
       responses:
         '201':
@@ -423,16 +447,29 @@ components:
         id: { type: integer, example: 1 }
         fecha: { type: string }
         hora: { type: string }
-        especialidad: { type: string, nullable: true }
+        sede: { type: string, nullable: true }
+        medico:
+          type: object
+          properties:
+            id: { type: integer }
+            nombre: { type: string }
+            apellido: { type: string }
+            servicios:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  nombre: { type: string }
+                  costo: { type: number }
         estado: { type: string, example: "DISPONIBLE" }
-        paciente: { type: integer, nullable: true }
-        costo: { type: number, example: 5000 }
 
     ReservaRequest:
       type: object
       required: [pacienteId]
       properties:
         pacienteId: { type: integer, example: 12 }
+        servicioId: { type: integer, example: 1 }
 
     CancelacionRequest:
       type: object
@@ -467,3 +504,4 @@ components:
         dia: { type: string, example: "lunes" }
         horaInicio: { type: string, example: "09:00" }
         horaFin: { type: string, example: "12:00" }
+        sede: { type: string, example: "Sede Central" }

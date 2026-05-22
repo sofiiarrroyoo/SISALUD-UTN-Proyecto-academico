@@ -9,7 +9,7 @@ export class Medico {
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.servicios = servicios
+        this.servicios = []
         this.sedes = sedes
         this.disponibilidades = []
     }

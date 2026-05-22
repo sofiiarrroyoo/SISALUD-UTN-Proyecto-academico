@@ -81,7 +81,8 @@ export const TurnosRepository = {
         turnos = turnos.filter(t => t.fechaHora <= hasta)
     }
 
-    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
+    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden, filtros.especialidad ?? filtros.practica)
+    //turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
 
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina
@@ -91,7 +92,29 @@ export const TurnosRepository = {
         totalTurnos: turnos.length
     }
   },
+  ordenar(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+    const factor = orden === "desc" ? -1 : 1
 
+    const criterios = {
+        costo: (a, b) => {
+            const getCosto = (turno) => {
+                const servicios = turno.medico?.obtenerServicios() ?? []
+                if (especialidadFiltro) {
+                    const normalizada = especialidadFiltro.trim().toLowerCase()
+                    const servicio = servicios.find(s => s.nombre.trim().toLowerCase() === normalizada)
+                    return servicio?.costoServicio ?? 0
+                }
+                return Math.min(...servicios.map(s => s.costoServicio), 0)
+            }
+            return (getCosto(a) - getCosto(b)) * factor
+        },
+        fecha: (a, b) => (new Date(a.fecha) - new Date(b.fecha)) * factor
+    }
+
+    const comparar = criterios[ordenarPor] ?? criterios.fecha
+    return [...turnos].sort(comparar)
+  },
+  /*
   ordenar(turnos, ordenarPor = "fecha", orden = "asc", paciente = null) {
     const factor = orden === "desc" ? -1 : 1
 
@@ -107,6 +130,6 @@ export const TurnosRepository = {
         }
       return (new Date(a.fecha) - new Date(b.fecha)) * factor
     })
-  }
+  }*/
 
 }
