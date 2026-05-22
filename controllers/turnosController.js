@@ -336,13 +336,13 @@ export const TurnosController = {
       }
 
       const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
-      
+      //validacion
       if (turno.estadoActual !== Estado.RESERVADO) {
         throw new TurnoInvalido("El turno no se encuentra reservado");
       }
 
       let actor;
-
+      //mas validacion
       if (rol === 'PACIENTE') {
         actor = PacientesRepository.obtenerPacientePorId(usuarioId);
         if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
@@ -380,11 +380,11 @@ export const TurnosController = {
       const rol = req.body.rol; 
 
       const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
-      
+      //VALIDACION pasar a dominio
       if (turno.estadoActual !== Estado.RESERVADO) {
         throw new TurnoInvalido("El turno no se encuentra reservado");
       }
-
+      //validacion aca tambien
       let actor;
       if (rol === 'PACIENTE') {
         actor = PacientesRepository.obtenerPacientePorId(usuarioId);
