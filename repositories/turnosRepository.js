@@ -3,6 +3,7 @@ import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
 import { PacientesRepository } from "./pacientesRepository.js";
+import { MedicosRepository } from "./medicosRepository.js"
 
 export const TurnosRepository = {
   turnos: [],
@@ -49,39 +50,38 @@ export const TurnosRepository = {
     return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
   },
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, paciente = null) {
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
     let turnos = this.obtenerTodos()
 
+    if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
+        const busqueda = (filtros.especialidad ?? filtros.practica).trim().toLowerCase()
+        const medicosConServicio = MedicosRepository.listar()
+            .filter(m => m.obtenerServicios()
+                .some(s => s.nombre.trim().toLowerCase() === busqueda)
+            )
+            .map(m => m.id)
+        turnos = turnos.filter(t => medicosConServicio.includes(t.medico?.id))
+    }
+
     if (filtros.medicoId !== undefined) {
-      turnos = turnos.filter(t => t.medico.id === filtros.medicoId)
+        turnos = turnos.filter(t => t.medico?.id === filtros.medicoId)
     }
 
     if (filtros.sedeId !== undefined) {
-      turnos = turnos.filter(t => t.sedeId === filtros.sedeId)
+        turnos = turnos.filter(t => t.sedeId === filtros.sedeId)
     }
 
     if (filtros.fechaDesde !== undefined) {
-      const desde = new Date(filtros.fechaDesde)
-      turnos = turnos.filter(t => t.fechaHora >= desde)
+        const desde = new Date(filtros.fechaDesde)
+        turnos = turnos.filter(t => t.fechaHora >= desde)
     }
 
     if (filtros.fechaHasta !== undefined) {
-      const hasta = new Date(filtros.fechaHasta)
-      turnos = turnos.filter(t => t.fechaHora <= hasta)
+        const hasta = new Date(filtros.fechaHasta)
+        turnos = turnos.filter(t => t.fechaHora <= hasta)
     }
 
-    if (filtros.especialidad !== undefined) {
-      const normalizada = filtros.especialidad.trim().toLowerCase()
-      turnos = turnos.filter(t => t.especialidad.trim().toLowerCase() === normalizada)
-    }
-
-    if (filtros.practica !== undefined) {
-      const normalizada = filtros.practica.trim().toLowerCase()
-      turnos = turnos.filter(t => t.practica?.trim().toLowerCase() === normalizada)
-    }
-
-
-    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden, paciente)
+    turnos = this.ordenar(turnos, filtros.ordenarPor, filtros.orden)
 
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina

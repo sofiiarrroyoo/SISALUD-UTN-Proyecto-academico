@@ -22,7 +22,8 @@ const aTurnoRest = (datosDelTurno) => {
     especialidad: datosDelTurno.especialidad,
     estado: datosDelTurno.estadoActual,
     paciente: datosDelTurno.paciente ? datosDelTurno.paciente.id : null,
-    medico: datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido
+    medico: datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido,
+    sede: datosDelTurno.sede
   }
 };
 
@@ -32,6 +33,7 @@ const deTurnoRest = (turnoRest) => {
     hora: turnoRest.hora,
     monto: turnoRest.monto,
     especialidad: turnoRest.especialidad,
+    sede: turnoRest.sede
   }
 };
 
@@ -42,6 +44,7 @@ const aTurnoRestConCobertura = (turno, paciente) => {
         hora: turno.hora,
         especialidad: turno.especialidad,
         medico: turno.medico ? { id: turno.medico.id, nombre: turno.medico.nombre, apellido: turno.medico.apellido } : null,
+        sede: turno.sede,
         estado: turno.estadoActual,
         costo: turno.monto
     }
@@ -107,7 +110,8 @@ export const TurnosController = {
               hora: hora,
               monto: 0,
               especialidad: null,  // se define al reservar
-              medico: medico
+              medico: medico,
+              sede: disponibilidad.sede
             })
 
             const turnoGuardado = TurnosRepository.agregarTurno(turno)
