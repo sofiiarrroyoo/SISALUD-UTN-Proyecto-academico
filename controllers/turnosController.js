@@ -475,7 +475,95 @@ export const TurnosController = {
     }
   },
   
+  buscarTurnos(req, res) {
+    const pacienteId = req.params.pacienteId 
+    const {
+      medicoId,
+      especialidad,
+      practica,
+      sedeId,
+      fechaDesde,
+      fechaHasta,
+      ordenarPor,
+      orden,
+      pagina = 1,
+      limite = 10
+    } = req.query
 
+    const numeroPagina = parseInt(pagina)
+    const limitePorPagina = parseInt(limite)
+
+    try {
+      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
+
+      let paciente = null
+      if (pacienteId) {
+        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+      }
+
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+
+      // Primero mapeamos los turnos para que tengan la estructura exacta y el monto calculado
+      let turnosMapeados = resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros))
+
+      // Ahora ordenamos sobre los turnos ya mapeados usando los costos finales o calculados
+      if (ordenarPor === 'monto') {
+        turnosMapeados.sort((a, b) => {
+          // Buscamos si el turno tiene costoFinal (cobertura), monto mapeado, o en su defecto los servicios del médico
+          const busquedaEspecialidad = especialidad ?? practica;
+
+          let montoA = a.costoFinal ?? a.monto ?? 0;
+          let montoB = b.costoFinal ?? b.monto ?? 0;
+
+          // Si el turno mapeado no tiene el monto expuesto (porque es la ruta /turnos limpia), 
+          // pero pidieron ordenar por monto, vamos a buscar el menor o mayor costo de sus servicios disponibles
+          if (montoA === 0 && a.medico?.servicios) {
+            if (busquedaEspecialidad) {
+              const sA = a.medico.servicios.find(s => s.nombre === busquedaEspecialidad);
+              montoA = sA?.costo ?? 0;
+            } else {
+              // Si no filtraron por especialidad pero pidieron ordenar por monto, usamos el servicio más barato/caro
+              const costos = a.medico.servicios.map(s => s.costo);
+              montoA = orden?.toLowerCase() === 'desc' ? Math.max(...costos, 0) : Math.min(...costos, 0);
+            }
+          }
+
+          if (montoB === 0 && b.medico?.servicios) {
+            if (busquedaEspecialidad) {
+              const sB = b.medico.servicios.find(s => s.nombre === busquedaEspecialidad);
+              montoB = sB?.costo ?? 0;
+            } else {
+              const costos = b.medico.servicios.map(s => s.costo);
+              montoB = orden?.toLowerCase() === 'desc' ? Math.max(...costos, 0) : Math.min(...costos, 0);
+            }
+          }
+
+          if (orden?.toLowerCase() === 'desc') {
+            return montoB - montoA; // Mayor a Menor
+          } else {
+            return montoA - montoB; // Menor a Mayor (asc)
+          }
+        });
+      }
+
+      return res.status(200).json({
+        turnos: turnosMapeados,
+        totalTurnos: resultado.totalTurnos
+      })
+
+    } catch (error) {
+      if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message })
+      }
+      if (error instanceof PacienteInexistente) {
+        return res.status(400).json({ error: error.message })
+      }
+      console.error(error)
+      return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   buscarTurnos(req, res) {
     const pacienteId = req.params.pacienteId 
     const {
@@ -541,6 +629,6 @@ export const TurnosController = {
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  },*/
   
 };
