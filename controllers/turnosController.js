@@ -52,6 +52,7 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}) => {
             apellido: turno.medico.apellido,
             servicios: turno.medico.obtenerServicios()
                 .filter(s => !busqueda || s.nombre.trim().toLowerCase() === busqueda)
+                .sort((a, b) => a.costoServicio - b.costoServicio)
                 .map(s => ({
                     id: s.id,
                     nombre: s.nombre,
@@ -382,8 +383,73 @@ export const TurnosController = {
     }
   },
 
-  
+  buscarTurnos(req, res) {
+    const pacienteId = req.params.pacienteId 
+    const {
+      medicoId,
+      especialidad,
+      practica,
+      sedeId,
+      fechaDesde,
+      fechaHasta,
+      ordenarPor,
+      orden,
+      pagina = 1,
+      limite = 10
+    } = req.query
 
+    const numeroPagina = parseInt(pagina)
+    const limitePorPagina = parseInt(limite)
+
+    try {
+      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
+
+      let paciente = null
+      if (pacienteId) {
+        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+      }
+
+      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+
+      
+      if (ordenarPor === 'monto') {
+        resultado.turnos.sort((a, b) => {
+          
+          const busquedaEspecialidad = (especialidad ?? practica)?.toLowerCase();
+          
+          const servicioA = a.medico?.obtenerServicios().find(s => s.nombre.toLowerCase() === busquedaEspecialidad);
+          const servicioB = b.medico?.obtenerServicios().find(s => s.nombre.toLowerCase() === busquedaEspecialidad);
+
+          // Si el turno ya está reservado usa su monto, sino el del servicio del médico, sino 0
+          const montoA = a.monto > 0 ? a.monto : (servicioA?.costoServicio ?? 0);
+          const montoB = b.monto > 0 ? b.monto : (servicioB?.costoServicio ?? 0);
+
+          if (orden?.toLowerCase() === 'desc') {
+            return montoB - montoA; // desc
+          } else {
+            return montoA - montoB; //asc
+          }
+        });
+      }
+
+      return res.status(200).json({
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
+        totalTurnos: resultado.totalTurnos
+      })
+
+    } catch (error) {
+      if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message })
+      }
+      if (error instanceof PacienteInexistente) {
+        return res.status(400).json({ error: error.message })
+      }
+      console.error(error)
+      return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   buscarTurnos(req, res) {
     const pacienteId = req.params.pacienteId 
     const {
@@ -428,5 +494,5 @@ export const TurnosController = {
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }
-  }
+  }*/
 };
