@@ -3,11 +3,15 @@ import {MedicoInexistente} from "../excepciones/excepcionesMedicos.js";
 import { Medico } from "../domain/Medico.js";
 import { Servicio } from "../domain/Servicio.js";
 
+/*
 const servicioPrueba = new Servicio(1, "Cardiologia", "Estudio", 30, 1810)
 const servicioPrueba2 = new Servicio(2, "Oftalmologia", "Estudio", 20, 1018)
 
 export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com", [servicioPrueba])
 export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com", [servicioPrueba2])
+*/
+export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com")
+export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com")
 
 export const MedicosRepository = {
   medicos: [medicoPrueba, medicoPrueba2],
