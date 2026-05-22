@@ -71,7 +71,7 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}) => {
 };
 
 export const TurnosController = {
-  //TO DO: hacer periodico esto
+  //TO DO: hacer periodico esto 
   crearTurno(req, res){
     try{
       const turno = TurnosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
