@@ -24,6 +24,16 @@ export class Turno {
         this.historialEstados.push(registro)
     }
 
+    prepararYReservar(paciente, servicioId) {
+        if (servicioId && this.medico) {
+            const servicio = this.medico.obtenerServicioPorId(parseInt(servicioId));
+            this.especialidad = servicio.nombre;
+            this.monto = servicio.costoServicio;
+        }
+        
+        this.reservar(paciente);
+    }
+
     reservar(paciente){
         if (!this.estaDisponible()) {
             console.log("estadoActual:" + this.estadoActual)
