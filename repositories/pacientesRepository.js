@@ -7,7 +7,7 @@ let total = new TipoCobertura(100)
 let parcial50 = new TipoCobertura(50)
 let ninguna = new TipoCobertura(0)
 
-let coberturasPremium = [new Cobertura("cardiologia", total), new Cobertura("otorrinolaringologia", parcial50), new Cobertura("odontologia", ninguna)]
+let coberturasPremium = [new Cobertura("Cardiología", total), new Cobertura("Pediatría", parcial50), new Cobertura("Odontología", ninguna)]
 
 let osdePremium = new Plan(coberturasPremium)
 
