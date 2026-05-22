@@ -23,7 +23,8 @@ const aTurnoRest = (datosDelTurno) => {
     estado: datosDelTurno.estadoActual,
     paciente: datosDelTurno.paciente ? datosDelTurno.paciente.id : null,
     medico: datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido,
-    sede: datosDelTurno.sede
+    sede: datosDelTurno.sede,
+    monto: datosDelTurno.monto
   }
 };
 
@@ -37,16 +38,27 @@ const deTurnoRest = (turnoRest) => {
   }
 };
 
-const aTurnoRestConCobertura = (turno, paciente) => {
+const aTurnoRestConCobertura = (turno, paciente, filtros = {}) => {
+    const busqueda = (filtros.especialidad ?? filtros.practica)?.trim().toLowerCase()
+
     const base = {
         id: turno.id,
         fecha: turno.fecha,
         hora: turno.hora,
-        especialidad: turno.especialidad,
-        medico: turno.medico ? { id: turno.medico.id, nombre: turno.medico.nombre, apellido: turno.medico.apellido } : null,
         sede: turno.sede,
-        estado: turno.estadoActual,
-        costo: turno.monto
+        medico: turno.medico ? {
+            id: turno.medico.id,
+            nombre: turno.medico.nombre,
+            apellido: turno.medico.apellido,
+            servicios: turno.medico.obtenerServicios()
+                .filter(s => !busqueda || s.nombre.trim().toLowerCase() === busqueda)
+                .map(s => ({
+                    id: s.id,
+                    nombre: s.nombre,
+                    costo: s.costoServicio
+                }))
+        } : null,
+        estado: turno.estadoActual
     }
 
     if (paciente?.plan) {
@@ -158,6 +170,12 @@ export const TurnosController = {
 
       const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
+      const servicioId = req.body.servicioId
+      if (servicioId && turno.medico) {
+          const servicio = turno.medico.obtenerServicioPorId(parseInt(servicioId))
+          turno.especialidad = servicio.nombre
+          turno.monto = servicio.costoServicio
+      }
 
       turno.reservar(paciente)
 
@@ -369,7 +387,6 @@ export const TurnosController = {
   buscarTurnos(req, res) {
     const pacienteId = req.params.pacienteId 
     const {
-      //pacienteId,
       medicoId,
       especialidad,
       practica,
@@ -387,16 +404,17 @@ export const TurnosController = {
 
     try {
       const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
-      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k]) //crea obj con filtros pero borra los vacios
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
 
       let paciente = null
       if (pacienteId) {
         paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
       }
+
       const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
 
       return res.status(200).json({
-        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente)),
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
         totalTurnos: resultado.totalTurnos
       })
 
@@ -404,9 +422,9 @@ export const TurnosController = {
       if (error instanceof TurnoInvalido) {
         return res.status(400).json({ error: error.message })
       }
-      if(error instanceof PacienteInexistente){
-        res.status(400).json({ error: error.message });
-      } 
+      if (error instanceof PacienteInexistente) {
+        return res.status(400).json({ error: error.message })
+      }
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }

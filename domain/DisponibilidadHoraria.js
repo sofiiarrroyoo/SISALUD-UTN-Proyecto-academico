@@ -1,9 +1,10 @@
 export class DisponibilidadHoraria {     
-    constructor(id, dia, horaInicio, horaFin){
-        this.id = id
-        this.dia = dia
-        this.horaInicio = horaInicio
-        this.horaFin = horaFin
+    constructor(id, dia, horaInicio, horaFin, sede) {
+    this.id = id
+    this.dia = dia
+    this.horaInicio = horaInicio
+    this.horaFin = horaFin
+    this.sede = sede
     }
 
     validar() {
