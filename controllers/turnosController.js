@@ -43,6 +43,69 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
     const busqueda = filtros.especialidad ?? filtros.practica;
 
     let montoTurno = turno.monto;
+    // Si el turno está disponible (monto 0), simulamos el precio entrando a los servicios del médico
+    if (montoTurno === 0 && especialidadTurno && turno.medico) {
+        const servicio = turno.medico.obtenerServicios().find(
+            s => s.nombre === especialidadTurno
+        );
+        montoTurno = servicio?.costoServicio ?? 0;
+    }
+
+    // 1. Modelamos el médico de forma condicional
+    let medicoMapeado = null;
+    if (turno.medico) {
+        // Quitamos los servicios si es el Historial o si explícitamente se filtró por una especialidad en la URL
+        if (esHistorial || busqueda) {
+            medicoMapeado = {
+                id: turno.medico.id,
+                nombre: turno.medico.nombre,
+                apellido: turno.medico.apellido
+            };
+        } else {
+            // Si es la ruta /turnos limpia, dejamos el médico con toda su lista de servicios
+            medicoMapeado = {
+                id: turno.medico.id,
+                nombre: turno.medico.nombre,
+                apellido: turno.medico.apellido,
+                servicios: turno.medico.obtenerServicios()
+                    .map(s => ({
+                        id: s.id,
+                        nombre: s.nombre,
+                        costo: s.costoServicio
+                    }))
+            };
+        }
+    }
+
+    const base = {
+        id: turno.id,
+        fecha: turno.fecha,
+        hora: turno.hora,
+        sede: turno.sede,
+        medico: medicoMapeado,
+        estado: turno.estado ?? turno.estadoActual ?? "DISPONIBLE"
+    };
+
+    if (busqueda || esHistorial) {
+        base.especialidad = especialidadTurno;
+        base.monto = montoTurno;
+    } else {
+    }
+
+    if (paciente?.plan && especialidadTurno) {
+        const resultadoCosto = paciente.plan.calcularCosto(montoTurno, especialidadTurno);
+        base.cobertura = resultadoCosto.estado;      
+        base.costoFinal = resultadoCosto.costoTotal;  
+    }
+
+    return base;
+};
+/*
+const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = false) => {
+    const especialidadTurno = turno.especialidad ?? filtros.especialidad;
+    const busqueda = filtros.especialidad ?? filtros.practica;
+
+    let montoTurno = turno.monto;
     if (montoTurno === 0 && especialidadTurno && turno.medico) {
         const servicio = turno.medico.obtenerServicios().find(
             s => s.nombre === especialidadTurno
@@ -93,7 +156,7 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
     }
 
     return base;
-};
+};*/
 
 
 export const TurnosController = {
