@@ -43,7 +43,6 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
     const busqueda = filtros.especialidad ?? filtros.practica;
 
     let montoTurno = turno.monto;
-    // Si el turno está disponible (monto 0), simulamos el precio entrando a los servicios del médico
     if (montoTurno === 0 && especialidadTurno && turno.medico) {
         const servicio = turno.medico.obtenerServicios().find(
             s => s.nombre === especialidadTurno
@@ -51,10 +50,8 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
         montoTurno = servicio?.costoServicio ?? 0;
     }
 
-    // 1. Modelamos el médico de forma condicional
     let medicoMapeado = null;
     if (turno.medico) {
-        // Quitamos los servicios si es el Historial o si explícitamente se filtró por una especialidad en la URL
         if (esHistorial || busqueda) {
             medicoMapeado = {
                 id: turno.medico.id,
@@ -62,7 +59,6 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
                 apellido: turno.medico.apellido
             };
         } else {
-            // Si es la ruta /turnos limpia, dejamos el médico con toda su lista de servicios
             medicoMapeado = {
                 id: turno.medico.id,
                 nombre: turno.medico.nombre,
@@ -126,7 +122,6 @@ export const TurnosController = {
       const medicos = MedicosRepository.listar()
       let totalGenerados = 0
 
-      // El ciclo le delega la responsabilidad matemática a cada objeto médico
       for (const medico of medicos) {
         const generados = medico.generarTurnosMensuales(TurnosRepository)
         totalGenerados += generados.length
@@ -158,46 +153,7 @@ export const TurnosController = {
       }
     }
   },
-  /*
-  reservarTurno(req, res) {
-    try {
-      const turnoId = parseInt(req.params.turnoId);
-      const pacienteId = parseInt(req.body.pacienteId); 
-
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
-      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
-      const servicioId = req.body.servicioId
-      if (servicioId && turno.medico) {
-          const servicio = turno.medico.obtenerServicioPorId(parseInt(servicioId))
-          turno.especialidad = servicio.nombre
-          turno.monto = servicio.costoServicio
-      }
-
-      turno.reservar(paciente)
-
-      const medico = turno.medico
-      if (medico) {
-        const mensaje = `El paciente ${paciente.nombre} ha reservado un turno de ${turno.especialidad} para el ${turno.fecha} a las ${turno.hora}.`;
-        const nuevaNoti = new Notificacion(null, `MEDICO${medico.id}`, "Sistema", mensaje);
-        NotificacionesRepository.agregarNotificacion(nuevaNoti);
-      }
-      
-      res.status(200).json(aTurnoRest(turno));
-
-    } catch (error) {
-      if (error instanceof TurnoInexistente) {
-        res.status(404).json({ error: error.message });
-      } else if (error instanceof TurnoInvalido) {
-        res.status(400).json({ error: error.message });
-      } else if(error instanceof PacienteInexistente){
-        res.status(400).json({ error: error.message });
-      } 
-      else {
-        console.error(error);
-        res.status(500).json({ error: "Error interno del servidor" });
-      }
-    }
-  },*/
+  
   reservarTurno(req, res) {
     try {
       const turnoId = parseInt(req.params.turnoId);
@@ -226,7 +182,77 @@ export const TurnosController = {
       }
     }
   },
+  /*
+    reservarTurno(req, res) {
+    try {
+      const turnoId = parseInt(req.params.turnoId);
+      const pacienteId = parseInt(req.body.pacienteId); 
 
+      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
+      const servicioId = req.body.servicioId
+      if (servicioId && turno.medico) {
+          const servicio = turno.medico.obtenerServicioPorId(parseInt(servicioId))
+          turno.especialidad = servicio.nombre
+          turno.monto = servicio.costoServicio
+      }
+
+      turno.reservar(paciente)
+
+      const medico = turno.medico
+      if (medico) {
+        const mensaje = `El paciente ${paciente.nombre} ha reservado un turno de ${turno.especialidad} para el ${turno.fecha} a las ${turno.hora}.`;
+        const nuevaNoti = new Notificacion(null, `MEDICO${medico.id}`, "Sistema", mensaje);
+        NotificacionesRepository.agregarNotificacion(nuevaNoti);
+      }
+
+      res.status(200).json(aTurnoRest(turno));
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente) {
+        res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido) {
+        res.status(400).json({ error: error.message });
+      } else if(error instanceof PacienteInexistente){
+        res.status(400).json({ error: error.message });
+      } 
+      else {
+        console.error(error);
+        res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+  */
+
+  cancelarTurno(req, res) {
+    try {
+      const { rol, usuarioId, motivo } = req.body;
+      const turnoId = parseInt(req.params.turnoId);
+
+      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      
+      // Buscamos la entidad correspondiente en su repositorio según el rol que venga en el body
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));
+
+      // El turno valida sus reglas de negocio y se cancela a sí mismo
+      turno.validarYCancelar(rol, actor, motivo);
+
+      return res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente || error instanceof PacienteInexistente || error instanceof MedicoInexistente) {
+        return res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message });
+      } else {
+        console.error(error);
+        return res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+  /*
   cancelarTurno(req, res) {
     try {
       const turnoId = parseInt(req.params.turnoId);
@@ -287,7 +313,7 @@ export const TurnosController = {
         return res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  },*/
 
   marcarComoRealizado(req, res){
     const turnoId = parseInt(req.params.turnoId);
@@ -439,26 +465,21 @@ export const TurnosController = {
 
       const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
 
-      // Primero mapeamos los turnos para que tengan la estructura exacta y el monto calculado
+      
       let turnosMapeados = resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros))
 
-      // Ahora ordenamos sobre los turnos ya mapeados usando los costos finales o calculados
       if (ordenarPor === 'monto') {
         turnosMapeados.sort((a, b) => {
-          // Buscamos si el turno tiene costoFinal (cobertura), monto mapeado, o en su defecto los servicios del médico
           const busquedaEspecialidad = especialidad ?? practica;
 
           let montoA = a.costoFinal ?? a.monto ?? 0;
           let montoB = b.costoFinal ?? b.monto ?? 0;
 
-          // Si el turno mapeado no tiene el monto expuesto (porque es la ruta /turnos limpia), 
-          // pero pidieron ordenar por monto, vamos a buscar el menor o mayor costo de sus servicios disponibles
           if (montoA === 0 && a.medico?.servicios) {
             if (busquedaEspecialidad) {
               const sA = a.medico.servicios.find(s => s.nombre === busquedaEspecialidad);
               montoA = sA?.costo ?? 0;
             } else {
-              // Si no filtraron por especialidad pero pidieron ordenar por monto, usamos el servicio más barato/caro
               const costos = a.medico.servicios.map(s => s.costo);
               montoA = orden?.toLowerCase() === 'desc' ? Math.max(...costos, 0) : Math.min(...costos, 0);
             }

@@ -44,6 +44,26 @@ export class Turno {
 
     }
 
+    validarYCancelar(rol, actor, motivo) {
+        if (this.estadoActual !== Estado.RESERVADO) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+
+        if (rol === 'PACIENTE') {
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
+        } else if (rol === 'MEDICO') {
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
+        } else {
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
+        }
+
+        this.cambiarEstado(Estado.CANCELADO, actor, motivo);
+    }
+
     estaDisponible(){
         return this.estadoActual === Estado.DISPONIBLE
     }
