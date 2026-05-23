@@ -1,5 +1,4 @@
 
-import { TurnosRepository } from "../repositories/TurnosRepository.js";
 import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 
@@ -102,7 +101,7 @@ export const TurnosController = {
   //TO DO: hacer periodico esto LISTOO
   crearTurno(req, res){
     try{
-      const turno = TurnosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
+      const turno = MedicosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
       //TO DO: asignar segun agendas y esas cosas, ahora lo hardcodeo
       medicoPrueba.agregarTurno(turno)
       res.status(201).json(aTurnoRest(turno))
@@ -119,11 +118,11 @@ export const TurnosController = {
 
   generarTurnos(req, res) {
     try {
-      const medicos = MedicosRepository.listar()
+      const medicos = MedicosRepository.listarMedicos()
       let totalGenerados = 0
 
       for (const medico of medicos) {
-        const generados = medico.generarTurnosMensuales(TurnosRepository)
+        const generados = medico.generarTurnosMensuales(MedicosRepository)
         totalGenerados += generados.length
       }
 
@@ -139,12 +138,12 @@ export const TurnosController = {
   
   //mas de debug, para ver todos los turnos juntos
   verTurnos(req, res) {
-    res.status(200).json(TurnosRepository.listar().map(aTurnoRest))
+    res.status(200).json(MedicosRepository.listarTurnos().map(aTurnoRest))
   },
 
   verTurno(req, res) {
     try{
-      res.status(200).json(aTurnoRest(TurnosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId))))
+      res.status(200).json(aTurnoRest(MedicosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId))))
     } catch (error) {
       if(error instanceof TurnoInexistente){
         res.status(404).json({
@@ -160,7 +159,7 @@ export const TurnosController = {
       const pacienteId = parseInt(req.body.pacienteId); 
       const servicioId = req.body.servicioId;
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
 
       // Delegamos TODO al dominio en una sola línea
@@ -229,7 +228,7 @@ export const TurnosController = {
       const { rol, usuarioId, motivo } = req.body;
       const turnoId = parseInt(req.params.turnoId);
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
       
       // Buscamos la entidad correspondiente en su repositorio según el rol que venga en el body
       const actor = rol === 'PACIENTE' 
@@ -317,7 +316,7 @@ export const TurnosController = {
 
   marcarComoRealizado(req, res){
     const turnoId = parseInt(req.params.turnoId);
-    const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+    const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
     const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId)
     
     medico.marcarTurnoRealizado(turno)
@@ -335,7 +334,7 @@ export const TurnosController = {
         return res.status(400).json({ error: "Debe especificar una nuevaFecha en el body." });
       }
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
       //validacion
       if (turno.estadoActual !== Estado.RESERVADO) {
         throw new TurnoInvalido("El turno no se encuentra reservado");
@@ -379,7 +378,7 @@ export const TurnosController = {
       const usuarioId = parseInt(req.body.usuarioId)
       const rol = req.body.rol; 
 
-      const turno = TurnosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
       //VALIDACION pasar a dominio
       if (turno.estadoActual !== Estado.RESERVADO) {
         throw new TurnoInvalido("El turno no se encuentra reservado");
@@ -417,7 +416,7 @@ export const TurnosController = {
     try {
       const pacienteId = parseInt(req.params.pacienteId);
       
-      const historial = TurnosRepository.consultarHistorialPaciente(pacienteId)
+      const historial = MedicosRepository.consultarHistorialPaciente(pacienteId)
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId)
 
       
@@ -454,11 +453,11 @@ export const TurnosController = {
       }
 
       // 1. Obtenemos los turnos paginados nativos
-      const resultado = TurnosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+      const resultado = MedicosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
 
       // 2. Si piden ordenar por monto, le delegamos el trabajo pesado al Repositorio
       if (ordenarPor === 'monto') {
-        resultado.turnos = TurnosRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
+        resultado.turnos = MedicosRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
       }
 
       // 3. El controlador mapea el resultado final limpito

@@ -22,7 +22,7 @@ export const MedicosRepository = {
     return medico
   },
 
-  listar(){
+  listarMedicos(){
     return this.medicos;
   },
 
@@ -137,7 +137,7 @@ export const MedicosRepository = {
       return turno
     },
   
-    listar(){
+    listarTurnos(){
       return this.turnos;
     },
   
@@ -178,7 +178,7 @@ export const MedicosRepository = {
 
     if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
         const busqueda = (filtros.especialidad ?? filtros.practica).trim().toLowerCase()
-        const medicosConServicio = this.listar()
+        const medicosConServicio = this.listarMedicos()
             .filter(m => m.obtenerServicios()
                 .some(s => s.nombre.trim().toLowerCase() === busqueda)
             )
