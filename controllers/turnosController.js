@@ -437,7 +437,7 @@ export const TurnosController = {
   
   //temporal, le paso lo de calcular monto al repo
   buscarTurnos(req, res) {
-    const pacienteId = req.params.pacienteId 
+    const pacienteId = req.query.pacienteId 
     const { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden, pagina = 1, limite = 10 } = req.query
 
     const numeroPagina = parseInt(pagina)

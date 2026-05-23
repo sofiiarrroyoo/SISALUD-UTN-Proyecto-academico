@@ -2,7 +2,10 @@ import {remove} from "lodash-es";
 import {MedicoInexistente} from "../excepciones/excepcionesMedicos.js";
 import { Medico } from "../domain/Medico.js";
 import { Servicio } from "../domain/Servicio.js";
-
+import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
+import { Turno } from "../domain/Turno.js";
+import { Estado } from "../domain/EstadoTurno.js"
+import { PacientesRepository } from "./pacientesRepository.js";
 /*
 const servicioPrueba = new Servicio(1, "Cardiologia", "Estudio", 30, 1810)
 const servicioPrueba2 = new Servicio(2, "Oftalmologia", "Estudio", 20, 1018)
