@@ -6,7 +6,7 @@ import { PacientesRepository } from "./pacientesRepository.js";
 import { MedicosRepository } from "./medicosRepository.js"
 
 export const TurnosRepository = {
-  turnos: [],
+ /* turnos: [],
 
   agregarTurno(turno){
     turno.id = this.obtenerSiguienteId()
@@ -49,8 +49,8 @@ export const TurnosRepository = {
     PacientesRepository.obtenerPacientePorId(pacienteId); //reviso que el id correponda a un paciente reusando la logica del pacientesRepo
     return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
   },
-
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+*/
+ /* obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
     let turnos = this.obtenerTodos()
 
     if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
@@ -92,8 +92,8 @@ export const TurnosRepository = {
         totalTurnos: turnos.length
     }
   },
-
-  ordenar(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+*/
+  /*ordenar(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
     const factor = orden === "desc" ? -1 : 1
 
     const criterios = {
@@ -115,7 +115,7 @@ export const TurnosRepository = {
     const comparar = criterios[ordenarPor] ?? criterios.fecha
     return [...turnos].sort(comparar)
   },
-
+*/
   /*
   ordenar(turnos, ordenarPor = "fecha", orden = "asc", paciente = null) {
     const factor = orden === "desc" ? -1 : 1
@@ -134,7 +134,7 @@ export const TurnosRepository = {
     })
   }*/
   //temporal, lo dejo aca xq sino molesta en el controller y ademas no tenemos service
-  ordenarTurnosPorMonto(turnos, filtros, paciente) {
+ /* ordenarTurnosPorMonto(turnos, filtros, paciente) {
     const { especialidad, practica, orden } = filtros;
     const busquedaEspecialidad = especialidad ?? practica;
 
@@ -173,5 +173,5 @@ export const TurnosRepository = {
       }
     });
   }
-
+*/
 }
