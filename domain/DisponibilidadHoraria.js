@@ -1,29 +1,30 @@
 export class DisponibilidadHoraria {     
-    constructor(id, dia, horaInicio, horaFin, sede) {
+    constructor(id, numero, mes, anio, horaInicio, horaFin, sede) {
     this.id = id
-    this.dia = dia
+    this.numero = numero
+    this.mes = mes
+    this.anio = anio
     this.horaInicio = horaInicio
     this.horaFin = horaFin
     this.sede = sede
     }
 
     validar() {
-        if (!this.esValidoDia(this.dia)) {
-            throw new Error(`Día inválido: ${this.dia}`)
-        }
+        return (this.esValidaFecha() && this.validarHoras())
+    }
 
-        this.validarHoras()
-        return true
+    esValidaFecha() {
+        const fecha = new Date(this.anio, this.mes - 1, this.numero);
+
+        return fecha.getFullYear() === this.anio && 
+            fecha.getMonth() === (this.mes - 1) && 
+            fecha.getDate() === this.numero;
     }
 
     validarHoras() {
-        const horaInicioNum = this.convertirHoraAMinutos(this.horaInicio)
-        const horaFinNum = this.convertirHoraAMinutos(this.horaFin)
-        
-        if (horaInicioNum >= horaFinNum) {
-            throw new Error("La hora de inicio debe ser menor a la hora de fin")
-        }
-        return true
+        const inicio = this.convertirHoraAMinutos(this.horaInicio);
+        const fin = this.convertirHoraAMinutos(this.horaFin);
+        return inicio < fin;
     }
 
     convertirHoraAMinutos(hora) {
@@ -31,15 +32,12 @@ export class DisponibilidadHoraria {
         return h * 60 + m
     }
 
-    esValidoDia(dia) {
-        const diasValidos = ['Lunes', 'Martes', 'Miércoles','Miercoles', 'Jueves', 'Viernes', 'Sábado','Sabado', 'Domingo',
-            'lunes', 'martes', 'miércoles', 'miercoles','jueves', 'viernes', 'sábado', 'sabado','domingo']
-        return diasValidos.includes(dia)
-    }
 
     solapaCon(otraDisponibilidad) {
-        if (this.dia !== otraDisponibilidad.dia) {
-            return false
+        if (this.anio !== otraDisponibilidad.anio || 
+            this.mes !== otraDisponibilidad.mes || 
+            this.numero !== otraDisponibilidad.numero) {
+            return false;
         }
 
         const inicio1 = this.convertirHoraAMinutos(this.horaInicio)
@@ -53,7 +51,9 @@ export class DisponibilidadHoraria {
     obtenerInformacion() {
         return {
             id: this.id,
-            dia: this.dia,
+            numero: this.numero,
+            mes: this.mes,
+            anio: this.anio,
             horaInicio: this.horaInicio,
             horaFin: this.horaFin
         }
