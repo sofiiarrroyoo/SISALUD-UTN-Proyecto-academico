@@ -122,8 +122,13 @@ export const TurnosController = {
       let totalGenerados = 0
 
       for (const medico of medicos) {
-        const generados = medico.generarTurnosMensuales(MedicosRepository)
-        totalGenerados += generados.length
+        const turnosNuevos = medico.generarTurnosMensuales() 
+
+        for (const turno of turnosNuevos) {
+            const turnoGuardado = MedicosRepository.agregarTurno(turno) // Se guarda en el repo gral
+            medico.agregarTurno(turnoGuardado) // Se le asigna a la lista del médico
+            totalGenerados++ 
+        }
       }
 
       return res.status(201).json({

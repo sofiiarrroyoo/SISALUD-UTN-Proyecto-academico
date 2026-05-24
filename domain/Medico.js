@@ -17,46 +17,40 @@ export class Medico {
     }
 
     //generarturnos
-    
-    generarTurnosMensuales(TurnosRepository) {
-        const disponibilidades = this.obtenerDisponibilidades();
-        const servicios = this.obtenerServicios();
-        const turnosGenerados = [];
+    generarTurnosMensuales() { // chau TurnosRepo 
+        const disponibilidades = this.obtenerDisponibilidades()
+        const servicios = this.obtenerServicios()
+        const turnosNuevos = [] //temporal
 
-        if (disponibilidades.length === 0) return turnosGenerados;
-
-        const duracionMins = servicios[0]?.duracionEnMins ?? 30;
+        if (disponibilidades.length === 0) return turnosNuevos
+        const duracionMins = servicios[0]?.duracionEnMins ?? 30
 
         for (const disponibilidad of disponibilidades) {
-            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number);
-            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number);
+            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number)
+            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number)
 
-            let minutosActuales = horaInicioH * 60 + horaInicioM;
-            const minutosFin = horaFinH * 60 + horaFinM;
+            let minutosActuales = horaInicioH * 60 + horaInicioM
+            const minutosFin = horaFinH * 60 + horaFinM
 
             while (minutosActuales + duracionMins <= minutosFin) {
-                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0");
-                const minutos = (minutosActuales % 60).toString().padStart(2, "0");
-                const hora = `${horas}:${minutos}`;
+                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0")
+                const minutos = (minutosActuales % 60).toString().padStart(2, "0")
+                const hora = `${horas}:${minutos}`
 
-                // Instanciamos el turno pasando la referencia de "this" (este médico)
                 const nuevoTurno = new Turno({
                     fecha: disponibilidad.dia,
                     hora: hora,
-                    monto: servicios[0]?.costoServicio ?? 0,
-                    especialidad: servicios[0]?.nombre ?? null,
+                    monto: 0,
+                    especialidad: null,
                     medico: this, 
                     sede: disponibilidad.sede
-                });
+                })
 
-                const turnoGuardado = TurnosRepository.agregarTurno(nuevoTurno);
-                this.agregarTurno(turnoGuardado);
-                turnosGenerados.push(turnoGuardado);
-
-                minutosActuales += duracionMins;
+                turnosNuevos.push(nuevoTurno)
+                minutosActuales += duracionMins
             }
         }
-        return turnosGenerados;
+        return turnosNuevos
     }
 
     agregarDisponibilidad(disponibilidad) {
