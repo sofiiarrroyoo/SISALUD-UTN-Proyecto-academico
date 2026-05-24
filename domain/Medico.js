@@ -43,8 +43,8 @@ export class Medico {
                 const nuevoTurno = new Turno({
                     fecha: disponibilidad.dia,
                     hora: hora,
-                    monto: 0,
-                    especialidad: null,
+                    monto: servicios[0]?.costoServicio ?? 0,
+                    especialidad: servicios[0]?.nombre ?? null,
                     medico: this, 
                     sede: disponibilidad.sede
                 });
