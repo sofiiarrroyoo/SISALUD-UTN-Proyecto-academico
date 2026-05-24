@@ -14,24 +14,21 @@ const aNotificacionRest = (datosNotificacion) => {
 
 export const NotificacionesController = {
 
-  obtenerNoLeidas(req, res) {
+obtenerNotificaciones(req, res) {
     try {
       const idUsuario = req.params.idUsuario;
-      const notificaciones = NotificacionesRepository.obtenerNoLeidasPorDestinatario(idUsuario);
-      
-      res.status(200).json(notificaciones.map(aNotificacionRest));
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  },
+      const leidasQuery = req.query.leidas;
 
-  obtenerLeidas(req, res) {
-    try {
-      const idUsuario = req.params.idUsuario;
-      const notificaciones = NotificacionesRepository.obtenerLeidasPorDestinatario(idUsuario);
+      if (leidasQuery !== 'true' && leidasQuery !== 'false') {
+        return res.status(400).json({ 
+          error: "Debe especificar el parámetro '?leidas=true' o '?leidas=false' en la URL" 
+        });
+      }
+      const quiereLeidas = leidasQuery === 'true';
+      const notificaciones = NotificacionesRepository.obtenerPorDestinatarioYEstado(idUsuario, quiereLeidas);
       
       res.status(200).json(notificaciones.map(aNotificacionRest));
+      
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Error interno del servidor" });
