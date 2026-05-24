@@ -170,6 +170,12 @@ export const TurnosController = {
       // Delegamos TODO al dominio en una sola línea
       turno.prepararYReservar(paciente, servicioId);
       
+      const medico = turno.medico;
+      if (medico) {
+        const nuevaNoti = Notificacion.porReserva(turno, paciente);
+        NotificacionesRepository.agregarNotificacion(nuevaNoti);
+      }
+
       return res.status(200).json(aTurnoRest(turno));
 
     } catch (error) {
@@ -242,6 +248,11 @@ export const TurnosController = {
 
       // El turno valida sus reglas de negocio y se cancela a sí mismo
       turno.validarYCancelar(rol, actor, motivo);
+
+      const nuevaNoti = Notificacion.porCancelacion(rol, turno, actor, motivo);
+      if (nuevaNoti) {
+        NotificacionesRepository.agregarNotificacion(nuevaNoti);
+      }
 
       return res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
 
