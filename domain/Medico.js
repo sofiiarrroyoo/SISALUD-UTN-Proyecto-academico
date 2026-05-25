@@ -3,10 +3,11 @@ import { SolapamientoDeDisponibilidades, DisponibilidadInvalida, DisponibilidadI
 import { Servicio, TipoServicio} from "./Servicio.js"
 import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
 import { Turno } from "./Turno.js"
+import { EspacioEnAgenda } from "./EspacioAgenda.js"
 
 export class Medico {
     turnos = [];
-    constructor(id, nombre, apellido, email, servicios, sedes = []) {
+    constructor(id, nombre, apellido, email, servicios, sedes = [], espaciosAgenda = []) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -14,9 +15,55 @@ export class Medico {
         this.servicios = []
         this.sedes = sedes
         this.disponibilidades = []
+        this.espaciosAgenda = []
     }
 
-    //generarturnos
+    generarTurnosMensuales() { 
+        const disponibilidades = this.obtenerDisponibilidades();
+        const servicios = this.obtenerServicios();
+        
+        // Vaciamos los espacios anteriores para recalcular desde cero
+        this.espaciosAgenda = []; 
+
+        if (disponibilidades.length === 0) return this.espaciosAgenda;
+        const duracionMins = servicios[0]?.duracionEnMins ?? 30;
+
+        let idContador = 1;
+
+        for (const disponibilidad of disponibilidades) {
+            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number);
+            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number);
+
+            let minutosActuales = horaInicioH * 60 + horaInicioM;
+            const minutosFin = horaFinH * 60 + horaFinM;
+
+            while (minutosActuales + duracionMins <= minutosFin) {
+                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0");
+                const minutos = (minutosActuales % 60).toString().padStart(2, "0");
+                const hora = `${horas}:${minutos}`;
+
+                // INSTANCIAMOS EL ESPACIO EN AGENDA EN LUGAR DEL TURNO
+                const nuevoEspacio = new EspacioEnAgenda(
+                    idContador++,
+                    disponibilidad.dia, // Podés pasarle la fecha concreta o el día string según manejen sus fechas
+                    hora,
+                    disponibilidad.sede
+                );
+
+                this.espaciosAgenda.push(nuevoEspacio);
+                minutosActuales += duracionMins;
+            }
+        }
+        return this.espaciosAgenda;
+    }
+
+    liberarEspacioHorario(fecha, hora) {
+        const espacio = this.espaciosAgenda.find(e => e.fecha === fecha && e.hora === hora);
+        if (espacio) {
+            espacio.liberar();
+        }
+    }
+    /*
     generarTurnosMensuales() { // chau TurnosRepo 
         const disponibilidades = this.obtenerDisponibilidades()
         const servicios = this.obtenerServicios()
@@ -51,7 +98,7 @@ export class Medico {
             }
         }
         return turnosNuevos
-    }
+    }*/
 
     agregarDisponibilidad(disponibilidad) {
         try {

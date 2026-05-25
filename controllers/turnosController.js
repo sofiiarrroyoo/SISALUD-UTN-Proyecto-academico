@@ -115,7 +115,30 @@ export const TurnosController = {
     }
   },
   
+  generarTurnos(req, res) {
+    try {
+      const medicos = MedicosRepository.listarMedicos()
+      let totalEspaciosCreados = 0
 
+      for (const medico of medicos) {
+        // 1. El dominio genera los casilleros horarios puros en memoria
+        const espaciosNuevos = medico.generarTurnosMensuales() 
+
+        // 2. Los asociamos al médico (como todavía es en memoria, con el push ya se actualiza el objeto del repositorio)
+        medico.espaciosAgenda = espaciosNuevos
+        
+        totalEspaciosCreados += espaciosNuevos.length
+      }
+
+      return res.status(201).json({
+          mensaje: `Se generaron ${totalEspaciosCreados} espacios en agenda correctamente.`
+      })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+  /*
   generarTurnos(req, res) {
     try {
       const medicos = MedicosRepository.listarMedicos()
@@ -138,7 +161,7 @@ export const TurnosController = {
         console.error(error)
         return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  },*/
   
   
   //mas de debug, para ver todos los turnos juntos

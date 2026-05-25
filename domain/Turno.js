@@ -2,6 +2,21 @@ import { EstadoTurno, Estado } from "./EstadoTurno.js"
 import { Paciente } from "./paciente.js";
 import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 export class Turno {     
+    constructor({ id, paciente, medico, especialidad, monto, fecha, hora, sede, estadoActual }) {
+        this.id = id;
+        this.paciente = paciente;       // Objeto Paciente entero
+        this.medico = medico;           // Objeto Medico entero
+        this.especialidad = especialidad;
+        this.monto = monto;
+        this.fecha = fecha;             // Viene copiado del EspacioEnAgenda
+        this.hora = hora;               // Viene copiado del EspacioEnAgenda
+        this.sede = sede;               // Viene copiado del EspacioEnAgenda
+        this.estadoActual = estadoActual || Estado.RESERVADO; // Nace directamente reservado
+        this.posibleFecha = null;
+        this.historialEstados = []
+
+    }
+    /*
     id;
     paciente;
     constructor({fecha, hora, monto, especialidad, practica, medico, sede}){
@@ -16,7 +31,7 @@ export class Turno {
         
         this.estadoActual = Estado.DISPONIBLE //siempre disponible x consigna
         this.historialEstados = []
-    } 
+    } */
 
     cambiarEstado(nuevoEstado, usuario, motivo){
         this.estadoActual = nuevoEstado
