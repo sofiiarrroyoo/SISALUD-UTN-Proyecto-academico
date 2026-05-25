@@ -4,6 +4,9 @@ import router from "./routes/router.js"
 import swaggerUi from 'swagger-ui-express'
 import { readFileSync } from 'fs'
 import { parse } from 'yaml' // Importamos parse de yaml
+import { conectarDB } from "./config/database.js"
+
+await conectarDB()
 
 const spec = parse(readFileSync('./docs.yaml', 'utf-8'))
 
