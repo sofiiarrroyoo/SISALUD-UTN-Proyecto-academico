@@ -67,5 +67,37 @@ export class Turno {
         return this.estadoActual === Estado.DISPONIBLE
     }
 
+    // 1. El turno sabe cuánto vale su precio base (si es 0, se lo pide a su médico)
+  obtenerMontoBase() {
+    if (this.monto !== 0) return this.monto;
+
+    if (this.especialidad && this.medico) {
+      const servicio = this.medico.obtenerServicios().find(
+        s => s.nombre === this.especialidad
+      );
+      return servicio?.costoServicio ?? 0;
+    }
+    return 0;
+  }
+
+  // 2. El turno sabe resolver su situación frente a la cobertura de un paciente
+  obtenerDatosCoberturaPara(paciente) {
+    const montoBase = this.obtenerMontoBase();
+
+    if (paciente?.plan && this.especialidad) {
+      const resultadoCosto = paciente.plan.calcularCosto(montoBase, this.especialidad);
+      return {
+        cobertura: resultadoCosto.estado,
+        costoFinal: resultadoCosto.costoTotal
+      };
+    }
+
+    // Si no hay plan o especialidad, devolvemos los valores por defecto
+    return {
+      cobertura: undefined,
+      costoFinal: undefined
+    };
+  }
+
 } 
 

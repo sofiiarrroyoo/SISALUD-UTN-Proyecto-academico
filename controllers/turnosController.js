@@ -40,14 +40,7 @@ const deTurnoRest = (turnoRest) => {
 const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = false) => {
     const especialidadTurno = turno.especialidad ?? filtros.especialidad;
     const busqueda = filtros.especialidad ?? filtros.practica;
-
-    let montoTurno = turno.monto;
-    if (montoTurno === 0 && especialidadTurno && turno.medico) {
-        const servicio = turno.medico.obtenerServicios().find(
-            s => s.nombre === especialidadTurno
-        );
-        montoTurno = servicio?.costoServicio ?? 0;
-    }
+    const montoTurno = turno.obtenerMontoBase();
 
     let medicoMapeado = null;
     if (turno.medico) {
@@ -62,12 +55,11 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
                 id: turno.medico.id,
                 nombre: turno.medico.nombre,
                 apellido: turno.medico.apellido,
-                servicios: turno.medico.obtenerServicios()
-                    .map(s => ({
-                        id: s.id,
-                        nombre: s.nombre,
-                        costo: s.costoServicio
-                    }))
+                servicios: turno.medico.obtenerServicios().map(s => ({
+                    id: s.id,
+                    nombre: s.nombre,
+                    costo: s.costoServicio
+                }))
             };
         }
     }
@@ -84,13 +76,13 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
     if (busqueda || esHistorial) {
         base.especialidad = especialidadTurno;
         base.monto = montoTurno;
-    } else {
     }
 
     if (paciente?.plan && especialidadTurno) {
-        const resultadoCosto = paciente.plan.calcularCosto(montoTurno, especialidadTurno);
-        base.cobertura = resultadoCosto.estado;      
-        base.costoFinal = resultadoCosto.costoTotal;  
+        const coberturaDominio = turno.obtenerDatosCoberturaPara(paciente);
+        
+        base.cobertura = coberturaDominio.cobertura;      
+        base.costoFinal = coberturaDominio.costoFinal;  
     }
 
     return base;
@@ -228,12 +220,10 @@ export const TurnosController = {
 
       const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
       
-      // Buscamos la entidad correspondiente en su repositorio según el rol que venga en el body
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
-      // El turno valida sus reglas de negocio y se cancela a sí mismo
       turno.validarYCancelar(rol, actor, motivo);
 
       const nuevaNoti = Notificacion.porCancelacion(rol, turno, actor, motivo);

@@ -156,11 +156,7 @@ export const MedicosRepository = {
     return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
   },
   
-  /*
-  consultarHistorialPaciente(pacienteId) {
-    PacientesRepository.obtenerPacientePorId(pacienteId); 
-    return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
-  },*/
+
   consultarHistorialPaciente(pacienteId) {
     let historialCompleto = [];
     const medicosDelSistema = this.listarMedicos();
@@ -194,14 +190,13 @@ export const MedicosRepository = {
 
         const espaciosLibres = medico.espaciosAgenda.filter(espacio => !espacio.ocupado)
 
-        
         const mapeadosATurno = espaciosLibres.map(espacio => {
             const busqueda = (filtros.especialidad ?? filtros.practica)?.trim().toLowerCase()
             const servicio = medico.obtenerServicios().find(s => s.nombre.trim().toLowerCase() === busqueda) || medico.obtenerServicios()[0]
 
             const fechaHoraDate = new Date(`${espacio.fecha}T${espacio.hora}:00`)
 
-            return {
+            return new Turno({
                 id: espacio.id,
                 fecha: espacio.fecha,
                 hora: espacio.hora,
@@ -212,7 +207,7 @@ export const MedicosRepository = {
                 estadoActual: "DISPONIBLE",
                 monto: servicio?.costoServicio ?? 0,
                 especialidad: filtros.especialidad ?? filtros.practica ?? servicio?.nombre ?? "Consulta"
-            }
+            })
         })
 
         turnosSimulados.push(...mapeadosATurno)
