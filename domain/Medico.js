@@ -145,7 +145,7 @@ export class Medico {
             
             throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente.`);
         }
-
+        this.recalcularAgenda();
         return disponibilidad;
     }
     
@@ -161,33 +161,36 @@ export class Medico {
     }
     this.servicios.push(servicio)
     return servicio
-}
-
-eliminarServicio(idServicio) {
-    const index = this.servicios.findIndex(s => s.id === idServicio)
-    if (index === -1) {
-        throw new ServicioInexistente(idServicio)
     }
-    return this.servicios.splice(index, 1)[0]
-}
 
-actualizarServicio(idServicio, datos) {
-    const servicio = this.obtenerServicioPorId(idServicio)
-    if (datos.nombre) servicio.nombre = datos.nombre
-    if (datos.tipo) servicio.tipo = datos.tipo
-    return servicio
-}
-
-obtenerServicios() {
-    return this.servicios
-}
-
-obtenerServicioPorId(id) {
-    const servicio = this.servicios.find(s => s.id === id)
-    if (!servicio) {
-        throw new ServicioInexistente(id)
+    eliminarServicio(idServicio) {
+        const index = this.servicios.findIndex(s => s.id === idServicio)
+        if (index === -1) {
+            throw new ServicioInexistente(idServicio)
+        }
+        return this.servicios.splice(index, 1)[0]
     }
-    return servicio
-}
+
+    actualizarServicio(idServicio, datos) {
+        const servicio = this.obtenerServicioPorId(idServicio)
+        if (datos.nombre) servicio.nombre = datos.nombre
+        if (datos.tipo) servicio.tipo = datos.tipo
+        if (datos.duracionEnMins) servicio.duracionEnMins = datos.duracionEnMins
+        if (datos.costoServicio) servicio.costoServicio = datos.costoServicio
+        this.recalcularAgenda()
+        return servicio
+    }
+
+    obtenerServicios() {
+        return this.servicios
+    }
+
+    obtenerServicioPorId(id) {
+        const servicio = this.servicios.find(s => s.id === id)
+        if (!servicio) {
+            throw new ServicioInexistente(id)
+        }
+        return servicio
+    }
 
 }
