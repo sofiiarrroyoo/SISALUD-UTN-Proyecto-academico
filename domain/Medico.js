@@ -61,6 +61,22 @@ export class Medico {
         return this.espaciosAgenda;
     }
 
+    recalcularAgenda() {
+        const tieneServicios = this.servicios && this.servicios.length > 0;
+        const tieneDisponibilidades = this.disponibilidades && this.disponibilidades.length > 0;
+
+        if (!tieneServicios || !tieneDisponibilidades) {
+        this.espaciosAgenda = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
+        return;
+        }
+
+        this.espaciosAgenda = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
+
+        const espaciosNuevos = this.generarTurnosMensuales(); 
+
+        this.espaciosAgenda.push(...espaciosNuevos);
+    }
+
     liberarEspacioHorario(fecha, hora) {
         const espacio = this.espaciosAgenda.find(e => e.fecha === fecha && e.hora === hora);
         if (espacio) {

@@ -55,6 +55,7 @@ export const MedicosRepository = {
   agregarDisponibilidad(medicoId, disponibilidad) {
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarDisponibilidad(disponibilidad);
+    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega una disponibilidad
     return medico;
   },
 
@@ -89,6 +90,7 @@ export const MedicosRepository = {
   agregarServicio(medicoId, servicio){
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarServicio(servicio);
+    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega un servicio
     return medico;
   },
 
