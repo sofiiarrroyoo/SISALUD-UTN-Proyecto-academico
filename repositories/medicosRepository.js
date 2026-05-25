@@ -129,8 +129,9 @@ export const MedicosRepository = {
     return this.turnos;
   },
 
-  obtenerTurnoPorId(id){
-    const turno = this.turnos.find(p => p.id === id);
+  obtenerTurnoPorId(idTurno, idMedico){
+    const medico = this.obtenerMedicoPorId(idMedico)
+    const turno = medico.turnosReservados.find(t => t.id === idTurno);
     if(!turno){
       throw new TurnoInexistente(id)
     }

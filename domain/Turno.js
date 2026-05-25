@@ -23,6 +23,10 @@ export class Turno {
         this.historialEstados.push(registro)
     }
 
+    marcarRealizado(){
+        this.cambiarEstado(Estado.REALIZADO, this.medico, "Realizado")
+    }
+
     prepararYReservar(paciente, servicioId) {
         if (servicioId && this.medico) {
             const servicio = this.medico.obtenerServicioPorId(parseInt(servicioId));
@@ -97,7 +101,7 @@ export class Turno {
         } else {
             return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
         }
-        
+
         this.medico.liberarEspacioHorario(this.fecha, this.hora)
         this.fecha = this.posibleFecha;
     }

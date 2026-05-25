@@ -6,7 +6,7 @@ import { Turno } from "./Turno.js"
 import { EspacioEnAgenda } from "./EspacioAgenda.js"
 
 export class Medico {
-    turnos = [];
+    turnosReservados = [];
     constructor(id, nombre, apellido, email, servicios, sedes = [], espaciosAgenda = []) {
         this.id = id;
         this.nombre = nombre;
@@ -16,6 +16,10 @@ export class Medico {
         this.sedes = sedes
         this.disponibilidades = []
         this.espaciosAgenda = []
+    }
+
+    agregarTurno(turno){
+        this.turnosReservados.push(turno);  
     }
 
     generarTurnosMensuales() { 
@@ -134,10 +138,6 @@ export class Medico {
 
     marcarTurnoRealizado(turno, motivo) {
         turno.cambiarEstado(Estado.REALIZADO, this, motivo)
-    }
-
-    agregarTurno(turno){
-        this.turnos.push(turno)
     }
 
     agregarServicio(servicio) {

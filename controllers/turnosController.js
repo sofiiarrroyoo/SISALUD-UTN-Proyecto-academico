@@ -138,7 +138,8 @@ export const TurnosController = {
 
   verTurno(req, res) {
     try{
-      res.status(200).json(aTurnoRest(MedicosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId))))
+      const medicoId = parseInt(req.body.medicoId);
+      res.status(200).json(aTurnoRest(MedicosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId)))
     } catch (error) {
       if(error instanceof TurnoInexistente){
         res.status(404).json({
@@ -181,6 +182,8 @@ export const TurnosController = {
       }
       medico.turnosReservados.push(turnoReservado);  
 
+      medico.agregarTurno(turnoReservado)
+
       // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
       NotificacionesRepository.agregarNotificacion(nuevaNoti);
@@ -206,9 +209,10 @@ export const TurnosController = {
   cancelarTurno(req, res) {
     try {
       const { rol, usuarioId, motivo } = req.body;
+      const medicoId = parseInt(req.body.medicoId);
       const turnoId = parseInt(req.params.turnoId);
 
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
       
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
@@ -237,10 +241,11 @@ export const TurnosController = {
   
   marcarComoRealizado(req, res){
     const turnoId = parseInt(req.params.turnoId);
-    const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
-    const medico = MedicosRepository.buscarMedicoPorIdTurno(turnoId)
+    const medicoId = parseInt(req.body.medicoId);
+
+    const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+    turno.marcarRealizado()
     
-    medico.marcarTurnoRealizado(turno)
     res.status(204).json({ mensaje: "realizado" }); //agregue el .json porque sino postman no me mostraba la respuesta 204
   },
 
@@ -248,6 +253,7 @@ export const TurnosController = {
     try {
       const turnoId = parseInt(req.params.turnoId);
       const usuarioId = parseInt(req.body.usuarioId)
+      const medicoId = parseInt(req.body.medicoId);
       const rol = req.body.rol; 
       const nuevaFecha = req.body.nuevaFecha; 
 
@@ -255,7 +261,7 @@ export const TurnosController = {
         return res.status(400).json({ error: "Debe especificar una nuevaFecha en el body." });
       }
       
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));    
@@ -280,8 +286,9 @@ export const TurnosController = {
       const turnoId = parseInt(req.params.turnoId);
       const usuarioId = parseInt(req.body.usuarioId)
       const rol = req.body.rol; 
+      const medicoId = parseInt(req.body.medicoId);
 
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
 
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))

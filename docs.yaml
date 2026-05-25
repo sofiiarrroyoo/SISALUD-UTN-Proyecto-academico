@@ -46,7 +46,7 @@ paths:
           name: limite
           schema: { type: integer, default: 10 }
       responses:
-        '200':
+        "200":
           description: Lista de turnos filtrados devuelta con éxito.
           content:
             application/json:
@@ -56,7 +56,7 @@ paths:
                   turnos:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Turno'
+                      $ref: "#/components/schemas/Turno"
                   totalTurnos:
                     type: integer
     post:
@@ -76,7 +76,7 @@ paths:
                 especialidad: { type: string, nullable: true }
                 sede: { type: string, example: "Sede Central" }
       responses:
-        '201':
+        "201":
           description: Turno base creado con éxito.
 
   /turnos/debug:
@@ -84,14 +84,14 @@ paths:
       summary: Ver absolutamente todos los turnos del sistema (Debug)
       tags: [Turnos]
       responses:
-        '200':
+        "200":
           description: Lista completa de turnos en crudo.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Turno'
+                  $ref: "#/components/schemas/Turno"
 
   /turnos/{turnoId}:
     get:
@@ -102,14 +102,23 @@ paths:
           name: turnoId
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [medicoId]
+              properties:
+                medicoId: { type: integer, example: 1 }
       responses:
-        '200':
+        "200":
           description: Datos del turno devueltos con éxito.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Turno'
-        '404':
+                $ref: "#/components/schemas/Turno"
+        "404":
           description: Turno no encontrado.
     post:
       summary: Reservar un turno para un paciente
@@ -124,13 +133,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReservaRequest'
+              type: object
+              required: [pacienteId, medicoId]
+              properties:
+                pacienteId: { type: integer, example: 12 }
+                servicioId: { type: integer, example: 1 }
+                medicoId: { type: integer, example: 1 }
       responses:
-        '200':
+        "200":
           description: Turno reservado exitosamente.
-        '400':
+        "400":
           description: Error en las reglas de negocio de la reserva.
-        '404':
+        "404":
           description: Turno o paciente inexistente.
     put:
       summary: Solicitar modificación de fecha o confirmar propuesta
@@ -146,11 +160,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ModificacionRequest'
+              type: object
+              required: [usuarioId, rol, medicoId]
+              properties:
+                usuarioId: { type: integer, example: 1 }
+                medicoId: { type: integer, example: 1 }
+                rol:
+                  { type: string, enum: [PACIENTE, MEDICO], example: "MEDICO" }
+                nuevaFecha: { type: string, example: "martes" }
+                estado:
+                  { type: string, enum: [CONFIRMADO], example: "CONFIRMADO" }
       responses:
-        '200':
+        "200":
           description: Solicitud o aceptación procesada con éxito.
-        '400':
+        "400":
           description: Estructura de body incorrecta o estado inválido.
     patch:
       summary: Marcar un turno como realizado (Médico)
@@ -160,8 +183,17 @@ paths:
           name: turnoId
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [medicoId]
+              properties:
+                medicoId: { type: integer, example: 1 }
       responses:
-        '204':
+        "204":
           description: Turno cerrado como realizado correctamente.
     delete:
       summary: Cancelar un turno reservado
@@ -176,11 +208,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CancelacionRequest'
+              type: object
+              required: [rol, usuarioId, medicoId]
+              properties:
+                rol:
+                  {
+                    type: string,
+                    enum: [PACIENTE, MEDICO],
+                    example: "PACIENTE",
+                  }
+                usuarioId: { type: integer, example: 1 }
+                medicoId: { type: integer, example: 1 }
+                motivo: { type: string, example: "Superposición de horarios" }
       responses:
-        '200':
+        "200":
           description: Turno cancelado de forma exitosa.
-        '400':
+        "400":
           description: El turno no pertenece al usuario o no se puede cancelar.
 
   # --- SECCIÓN: PACIENTES ---
@@ -194,14 +237,14 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Array de turnos del paciente con los cálculos de costo final aplicados.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/TurnoConCobertura'
+                  $ref: "#/components/schemas/TurnoConCobertura"
 
   # --- SECCIÓN: MÉDICOS ---
   /medicos/turnos:
@@ -209,9 +252,9 @@ paths:
       summary: Generar turnos automáticos mensuales para todo el staff médico
       tags: [Médicos]
       responses:
-        '201':
+        "201":
           description: Procesamiento completado con éxito.
-        '500':
+        "500":
           description: Error interno del servidor.
 
   /medicos/{medicoId}/disponibilidades:
@@ -224,7 +267,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Lista de disponibilidades devuelta.
     post:
       summary: Agregar una nueva regla de disponibilidad horaria a un médico
@@ -239,9 +282,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NuevaDisponibilidad'
+              $ref: "#/components/schemas/NuevaDisponibilidad"
       responses:
-        '201':
+        "201":
           description: Disponibilidad agendada con éxito.
 
   /medicos/{medicoId}/disponibilidades/dia/{dia}:
@@ -259,7 +302,7 @@ paths:
           schema: { type: string }
           example: "lunes"
       responses:
-        '200':
+        "200":
           description: Cronograma horario para el día seleccionado.
 
   /medicos/{medicoId}/disponibilidades/{idDisponibilidad}:
@@ -280,9 +323,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NuevaDisponibilidad'
+              $ref: "#/components/schemas/NuevaDisponibilidad"
       responses:
-        '200':
+        "200":
           description: Disponibilidad actualizada con éxito.
     delete:
       summary: Dar de baja una disponibilidad horaria
@@ -297,7 +340,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Registro eliminado correctamente.
 
   /medicos/{medicoId}/servicios:
@@ -310,7 +353,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Catálogo de servicios del profesional.
     post:
       summary: Darle de alta un nuevo servicio/especialidad a un médico con su precio base
@@ -325,9 +368,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NuevoServicio'
+              $ref: "#/components/schemas/NuevoServicio"
       responses:
-        '201':
+        "201":
           description: Servicio asociado exitosamente.
 
   /medicos/{medicoId}/servicios/{servicioId}:
@@ -344,7 +387,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Datos del servicio médico.
     put:
       summary: Actualizar el costo base o duración de un servicio médico
@@ -363,9 +406,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NuevoServicio'
+              $ref: "#/components/schemas/NuevoServicio"
       responses:
-        '200':
+        "200":
           description: Cambios aplicados con éxito.
     delete:
       summary: Remover un servicio/especialidad de la cartilla del médico
@@ -380,7 +423,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: Servicio desvinculado con éxito.
 
   # --- SECCIÓN: NOTIFICACIONES ---
@@ -395,7 +438,7 @@ paths:
           schema: { type: string }
           example: "MEDICO1"
       responses:
-        '200':
+        "200":
           description: Array de notificaciones activas.
 
   /notificaciones/leidas/{idUsuario}:
@@ -408,7 +451,7 @@ paths:
           required: true
           schema: { type: string }
       responses:
-        '200':
+        "200":
           description: Historial de notificaciones pasadas.
 
   /notificaciones/{idNotificacion}/leer:
@@ -421,7 +464,7 @@ paths:
           required: true
           schema: { type: string }
       responses:
-        '200':
+        "200":
           description: Estado cambiado a leído de forma exitosa.
 
 components:
@@ -443,7 +486,7 @@ components:
         sede: { type: string, nullable: true, example: "Sede Central" }
         medico:
           allOf:
-            - $ref: '#/components/schemas/MedicoBase'
+            - $ref: "#/components/schemas/MedicoBase"
             - type: object
               properties:
                 servicios:
@@ -466,33 +509,41 @@ components:
         especialidad: { type: string, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
         medico:
-          $ref: '#/components/schemas/MedicoBase'
+          $ref: "#/components/schemas/MedicoBase"
         estado: { type: string, example: "RESERVADO" }
         monto: { type: number, example: 5000 }
-        cobertura: { type: string, enum: [CUBIERTA, PARCIALMENTE_CUBIERTA, NO_CUBIERTA], example: "CUBIERTA" }
+        cobertura:
+          {
+            type: string,
+            enum: [CUBIERTA, PARCIALMENTE_CUBIERTA, NO_CUBIERTA],
+            example: "CUBIERTA",
+          }
         costoFinal: { type: number, example: 0 }
 
     ReservaRequest:
       type: object
-      required: [pacienteId]
+      required: [pacienteId, medicoId]
       properties:
         pacienteId: { type: integer, example: 12 }
         servicioId: { type: integer, example: 1 }
+        medicoId: { type: integer, example: 1 }
 
     CancelacionRequest:
       type: object
-      required: [usuarioId, rol]
+      required: [usuarioId, rol, medicoId]
       properties:
         usuarioId: { type: integer, example: 1 }
         rol: { type: string, enum: [PACIENTE, MEDICO], example: "PACIENTE" }
+        medicoId: { type: integer, example: 1 }
         motivo: { type: string, example: "Superposición de horarios" }
 
     ModificacionRequest:
       type: object
-      required: [usuarioId, rol]
+      required: [usuarioId, rol, medicoId]
       properties:
         usuarioId: { type: integer, example: 1 }
         rol: { type: string, enum: [PACIENTE, MEDICO], example: "MEDICO" }
+        medicoId: { type: integer, example: 1 }
         nuevaFecha: { type: string, example: "martes" }
         estado: { type: string, enum: [CONFIRMADO], example: "CONFIRMADO" }
 
@@ -501,7 +552,12 @@ components:
       required: [nombre, tipo]
       properties:
         nombre: { type: string, example: "Cardiología" }
-        tipo: { type: string, enum: [ESPECIALIDAD, PRACTICA], example: "ESPECIALIDAD" }
+        tipo:
+          {
+            type: string,
+            enum: [ESPECIALIDAD, PRACTICA],
+            example: "ESPECIALIDAD",
+          }
         duracionEnMins: { type: integer, example: 30 }
         costoServicio: { type: number, example: 5000 }
 
