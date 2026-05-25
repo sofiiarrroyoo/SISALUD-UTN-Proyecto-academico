@@ -117,52 +117,74 @@ export const MedicosRepository = {
 
   //Turnos
 
-   turnos: [],
-  
-    agregarTurno(turno){
-      turno.id = this.obtenerSiguienteIdTurno()
-      this.turnos.push(turno);
-      return turno
-    },
-  
-    listarTurnos(){
-      return this.turnos;
-    },
-  
-    obtenerTurnoPorId(id){
-      const turno = this.turnos.find(p => p.id === id);
-      if(!turno){
-        throw new TurnoInexistente(id)
-      }
-      return turno;
-    },
-  
-    guardarTurno(turnoActualizado){
-      remove(this.turnos, p => p.id === turnoActualizado.id)
-      this.turnos.push(turnoActualizado);
-      return turnoActualizado
-    },
-  
-    borrarTurno(turno){
-      remove(this.turnos, p => p.nombre === turno.nombre);
-    },
-  
-    obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
-      return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
-    },
-  
-    //busqueda turnos
-    obtenerTodos() {
-      return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
-    },
-  
-    consultarHistorialPaciente(pacienteId) {
-      PacientesRepository.obtenerPacientePorId(pacienteId); 
-      return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
-    },
+  turnos: [],
 
-    obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
-    
+  agregarTurno(turno){
+    turno.id = this.obtenerSiguienteIdTurno()
+    this.turnos.push(turno);
+    return turno
+  },
+
+  listarTurnos(){
+    return this.turnos;
+  },
+
+  obtenerTurnoPorId(id){
+    const turno = this.turnos.find(p => p.id === id);
+    if(!turno){
+      throw new TurnoInexistente(id)
+    }
+    return turno;
+  },
+
+  guardarTurno(turnoActualizado){
+    remove(this.turnos, p => p.id === turnoActualizado.id)
+    this.turnos.push(turnoActualizado);
+    return turnoActualizado
+  },
+
+  borrarTurno(turno){
+    remove(this.turnos, p => p.nombre === turno.nombre);
+  },
+
+  obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
+    return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
+  },
+
+  //busqueda turnos
+  obtenerTodos() {
+    return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
+  },
+  
+  /*
+  consultarHistorialPaciente(pacienteId) {
+    PacientesRepository.obtenerPacientePorId(pacienteId); 
+    return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
+  },*/
+  consultarHistorialPaciente(pacienteId) {
+    let historialCompleto = [];
+    const medicosDelSistema = this.listarMedicos();
+
+    for (const medico of medicosDelSistema) {
+        if (!medico.turnosReservados || medico.turnosReservados.length === 0) continue;
+
+        const turnosDelPaciente = medico.turnosReservados.filter(
+            turno => turno.paciente && turno.paciente.id === pacienteId
+        );
+
+        historialCompleto.push(...turnosDelPaciente);
+    }
+
+    historialCompleto.sort((a, b) => {
+        if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora);
+        return a.fecha.localeCompare(b.fecha);
+    });
+
+    return historialCompleto;
+  },
+
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  
     let turnosSimulados = []
     const medicosDelSistema = this.listarMedicos() 
 

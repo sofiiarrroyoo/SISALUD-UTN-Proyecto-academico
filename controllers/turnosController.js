@@ -165,24 +165,18 @@ export const TurnosController = {
       const servicioId = req.body.servicioId;
       const medicoId = parseInt(req.body.medicoId); // Necesitamos saber de qué médico es la agenda
 
-      // 1. Buscamos los actores reales en sus repositorios
       const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
 
-      // 2. Buscamos el espacio dentro de la agenda del médico
       const espacio = medico.espaciosAgenda.find(e => e.id === espacioId);
       if (!espacio) {
         return res.status(404).json({ error: "Espacio en agenda no encontrado" });
       }
 
-      // 3. El dominio hace su magia: pasamos el espacio a ocupado (si ya estaba ocupado, tira excepción)
       espacio.ocupar();
 
-      // 4. Buscamos el servicio del médico para calcular monto y especialidad
       const servicio = medico.obtenerServicios().find(s => s.id === servicioId) || medico.obtenerServicios()[0];
 
-      // 5. HACEMOS NACER EL TURNO REAL (Nace completo, agregación pura)
-      // Usamos la lista de Turnos globales para darle un ID autoincremental
       const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
       
       const turnoReservado = new Turno({
@@ -197,21 +191,17 @@ export const TurnosController = {
         estadoActual: "RESERVADO"
       });
 
-      // 6. Lo guardamos en el nuevo repositorio independiente de Turnos
       if (!medico.turnosReservados) {
         medico.turnosReservados = [];
       }
       medico.turnosReservados.push(turnoReservado);  
-          
-      // 7. Tu lógica de notificaciones intacta
+
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
       NotificacionesRepository.agregarNotificacion(nuevaNoti);
 
-      // Retornamos el turno creado mapeado como a vos te gusta
       return res.status(200).json(aTurnoRest(turnoReservado));
 
     } catch (error) {
-      // Mantenemos tus mismos catch de excepciones
       if (error instanceof TurnoInexistente || error instanceof MedicoInexistente) {
         res.status(404).json({ error: error.message });
       } else if (error instanceof TurnoInvalido || error.message === "Este espacio ya está ocupado.") {
@@ -225,41 +215,6 @@ export const TurnosController = {
     }
   },
 
-  /*
-  reservarTurno(req, res) {
-    try {
-      const turnoId = parseInt(req.params.turnoId);
-      const pacienteId = parseInt(req.body.pacienteId); 
-      const servicioId = req.body.servicioId;
-
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
-      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
-
-      // Delegamos TODO al dominio en una sola línea
-      turno.prepararYReservar(paciente, servicioId);
-      
-      const medico = turno.medico;
-      if (medico) {
-        const nuevaNoti = Notificacion.porReserva(turno, paciente);
-        NotificacionesRepository.agregarNotificacion(nuevaNoti);
-      }
-
-      return res.status(200).json(aTurnoRest(turno));
-
-    } catch (error) {
-      if (error instanceof TurnoInexistente) {
-        res.status(404).json({ error: error.message });
-      } else if (error instanceof TurnoInvalido) {
-        res.status(400).json({ error: error.message });
-      } else if(error instanceof PacienteInexistente){
-        res.status(400).json({ error: error.message });
-      } 
-      else {
-        console.error(error);
-        res.status(500).json({ error: "Error interno del servidor" });
-      }
-    }
-  },*/
   
 
   cancelarTurno(req, res) {
