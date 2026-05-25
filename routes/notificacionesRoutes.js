@@ -4,8 +4,7 @@ import { NotificacionesController } from "../controllers/notificacionesControlle
 const router = express.Router()
 
 // GET
-router.route('/no-leidas/:idUsuario').get((req, res) => NotificacionesController.obtenerNoLeidas(req, res))
-router.route('/leidas/:idUsuario').get((req, res) => NotificacionesController.obtenerLeidas(req, res))
+router.route('/:idUsuario').get((req, res) => NotificacionesController.obtenerNotificaciones(req, res))
 // PATCH
 router.route('/:idNotificacion/leer').patch((req, res) => NotificacionesController.marcarComoLeida(req, res))
 

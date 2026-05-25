@@ -31,12 +31,10 @@ export const NotificacionesRepository = {
     return notificacion;
   },
 
-  obtenerNoLeidasPorDestinatario(idDestinatario) {
-    return this.notificaciones.filter(n => n.destinatario === idDestinatario && !n.leida);
-  },
-
-  obtenerLeidasPorDestinatario(idDestinatario) {
-    return this.notificaciones.filter(n => n.destinatario === idDestinatario && n.leida);
+  obtenerPorDestinatarioYEstado(idUsuario, estadoLeida) {
+    return this.notificaciones.filter(
+      noti => noti.destinatario === idUsuario && noti.leida === estadoLeida
+    );
   },
 
   guardarNotificacion(notificacionActualizada) {
