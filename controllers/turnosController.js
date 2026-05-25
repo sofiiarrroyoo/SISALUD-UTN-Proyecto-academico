@@ -175,8 +175,12 @@ export const TurnosController = {
 
       espacio.ocupar();
 
-      const servicio = medico.obtenerServicios().find(s => s.id === servicioId) || medico.obtenerServicios()[0];
-
+      const servicio = medico.obtenerServicios().find(s => s.id === servicioId);
+      if (!servicio) {
+        return res.status(400).json({ 
+          error: `El médico ${medico.nombre} ${medico.apellido} no ofrece el servicio con ID ${servicioId}.` 
+        });
+      }
       const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
       
       const turnoReservado = new Turno({
