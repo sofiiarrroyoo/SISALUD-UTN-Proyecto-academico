@@ -110,31 +110,29 @@ export class Medico {
     }
 
     actualizarDisponibilidad(idDisponibilidad, nuevosDatos) {
-        const disponibilidad = this.obtenerDisponibilidadPorId(idDisponibilidad)
-        
-        if (nuevosDatos.horaInicio) {
-            disponibilidad.horaInicio = nuevosDatos.horaInicio
-        }
-        if (nuevosDatos.horaFin) {
-            disponibilidad.horaFin = nuevosDatos.horaFin
-        }
-        if (nuevosDatos.dia) {
-            disponibilidad.dia = nuevosDatos.dia
-        }
+        const disponibilidad = this.obtenerDisponibilidadPorId(idDisponibilidad);
+        const datosOriginales = { ...disponibilidad };
+
+        Object.assign(disponibilidad, nuevosDatos);
 
         try {
-            disponibilidad.validar()
+            disponibilidad.validar();
         } catch (error) {
-            throw new DisponibilidadInvalida(error.message)
+            Object.assign(disponibilidad, datosOriginales);
+            throw new DisponibilidadInvalida(error.message);
         }
 
-        const hayaSolape = this.disponibilidades.some(d => d.id !== idDisponibilidad && d.solapaCon(disponibilidad))
+        const hayaSolape = this.disponibilidades.some(d => d.id !== idDisponibilidad && d.solapaCon(disponibilidad));
+        
         if (hayaSolape) {
-            throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente en ${disponibilidad.dia}`)
+            Object.assign(disponibilidad, datosOriginales);
+            
+            throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente.`);
         }
 
-        return disponibilidad
+        return disponibilidad;
     }
+    
 
     marcarTurnoRealizado(turno, motivo) {
         turno.cambiarEstado(Estado.REALIZADO, this, motivo)
