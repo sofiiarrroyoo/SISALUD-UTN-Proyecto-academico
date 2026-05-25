@@ -1,3 +1,5 @@
+import { Turno } from "./Turno.js";
+
 export class EspacioEnAgenda {
     constructor(id, fecha, hora, sede) {
         this.id = id;
@@ -16,5 +18,22 @@ export class EspacioEnAgenda {
 
     liberar() {
         this.ocupado = false;
+    }
+
+    
+    convertirEnTurnoReal(idTurno, paciente, servicio, medico) {
+    this.ocupar(); 
+
+    return new Turno({
+        id: idTurno,
+        paciente: paciente,
+        medico: medico, 
+        especialidad: servicio.nombre,
+        monto: servicio.costoServicio,
+        fecha: this.fecha,
+        hora: this.hora,
+        sede: this.sede,
+        estadoActual: "RESERVADO"
+    });
     }
 }
