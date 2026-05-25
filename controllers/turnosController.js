@@ -90,11 +90,9 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
 
 
 export const TurnosController = {
-  //TO DO: hacer periodico esto LISTOO
   crearTurno(req, res){
     try{
       const turno = MedicosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
-      //TO DO: asignar segun agendas y esas cosas, ahora lo hardcodeo
       medicoPrueba.agregarTurno(turno)
       res.status(201).json(aTurnoRest(turno))
     } catch(error){
@@ -264,31 +262,13 @@ export const TurnosController = {
       if (!nuevaFecha) {
         return res.status(400).json({ error: "Debe especificar una nuevaFecha en el body." });
       }
-
+      
       const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
-      //validacion
-      if (turno.estadoActual !== Estado.RESERVADO) {
-        throw new TurnoInvalido("El turno no se encuentra reservado");
-      }
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));    
 
-      let actor;
-      //mas validacion
-      if (rol === 'PACIENTE') {
-        actor = PacientesRepository.obtenerPacientePorId(usuarioId);
-        if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
-        
-      } else if (rol === 'MEDICO') {
-        actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
-        if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
-        
-      } else {
-        return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
-      }
-
-      turno.posibleFecha = nuevaFecha;
-
-      //notificar de solicitud cambio (?)
-    
+      turno.validarYSolicitar(rol, actor, nuevaFecha)          
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno enviada exitosamente' });
 
     } catch (error) {
@@ -310,24 +290,11 @@ export const TurnosController = {
       const rol = req.body.rol; 
 
       const turno = MedicosRepository.obtenerTurnoPorId(turnoId);
-      //VALIDACION pasar a dominio
-      if (turno.estadoActual !== Estado.RESERVADO) {
-        throw new TurnoInvalido("El turno no se encuentra reservado");
-      }
-      //validacion aca tambien
-      let actor;
-      if (rol === 'PACIENTE') {
-        actor = PacientesRepository.obtenerPacientePorId(usuarioId);
-        if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
+
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
         
-      } else if (rol === 'MEDICO') {
-        actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
-        if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
-        
-      } else {
-        return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
-      }
-      turno.fecha = turno.posibleFecha;
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno aceptada exitosamente' });
 
     } catch (error) {
