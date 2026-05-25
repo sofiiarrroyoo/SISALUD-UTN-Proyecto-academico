@@ -4,34 +4,18 @@ import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurno
 export class Turno {     
     constructor({ id, paciente, medico, especialidad, monto, fecha, hora, sede, estadoActual }) {
         this.id = id;
-        this.paciente = paciente;       // Objeto Paciente entero
-        this.medico = medico;           // Objeto Medico entero
+        this.paciente = paciente;       
+        this.medico = medico;           
         this.especialidad = especialidad;
         this.monto = monto;
-        this.fecha = fecha;             // Viene copiado del EspacioEnAgenda
-        this.hora = hora;               // Viene copiado del EspacioEnAgenda
-        this.sede = sede;               // Viene copiado del EspacioEnAgenda
+        this.fecha = fecha;             
+        this.hora = hora;               
+        this.sede = sede;               
         this.estadoActual = estadoActual || Estado.RESERVADO; // Nace directamente reservado
         this.posibleFecha = null;
         this.historialEstados = []
 
     }
-    /*
-    id;
-    paciente;
-    constructor({fecha, hora, monto, especialidad, practica, medico, sede}){
-        this.fecha = fecha
-        this.hora = hora
-        this.monto = monto
-        this.especialidad = especialidad
-        this.practica = practica
-        this.medico = medico
-        this.sede = sede
-        this.posibleFecha = fecha //por default para no tirar errores con el cambio de fecha
-        
-        this.estadoActual = Estado.DISPONIBLE //siempre disponible x consigna
-        this.historialEstados = []
-    } */
 
     cambiarEstado(nuevoEstado, usuario, motivo){
         this.estadoActual = nuevoEstado

@@ -22,7 +22,7 @@ export class Medico {
         const disponibilidades = this.obtenerDisponibilidades();
         const servicios = this.obtenerServicios();
         
-        // Vaciamos los espacios anteriores para recalcular desde cero
+        
         this.espaciosAgenda = []; 
 
         if (disponibilidades.length === 0) return this.espaciosAgenda;
@@ -45,7 +45,7 @@ export class Medico {
                 // INSTANCIAMOS EL ESPACIO EN AGENDA EN LUGAR DEL TURNO
                 const nuevoEspacio = new EspacioEnAgenda(
                     idContador++,
-                    disponibilidad.dia, // Podés pasarle la fecha concreta o el día string según manejen sus fechas
+                    disponibilidad.dia, 
                     hora,
                     disponibilidad.sede
                 );
@@ -63,42 +63,7 @@ export class Medico {
             espacio.liberar();
         }
     }
-    /*
-    generarTurnosMensuales() { // chau TurnosRepo 
-        const disponibilidades = this.obtenerDisponibilidades()
-        const servicios = this.obtenerServicios()
-        const turnosNuevos = [] //temporal
 
-        if (disponibilidades.length === 0) return turnosNuevos
-        const duracionMins = servicios[0]?.duracionEnMins ?? 30
-
-        for (const disponibilidad of disponibilidades) {
-            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number)
-            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number)
-
-            let minutosActuales = horaInicioH * 60 + horaInicioM
-            const minutosFin = horaFinH * 60 + horaFinM
-
-            while (minutosActuales + duracionMins <= minutosFin) {
-                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0")
-                const minutos = (minutosActuales % 60).toString().padStart(2, "0")
-                const hora = `${horas}:${minutos}`
-
-                const nuevoTurno = new Turno({
-                    fecha: disponibilidad.dia,
-                    hora: hora,
-                    monto: 0,
-                    especialidad: null,
-                    medico: this, 
-                    sede: disponibilidad.sede
-                })
-
-                turnosNuevos.push(nuevoTurno)
-                minutosActuales += duracionMins
-            }
-        }
-        return turnosNuevos
-    }*/
 
     agregarDisponibilidad(disponibilidad) {
         try {
