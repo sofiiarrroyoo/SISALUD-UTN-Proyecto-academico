@@ -80,7 +80,6 @@ export class Turno {
     return 0;
   }
 
-  // 2. El turno sabe resolver su situación frente a la cobertura de un paciente
   obtenerDatosCoberturaPara(paciente) {
     const montoBase = this.obtenerMontoBase();
 
@@ -92,7 +91,6 @@ export class Turno {
       };
     }
 
-    // Si no hay plan o especialidad, devolvemos los valores por defecto
     return {
       cobertura: undefined,
       costoFinal: undefined
