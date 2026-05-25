@@ -148,12 +148,13 @@ export const TurnosController = {
     }
   },
   
+
   reservarTurno(req, res) {
     try {
-      const espacioId = parseInt(req.params.turnoId); // El ID recibido es el del EspacioEnAgenda
+      const espacioId = parseInt(req.params.turnoId);
       const pacienteId = parseInt(req.body.pacienteId); 
       const servicioId = req.body.servicioId;
-      const medicoId = parseInt(req.body.medicoId); // Necesitamos saber de qué médico es la agenda
+      const medicoId = parseInt(req.body.medicoId);
 
       const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
@@ -163,33 +164,24 @@ export const TurnosController = {
         return res.status(404).json({ error: "Espacio en agenda no encontrado" });
       }
 
-      espacio.ocupar();
-
       const servicio = medico.obtenerServicios().find(s => s.id === servicioId);
       if (!servicio) {
         return res.status(400).json({ 
           error: `El médico ${medico.nombre} ${medico.apellido} no ofrece el servicio con ID ${servicioId}.` 
         });
       }
+
       const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
       
-      const turnoReservado = new Turno({
-        id: nuevoTurnoId,
-        paciente: paciente,
-        medico: medico,
-        especialidad: servicio?.nombre || "Consulta General",
-        monto: servicio?.costoServicio ?? 0,
-        fecha: espacio.fecha,
-        hora: espacio.hora,
-        sede: espacio.sede,
-        estadoActual: "RESERVADO"
-      });
+      const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
 
+      // Guardado provisorio en memoria
       if (!medico.turnosReservados) {
         medico.turnosReservados = [];
       }
       medico.turnosReservados.push(turnoReservado);  
 
+      // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
       NotificacionesRepository.agregarNotificacion(nuevaNoti);
 
