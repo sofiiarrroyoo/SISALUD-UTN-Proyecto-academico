@@ -106,7 +106,10 @@ export class Medico {
         if (index === -1) {
             throw new DisponibilidadInexistente(`No se encontró disponibilidad con id ${idDisponibilidad}`)
         }
-        return this.disponibilidades.splice(index, 1)[0]
+        //return this.disponibilidades.splice(index, 1)[0]
+        const dispEliminada = this.disponibilidades.splice(index, 1)[0]
+        this.recalcularAgenda()
+        return dispEliminada
     }
 
     obtenerDisponibilidades() {
@@ -168,7 +171,12 @@ export class Medico {
         if (index === -1) {
             throw new ServicioInexistente(idServicio)
         }
-        return this.servicios.splice(index, 1)[0]
+        //return this.servicios.splice(index, 1)[0]
+        const servicioEliminado = this.servicios.splice(index, 1)[0]
+    
+        this.recalcularAgenda()
+        
+        return servicioEliminado
     }
 
     actualizarServicio(idServicio, datos) {
