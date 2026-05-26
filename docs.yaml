@@ -59,6 +59,7 @@ paths:
                       $ref: "#/components/schemas/Turno"
                   totalTurnos:
                     type: integer
+
   /turnos/debug:
     get:
       summary: Ver absolutamente todos los turnos del sistema (Debug)
@@ -450,7 +451,7 @@ components:
       type: object
       properties:
         id: { type: integer, example: 1 }
-        fecha: { type: string, example: "lunes" }
+        fecha: { type: string, example: "1 de Mayo de 2026" } # 🌟 ACTUALIZADO
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, nullable: true, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
@@ -474,7 +475,7 @@ components:
       type: object
       properties:
         id: { type: integer, example: 1 }
-        fecha: { type: string, example: "lunes" }
+        fecha: { type: string, example: "1 de Mayo de 2026" } # 🌟 ACTUALIZADO
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
