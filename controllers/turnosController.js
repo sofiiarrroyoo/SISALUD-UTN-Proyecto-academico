@@ -38,7 +38,7 @@ const deTurnoRest = (turnoRest) => {
 };
 
 const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = false) => {
-    const especialidadTurno = turno.especialidad ?? filtros.especialidad;
+  const especialidadTurno = turno.especialidad ?? filtros.especialidad;
     const busqueda = filtros.especialidad ?? filtros.practica;
     const montoTurno = turno.obtenerMontoBase();
 
@@ -66,7 +66,7 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
 
     const base = {
         id: turno.id,
-        fecha: turno.fecha,
+        fecha: turno.fecha, 
         hora: turno.hora,
         sede: turno.sede,
         medico: medicoMapeado,
