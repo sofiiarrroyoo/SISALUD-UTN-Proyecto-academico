@@ -194,7 +194,7 @@ paths:
                 medicoId: { type: integer, example: 1 }
       responses:
         "204":
-          description: Turno cerrado como realizado correctamente.
+          description: Turno closed como realizado correctamente.
     delete:
       summary: Cancelar un turno reservado
       tags: [Turnos]
@@ -247,16 +247,6 @@ paths:
                   $ref: "#/components/schemas/TurnoConCobertura"
 
   # --- SECCIÓN: MÉDICOS ---
-  /medicos/turnos:
-    post:
-      summary: Generar turnos automáticos mensuales para todo el staff médico
-      tags: [Médicos]
-      responses:
-        "201":
-          description: Procesamiento completado con éxito.
-        "500":
-          description: Error interno del servidor.
-
   /medicos/{medicoId}/disponibilidades:
     get:
       summary: Listar todas las disponibilidades configuradas de un médico
@@ -563,9 +553,11 @@ components:
 
     NuevaDisponibilidad:
       type: object
-      required: [dia, horaInicio, horaFin]
+      required: [numero, mes, anio, horaInicio, horaFin]
       properties:
-        dia: { type: string, example: "lunes" }
-        horaInicio: { type: string, example: "09:00" }
-        horaFin: { type: string, example: "12:00" }
+        numero: { type: integer, example: 15 }
+        mes: { type: string, example: "Junio" }
+        anio: { type: integer, example: 2026 }
+        horaInicio: { type: string, example: "08:30" }
+        horaFin: { type: string, example: "12:30" }
         sede: { type: string, example: "Sede Central" }
