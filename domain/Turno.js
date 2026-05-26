@@ -69,20 +69,20 @@ export class Turno {
         
     }
 
-    validarYSolicitar(actor, rol, nuevaFecha){
+    validarYSolicitar(rol, actor, nuevaFecha){
         if (!this.estaReservado) {
             throw new TurnoInvalido("El turno no se encuentra reservado");
         }
         if (rol === 'PACIENTE') {
-            actor = PacientesRepository.obtenerPacientePorId(usuarioId);
-            if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
-            
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
         } else if (rol === 'MEDICO') {
-            actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
-            if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
-            
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
         } else {
-            return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
         }
 
         this.posibleFecha = nuevaFecha;
@@ -93,13 +93,15 @@ export class Turno {
             throw new TurnoInvalido("El turno no se encuentra reservado");
         }
         if (rol === 'PACIENTE') {
-            actor = PacientesRepository.obtenerPacientePorId(usuarioId);
-            if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
         } else if (rol === 'MEDICO') {
-            actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
-            if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
         } else {
-            return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
         }
 
         this.medico.liberarEspacioHorario(this.fecha, this.hora)
