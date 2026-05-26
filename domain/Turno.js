@@ -2,26 +2,29 @@ import { EstadoTurno, Estado } from "./EstadoTurno.js"
 import { Paciente } from "./paciente.js";
 import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 export class Turno {     
-    id;
-    paciente;
-    constructor({fecha, hora, monto, especialidad, practica, medico, sede}){
-        this.fecha = fecha
-        this.hora = hora
-        this.monto = monto
-        this.especialidad = especialidad
-        this.practica = practica
-        this.medico = medico
-        this.sede = sede
-        this.posibleFecha = fecha //por default para no tirar errores con el cambio de fecha
-        
-        this.estadoActual = Estado.DISPONIBLE //siempre disponible x consigna
+    constructor({ id, paciente, medico, especialidad, monto, fecha, hora, sede, estadoActual }) {
+        this.id = id;
+        this.paciente = paciente;       
+        this.medico = medico;           
+        this.especialidad = especialidad;
+        this.monto = monto;
+        this.fecha = fecha;             
+        this.hora = hora;               
+        this.sede = sede;               
+        this.estadoActual = estadoActual || Estado.RESERVADO; // Nace directamente reservado
+        this.posibleFecha = null;
         this.historialEstados = []
-    } 
+
+    }
 
     cambiarEstado(nuevoEstado, usuario, motivo){
         this.estadoActual = nuevoEstado
         const registro = new EstadoTurno(nuevoEstado, usuario, motivo, new Date())
         this.historialEstados.push(registro)
+    }
+
+    marcarRealizado(){
+        this.cambiarEstado(Estado.REALIZADO, this.medico, "Realizado")
     }
 
     prepararYReservar(paciente, servicioId) {
@@ -45,7 +48,7 @@ export class Turno {
     }
 
     validarYCancelar(rol, actor, motivo) {
-        if (this.estadoActual !== Estado.RESERVADO) {
+        if (!this.estaReservado) {
             throw new TurnoInvalido("El turno no se encuentra reservado");
         }
 
@@ -61,12 +64,85 @@ export class Turno {
             throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
         }
 
-        this.cambiarEstado(Estado.CANCELADO, actor, motivo);
+        this.medico.liberarEspacioHorario(this.fecha, this.hora)
+        this.cambiarEstado(Estado.DISPONIBLE, actor, motivo);
+        
+    }
+
+    validarYSolicitar(actor, rol, nuevaFecha){
+        if (!this.estaReservado) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+        if (rol === 'PACIENTE') {
+            actor = PacientesRepository.obtenerPacientePorId(usuarioId);
+            if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
+            
+        } else if (rol === 'MEDICO') {
+            actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
+            if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
+            
+        } else {
+            return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
+        }
+
+        this.posibleFecha = nuevaFecha;
+    }
+
+    validarYModificarFecha(actor, rol){
+        if (turno.estadoActual !== Estado.RESERVADO) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+        if (rol === 'PACIENTE') {
+            actor = PacientesRepository.obtenerPacientePorId(usuarioId);
+            if (turno.paciente?.id !== usuarioId) throw new TurnoInvalido("El turno no pertenece a este paciente");
+        } else if (rol === 'MEDICO') {
+            actor = MedicosRepository.obtenerMedicoPorId(usuarioId);
+            if (!actor.turnos.some(t => t.id === turnoId)) throw new TurnoInvalido("El turno no pertenece a este médico");
+        } else {
+            return res.status(400).json({ error: "Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO' en el body." });
+        }
+
+        this.medico.liberarEspacioHorario(this.fecha, this.hora)
+        this.fecha = this.posibleFecha;
     }
 
     estaDisponible(){
         return this.estadoActual === Estado.DISPONIBLE
     }
+
+    estaReservado(){
+        return this.estadoActual === Estado.RESERVADO
+    }
+
+    // 1. El turno sabe cuánto vale su precio base (si es 0, se lo pide a su médico)
+  obtenerMontoBase() {
+    if (this.monto !== 0) return this.monto;
+
+    if (this.especialidad && this.medico) {
+      const servicio = this.medico.obtenerServicios().find(
+        s => s.nombre === this.especialidad
+      );
+      return servicio?.costoServicio ?? 0;
+    }
+    return 0;
+  }
+
+  obtenerDatosCoberturaPara(paciente) {
+    const montoBase = this.obtenerMontoBase();
+
+    if (paciente?.plan && this.especialidad) {
+      const resultadoCosto = paciente.plan.calcularCosto(montoBase, this.especialidad);
+      return {
+        cobertura: resultadoCosto.estado,
+        costoFinal: resultadoCosto.costoTotal
+      };
+    }
+
+    return {
+      cobertura: undefined,
+      costoFinal: undefined
+    };
+  }
 
 } 
 

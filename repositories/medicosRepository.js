@@ -16,6 +16,12 @@ export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.c
 export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com")
 export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com")
 
+const MESES_MAPA = {
+  "enero": 0, "febrero": 1, "marzo": 2, "abril": 3, "mayo": 4, "junio": 5,
+  "julio": 6, "agosto": 7, "septiembre": 8, "octubre": 9, "noviembre": 10, "diciembre": 11
+};
+
+
 export const MedicosRepository = {
   medicos: [medicoPrueba, medicoPrueba2],
 
@@ -43,21 +49,6 @@ export const MedicosRepository = {
     return medicoActualizado
   },
 
-
- 
- /* buscarMedicoPorIdTurno(turnoId) {
-    const medicoEncontrado = this.medicos.find(medico => 
-      medico.turnos.some(turno => turno.id === turnoId)
-    );
-
-    if (!medicoEncontrado) {
-      throw new MedicoInexistente(`No se encontró ningún médico asociado al turno con ID ${turnoId}`);
-    }
-
-    return medicoEncontrado;
-  },
-*/ 
-
   borrarMedico(medico){
     remove(this.medicos, p => p.nombre === medico.nombre);
   },
@@ -70,6 +61,7 @@ export const MedicosRepository = {
   agregarDisponibilidad(medicoId, disponibilidad) {
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarDisponibilidad(disponibilidad);
+    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega una disponibilidad
     return medico;
   },
 
@@ -104,6 +96,7 @@ export const MedicosRepository = {
   agregarServicio(medicoId, servicio){
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarServicio(servicio);
+    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega un servicio
     return medico;
   },
 
@@ -132,53 +125,121 @@ export const MedicosRepository = {
 
   //Turnos
 
-   turnos: [],
-  
-    agregarTurno(turno){
-      turno.id = this.obtenerSiguienteIdTurno()
-      this.turnos.push(turno);
-      return turno
-    },
-  
-    listarTurnos(){
-      return this.turnos;
-    },
-  
-    obtenerTurnoPorId(id){
-      const turno = this.turnos.find(p => p.id === id);
-      if(!turno){
-        throw new TurnoInexistente(id)
-      }
-      return turno;
-    },
-  
-    guardarTurno(turnoActualizado){
-      remove(this.turnos, p => p.id === turnoActualizado.id)
-      this.turnos.push(turnoActualizado);
-      return turnoActualizado
-    },
-  
-    borrarTurno(turno){
-      remove(this.turnos, p => p.nombre === turno.nombre);
-    },
-  
-    obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
-      return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
-    },
-  
-    //busqueda turnos
-    obtenerTodos() {
-      return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
-    },
-  
-    consultarHistorialPaciente(pacienteId) {
-      PacientesRepository.obtenerPacientePorId(pacienteId); //reviso que el id correponda a un paciente reusando la logica del pacientesRepo
-      return this.turnos.filter(turno => turno.paciente && turno.paciente.id === pacienteId);
-    },
+  turnos: [],
 
-    obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
-    let turnos = this.obtenerTodos()
+  agregarTurno(turno){
+    turno.id = this.obtenerSiguienteIdTurno()
+    this.turnos.push(turno);
+    return turno
+  },
 
+  listarTurnos(){
+    return this.turnos;
+  },
+
+ /* obtenerTurnoPorId(idTurno, idMedico){
+    const medico = this.obtenerMedicoPorId(idMedico)
+    const turno = medico.turnosReservados.find(t => t.id === idTurno);
+    if(!turno){
+      throw new TurnoInexistente(id)
+    }
+    return turno;
+  },
+*/
+
+  obtenerTurnoPorId(idTurno) {
+    const turno = this.turnos.find(t => t.id === idTurno)
+    if (!turno) {
+        throw new TurnoInexistente(idTurno)
+    }
+    return turno
+  },
+  guardarTurno(turnoActualizado){
+    remove(this.turnos, p => p.id === turnoActualizado.id)
+    this.turnos.push(turnoActualizado);
+    return turnoActualizado
+  },
+
+  borrarTurno(turno){
+    remove(this.turnos, p => p.nombre === turno.nombre);
+  },
+
+  obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
+    return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
+  },
+
+  //busqueda turnos
+  obtenerTodos() {
+    return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
+  },
+  
+
+ /* consultarHistorialPaciente(pacienteId) {
+    let historialCompleto = [];
+    const medicosDelSistema = this.listarMedicos();
+
+    for (const medico of medicosDelSistema) {
+        if (!medico.turnosReservados || medico.turnosReservados.length === 0) continue;
+
+        const turnosDelPaciente = medico.turnosReservados.filter(
+            turno => turno.paciente && turno.paciente.id === pacienteId
+        );
+
+        historialCompleto.push(...turnosDelPaciente);
+    }
+
+    historialCompleto.sort((a, b) => {
+        if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora);
+        return a.fecha.localeCompare(b.fecha);
+    });
+
+    return historialCompleto;
+  },*/
+
+  consultarHistorialPaciente(pacienteId) {
+    return this.turnos
+        .filter(turno => turno.paciente && turno.paciente.id === pacienteId)
+        .sort((a, b) => {
+            if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora)
+            return a.fecha.localeCompare(b.fecha)
+        })
+  },
+
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  
+    let turnosSimulados = []
+    const medicosDelSistema = this.listarMedicos() 
+
+    for (const medico of medicosDelSistema) {
+        // Si no tiene espacios generados aún, lo salteamos
+        if (!medico.espaciosAgenda) continue;
+
+        const espaciosLibres = medico.espaciosAgenda.filter(espacio => !espacio.ocupado)
+
+        const mapeadosATurno = espaciosLibres.map(espacio => {
+            const busqueda = (filtros.especialidad ?? filtros.practica)?.trim().toLowerCase()
+            const servicio = medico.obtenerServicios().find(s => s.nombre.trim().toLowerCase() === busqueda) || medico.obtenerServicios()[0]
+
+            const fechaHoraDate = new Date(`${espacio.fecha}T${espacio.hora}:00`)
+
+            return new Turno({
+                id: espacio.id,
+                fecha: espacio.fecha,
+                hora: espacio.hora,
+                fechaHora: fechaHoraDate, 
+                sedeId: espacio.sede,    
+                sede: espacio.sede,
+                medico: medico,           
+                estadoActual: "DISPONIBLE",
+                monto: servicio?.costoServicio ?? 0,
+                especialidad: filtros.especialidad ?? filtros.practica ?? servicio?.nombre ?? "Consulta"
+            })
+        })
+
+        turnosSimulados.push(...mapeadosATurno)
+    }
+    
+    // Filtro por Especialidad / Práctica
     if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
         const busqueda = (filtros.especialidad ?? filtros.practica).trim().toLowerCase()
         const medicosConServicio = this.listarMedicos()
@@ -186,60 +247,91 @@ export const MedicosRepository = {
                 .some(s => s.nombre.trim().toLowerCase() === busqueda)
             )
             .map(m => m.id)
-        turnos = turnos.filter(t => medicosConServicio.includes(t.medico?.id))
+        turnosSimulados = turnosSimulados.filter(t => medicosConServicio.includes(t.medico?.id))
     }
 
+    // Filtro por Médico ID
     if (filtros.medicoId !== undefined) {
-        turnos = turnos.filter(t => t.medico?.id === parseInt(filtros.medicoId))
+        turnosSimulados = turnosSimulados.filter(t => t.medico?.id === parseInt(filtros.medicoId))
     }
 
+    // Filtro por Sede ID
     if (filtros.sedeId !== undefined) {
-        turnos = turnos.filter(t => t.sedeId === filtros.sedeId)
+        turnosSimulados = turnosSimulados.filter(t => t.sedeId === filtros.sedeId)
     }
 
+    // Filtro Fecha Desde
     if (filtros.fechaDesde !== undefined) {
         const desde = new Date(filtros.fechaDesde)
-        turnos = turnos.filter(t => t.fechaHora >= desde)
+        turnosSimulados = turnosSimulados.filter(t => t.fechaHora >= desde)
     }
 
+    // Filtro Fecha Hasta
     if (filtros.fechaHasta !== undefined) {
         const hasta = new Date(filtros.fechaHasta)
-        turnos = turnos.filter(t => t.fechaHora <= hasta)
+        turnosSimulados = turnosSimulados.filter(t => t.fechaHora <= hasta)
     }
 
-    turnos = this.ordenarTurnos(turnos, filtros.ordenarPor, filtros.orden, filtros.especialidad ?? filtros.practica)
+    // 3. ORDENAMIENTO 
+    turnosSimulados = this.ordenarTurnos(turnosSimulados, filtros.ordenarPor, filtros.orden, filtros.especialidad ?? filtros.practica)
 
+    // 4. PAGINACIÓN 
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina
 
     return {
-        turnos: turnos.slice(inicio, fin),
-        totalTurnos: turnos.length
+        turnos: turnosSimulados.slice(inicio, fin),
+        totalTurnos: turnosSimulados.length
     }
-},
+  },
 
-ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
-    const factor = orden === "desc" ? -1 : 1
+    
+  
+  ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+      const factor = orden === "desc" ? -1 : 1
 
-    const criterios = {
-        costo: (a, b) => {
-            const getCosto = (turno) => {
-                const servicios = turno.medico?.obtenerServicios() ?? []
-                if (especialidadFiltro) {
-                    const normalizada = especialidadFiltro.trim().toLowerCase()
-                    const servicio = servicios.find(s => s.nombre.trim().toLowerCase() === normalizada)
-                    return servicio?.costoServicio ?? 0
-                }
-                return Math.min(...servicios.map(s => s.costoServicio), 0)
-            }
-            return (getCosto(a) - getCosto(b)) * factor
-        },
-        fecha: (a, b) => (new Date(a.fecha) - new Date(b.fecha)) * factor
-    }
+      const criterios = {
+          costo: (a, b) => {
+              const getCosto = (turno) => {
+                  const servicios = turno.medico?.obtenerServicios() ?? []
+                  if (especialidadFiltro) {
+                      const normalizada = especialidadFiltro.trim().toLowerCase()
+                      const servicio = servicios.find(s => s.nombre.trim().toLowerCase() === normalizada)
+                      return servicio?.costoServicio ?? 0
+                  }
+                  return Math.min(...servicios.map(s => s.costoServicio), 0)
+              }
+              return (getCosto(a) - getCosto(b)) * factor
+          },
+          //fecha: (a, b) => (new Date(a.fecha) - new Date(b.fecha)) * factor
+          fecha: (a, b) => {
+              // Función auxiliar interna para parsear las partes del string
+              const parsearFechaString = (stringFecha, stringHora) => {
+                  if (!stringFecha || typeof stringFecha !== 'string') return new Date(0);
+                  
+                  // Rompemos el string ["15", "Junio", "2026"] sacando la palabra "de"
+                  const partes = stringFecha.split(" de ");
+                  const dia = parseInt(partes[0]) || 1;
+                  const mesNombre = partes[1]?.toLowerCase().trim();
+                  const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                  const anio = parseInt(partes[2]) || 2026;
 
-    const comparar = criterios[ordenarPor] ?? criterios.fecha
-    return [...turnos].sort(comparar)
-},
+                  const [horaH, horaM] = (stringHora || "00:00").split(":").map(Number);
+
+                  return new Date(anio, mesIndex, dia, horaH, horaM);
+              };
+
+              const dateA = parsearFechaString(a.fecha, a.hora);
+              const dateB = parsearFechaString(b.fecha, b.hora);
+
+              return (dateA - dateB) * factor;
+          }
+          //hasta aca
+      }
+
+      const comparar = criterios[ordenarPor] ?? criterios.fecha
+      return [...turnos].sort(comparar)
+  },
 
   ordenarTurnosPorMonto(turnos, filtros, paciente) {
     const { especialidad, practica, orden } = filtros;

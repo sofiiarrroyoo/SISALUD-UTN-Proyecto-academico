@@ -5,7 +5,9 @@ import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
 const aDisponibilidadRest = (disponibilidad) => {
   return {
     id: disponibilidad.id,
-    dia: disponibilidad.dia,
+    numero: disponibilidad.numero, 
+    mes: disponibilidad.mes,
+    anio: disponibilidad.anio,
     horaInicio: disponibilidad.horaInicio,
     horaFin: disponibilidad.horaFin,
     sede: disponibilidad.sede  
@@ -14,7 +16,9 @@ const aDisponibilidadRest = (disponibilidad) => {
 
 const deDisponibilidadRest = (disponibilidadRest) => {
   return {
-    dia: disponibilidadRest.dia,
+    numero: disponibilidadRest.numero,
+    mes: disponibilidadRest.mes,       // NUEVO
+    anio: disponibilidadRest.anio,     // NUEVO
     horaInicio: disponibilidadRest.horaInicio,
     horaFin: disponibilidadRest.horaFin,
     sede: disponibilidadRest.sede  
@@ -64,7 +68,9 @@ export const DisponibilidadesController = {
       
       const nuevaDisponibilidad = new DisponibilidadHoraria(
         idDisponibilidad,
-        datosDisponibilidad.dia,
+        datosDisponibilidad.numero,
+        datosDisponibilidad.mes,
+        datosDisponibilidad.anio,
         datosDisponibilidad.horaInicio,
         datosDisponibilidad.horaFin,
         datosDisponibilidad.sede
