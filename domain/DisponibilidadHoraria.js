@@ -1,3 +1,5 @@
+import { DisponibilidadInvalida } from "../excepciones/excepcionesMedicos.js"
+
 export class DisponibilidadHoraria {     
     constructor(id, numero, mes, anio, horaInicio, horaFin, sede) {
     this.id = id
@@ -10,7 +12,15 @@ export class DisponibilidadHoraria {
     }
 
     validar() {
-        return (this.esValidaFecha() && this.validarHoras())
+        if (!this.esValidaFecha()) {
+            throw new DisponibilidadInvalida("Fecha inválida");
+        }
+
+        if (!this.validarHoras()) {
+            throw new DisponibilidadInvalida("La hora de inicio debe ser anterior a la hora de fin");
+        }
+
+        return true;
     }
 
     esValidaFecha() {

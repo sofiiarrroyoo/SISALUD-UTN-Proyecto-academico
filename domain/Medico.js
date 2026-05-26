@@ -154,11 +154,7 @@ export class Medico {
 
 
     agregarDisponibilidad(disponibilidad) {
-        try {
-            disponibilidad.validar()
-        } catch (error) {
-            throw new DisponibilidadInvalida(error.message)
-        }
+        disponibilidad.validar()
         
         const hayaSolape = this.disponibilidades.some(d => d.solapaCon(disponibilidad))
         if (hayaSolape) {
@@ -202,12 +198,8 @@ export class Medico {
 
         Object.assign(disponibilidad, nuevosDatos);
 
-        try {
-            disponibilidad.validar();
-        } catch (error) {
-            Object.assign(disponibilidad, datosOriginales);
-            throw new DisponibilidadInvalida(error.message);
-        }
+        // Dejar que la validación de la entidad burbujee en caso de datos inválidos.
+        disponibilidad.validar();
 
         const hayaSolape = this.disponibilidades.some(d => d.id !== idDisponibilidad && d.solapaCon(disponibilidad));
         
