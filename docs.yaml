@@ -59,26 +59,6 @@ paths:
                       $ref: "#/components/schemas/Turno"
                   totalTurnos:
                     type: integer
-    post:
-      summary: Crear un nuevo turno (Admin/Estructura)
-      tags: [Turnos]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [fecha, hora, monto, especialidad, sede]
-              properties:
-                fecha: { type: string, example: "lunes" }
-                hora: { type: string, example: "09:00" }
-                monto: { type: number, example: 0 }
-                especialidad: { type: string, nullable: true }
-                sede: { type: string, example: "Sede Central" }
-      responses:
-        "201":
-          description: Turno base creado con éxito.
-
   /turnos/debug:
     get:
       summary: Ver absolutamente todos los turnos del sistema (Debug)
