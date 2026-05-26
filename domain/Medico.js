@@ -46,10 +46,13 @@ export class Medico {
                 const minutos = (minutosActuales % 60).toString().padStart(2, "0");
                 const hora = `${horas}:${minutos}`;
 
+                const fechaFormateada = disponibilidad.numero 
+                    ? `${disponibilidad.numero} de ${disponibilidad.mes} de ${disponibilidad.anio || 2026}`
+                    : disponibilidad.dia;
                 // INSTANCIAMOS EL ESPACIO EN AGENDA EN LUGAR DEL TURNO
                 const nuevoEspacio = new EspacioEnAgenda(
                     idContador++,
-                    disponibilidad.dia, 
+                    fechaFormateada, 
                     hora,
                     disponibilidad.sede
                 );
