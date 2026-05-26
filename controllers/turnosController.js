@@ -175,12 +175,12 @@ export const TurnosController = {
       const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
       
       const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
-
+      /*
       // Guardado provisorio en memoria
       if (!medico.turnosReservados) {
         medico.turnosReservados = [];
       }
-      medico.turnosReservados.push(turnoReservado);  
+      medico.turnosReservados.push(turnoReservado);  */
 
       medico.agregarTurno(turnoReservado)
 

@@ -16,6 +16,12 @@ export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.c
 export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com")
 export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com")
 
+const MESES_MAPA = {
+  "enero": 0, "febrero": 1, "marzo": 2, "abril": 3, "mayo": 4, "junio": 5,
+  "julio": 6, "agosto": 7, "septiembre": 8, "octubre": 9, "noviembre": 10, "diciembre": 11
+};
+
+
 export const MedicosRepository = {
   medicos: [medicoPrueba, medicoPrueba2],
 
@@ -263,7 +269,7 @@ export const MedicosRepository = {
   },
 
     
-
+  
   ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
       const factor = orden === "desc" ? -1 : 1
 
@@ -280,7 +286,30 @@ export const MedicosRepository = {
               }
               return (getCosto(a) - getCosto(b)) * factor
           },
-          fecha: (a, b) => (new Date(a.fecha) - new Date(b.fecha)) * factor
+          //fecha: (a, b) => (new Date(a.fecha) - new Date(b.fecha)) * factor
+          fecha: (a, b) => {
+              // Función auxiliar interna para parsear las partes del string
+              const parsearFechaString = (stringFecha, stringHora) => {
+                  if (!stringFecha || typeof stringFecha !== 'string') return new Date(0);
+                  
+                  // Rompemos el string ["15", "Junio", "2026"] sacando la palabra "de"
+                  const partes = stringFecha.split(" de ");
+                  const dia = parseInt(partes[0]) || 1;
+                  const mesNombre = partes[1]?.toLowerCase().trim();
+                  const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                  const anio = parseInt(partes[2]) || 2026;
+
+                  const [horaH, horaM] = (stringHora || "00:00").split(":").map(Number);
+
+                  return new Date(anio, mesIndex, dia, horaH, horaM);
+              };
+
+              const dateA = parsearFechaString(a.fecha, a.hora);
+              const dateB = parsearFechaString(b.fecha, b.hora);
+
+              return (dateA - dateB) * factor;
+          }
+          //hasta aca
       }
 
       const comparar = criterios[ordenarPor] ?? criterios.fecha
