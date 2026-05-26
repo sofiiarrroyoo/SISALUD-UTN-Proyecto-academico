@@ -182,7 +182,7 @@ export const TurnosController = {
       }
       medico.turnosReservados.push(turnoReservado);  */
 
-      medico.agregarTurno(turnoReservado)
+      MedicosRepository.agregarTurno(turnoReservado)
 
       // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
