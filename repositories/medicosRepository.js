@@ -137,7 +137,7 @@ export const MedicosRepository = {
     return this.turnos;
   },
 
-  obtenerTurnoPorId(idTurno, idMedico){
+ /* obtenerTurnoPorId(idTurno, idMedico){
     const medico = this.obtenerMedicoPorId(idMedico)
     const turno = medico.turnosReservados.find(t => t.id === idTurno);
     if(!turno){
@@ -145,7 +145,15 @@ export const MedicosRepository = {
     }
     return turno;
   },
+*/
 
+  obtenerTurnoPorId(idTurno) {
+    const turno = this.turnos.find(t => t.id === idTurno)
+    if (!turno) {
+        throw new TurnoInexistente(idTurno)
+    }
+    return turno
+  },
   guardarTurno(turnoActualizado){
     remove(this.turnos, p => p.id === turnoActualizado.id)
     this.turnos.push(turnoActualizado);
@@ -166,7 +174,7 @@ export const MedicosRepository = {
   },
   
 
-  consultarHistorialPaciente(pacienteId) {
+ /* consultarHistorialPaciente(pacienteId) {
     let historialCompleto = [];
     const medicosDelSistema = this.listarMedicos();
 
@@ -186,6 +194,15 @@ export const MedicosRepository = {
     });
 
     return historialCompleto;
+  },*/
+
+  consultarHistorialPaciente(pacienteId) {
+    return this.turnos
+        .filter(turno => turno.paciente && turno.paciente.id === pacienteId)
+        .sort((a, b) => {
+            if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora)
+            return a.fecha.localeCompare(b.fecha)
+        })
   },
 
   obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
