@@ -89,10 +89,16 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
 };
 
 
-export const TurnosController = {
-  crearTurno(req, res){
+export class TurnosController {
+  medicoRepository;
+
+  constructor(medicoRepository) {
+    this.medicoRepository = medicoRepository
+  }
+
+  async crearTurno(req, res){
     try{
-      const turno = MedicosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
+      const turno = this.medicoRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
       medicoPrueba.agregarTurno(turno)
       res.status(201).json(aTurnoRest(turno))
     } catch(error){
@@ -103,11 +109,11 @@ export const TurnosController = {
         })
       }
     }
-  },
+  }
   
-  generarTurnos(req, res) {
+  async generarTurnos(req, res) {
     try {
-      const medicos = MedicosRepository.listarMedicos()
+      const medicos = this.medicoRepository.listarMedicos()
       let totalEspaciosCreados = 0
 
       for (const medico of medicos) {
@@ -127,19 +133,19 @@ export const TurnosController = {
         console.error(error)
         return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  }
 
   
   
   //mas de debug, para ver todos los turnos juntos
-  verTurnos(req, res) {
-    res.status(200).json(MedicosRepository.listarTurnos().map(aTurnoRest))
-  },
+  async verTurnos(req, res) {
+    res.status(200).json(this.medicoRepository.listarTurnos().map(aTurnoRest))
+  }
 
-  verTurno(req, res) {
+  async verTurno(req, res) {
     try{
       const medicoId = parseInt(req.body.medicoId);
-      res.status(200).json(aTurnoRest(MedicosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId)))
+      res.status(200).json(aTurnoRest(this.medicoRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId)))
     } catch (error) {
       if(error instanceof TurnoInexistente){
         res.status(404).json({
@@ -147,17 +153,16 @@ export const TurnosController = {
         })
       }
     }
-  },
+  }
   
-
-  reservarTurno(req, res) {
+  async reservarTurno(req, res) {
     try {
       const espacioId = parseInt(req.params.turnoId);
       const pacienteId = parseInt(req.body.pacienteId); 
       const servicioId = req.body.servicioId;
       const medicoId = parseInt(req.body.medicoId);
 
-      const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
+      const medico = this.medicoRepository.obtenerMedicoPorId(medicoId);
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
 
       const espacio = medico.espaciosAgenda.find(e => e.id === espacioId);
@@ -172,17 +177,11 @@ export const TurnosController = {
         });
       }
 
-      const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
+      const nuevoTurnoId = this.medicoRepository.obtenerSiguienteIdTurno(); 
       
       const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
-      /*
-      // Guardado provisorio en memoria
-      if (!medico.turnosReservados) {
-        medico.turnosReservados = [];
-      }
-      medico.turnosReservados.push(turnoReservado);  */
 
-      MedicosRepository.agregarTurno(turnoReservado)
+      this.medicoRepository.agregarTurno(turnoReservado)
 
       // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
@@ -202,21 +201,19 @@ export const TurnosController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  
-
-  cancelarTurno(req, res) {
+  async cancelarTurno(req, res) {
     try {
       const { rol, usuarioId, motivo } = req.body;
       const medicoId = parseInt(req.body.medicoId);
       const turnoId = parseInt(req.params.turnoId);
 
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+      const turno = this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
-        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));
+        : this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
       turno.validarYCancelar(rol, actor, motivo);
 
@@ -237,19 +234,19 @@ export const TurnosController = {
         return res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
   
-  marcarComoRealizado(req, res){
+  async marcarComoRealizado(req, res){
     const turnoId = parseInt(req.params.turnoId);
     const medicoId = parseInt(req.body.medicoId);
 
-    const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+    const turno = this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
     turno.marcarRealizado()
     
     res.status(204).json({ mensaje: "realizado" }); //agregue el .json porque sino postman no me mostraba la respuesta 204
-  },
+  }
 
-  solicitarModificacionFecha(req, res) {
+  async solicitarModificacionFecha(req, res) {
     try {
       const turnoId = parseInt(req.params.turnoId);
       const usuarioId = parseInt(req.body.usuarioId)
@@ -261,10 +258,10 @@ export const TurnosController = {
         return res.status(400).json({ error: "Debe especificar una nuevaFecha en el body." });
       }
       
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+      const turno = this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
-        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));    
+        : this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));    
 
       turno.validarYSolicitar(rol, actor, nuevaFecha)          
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno enviada exitosamente' });
@@ -279,20 +276,20 @@ export const TurnosController = {
         return res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  aceptarModificacionFecha(req, res) {
+  async aceptarModificacionFecha(req, res) {
     try {
       const turnoId = parseInt(req.params.turnoId);
       const usuarioId = parseInt(req.body.usuarioId)
       const rol = req.body.rol; 
       const medicoId = parseInt(req.body.medicoId);
 
-      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+      const turno = this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
 
       const actor = rol === 'PACIENTE' 
         ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
-        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
+        : this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
         
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno aceptada exitosamente' });
 
@@ -306,14 +303,14 @@ export const TurnosController = {
         return res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
 
-  consultarHistorialPaciente(req, res) {
+  async consultarHistorialPaciente(req, res) {
     try {
       const pacienteId = parseInt(req.params.pacienteId);
       
-      const historial = MedicosRepository.consultarHistorialPaciente(pacienteId)
+      const historial = this.medicoRepository.consultarHistorialPaciente(pacienteId)
       const paciente = PacientesRepository.obtenerPacientePorId(pacienteId)
 
       
@@ -330,9 +327,9 @@ export const TurnosController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
   
-  buscarTurnos(req, res) {
+  async buscarTurnos(req, res) {
     const pacienteId = req.query.pacienteId 
     const { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden, pagina = 1, limite = 10 } = req.query
 
@@ -348,10 +345,10 @@ export const TurnosController = {
         paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
       }
 
-      const resultado = MedicosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
-
+      const resultado = await this.medicoRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+      
       if (ordenarPor === 'monto') {
-        resultado.turnos = MedicosRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
+        resultado.turnos = this.medicoRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
       }
 
       return res.status(200).json({
@@ -366,9 +363,6 @@ export const TurnosController = {
       console.error(error)
       return res.status(500).json({ error: "Error interno del servidor" })
     }
-  },
+  }
 
-  
-    
-  
 };

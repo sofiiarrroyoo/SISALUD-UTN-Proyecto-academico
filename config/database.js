@@ -1,18 +1,17 @@
-import mongoose from 'mongoose'
-import dotenv from 'dotenv'
+import {MongoClient, ServerApiVersion} from "mongodb";
 
-dotenv.config()
-
-export const conectarDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI)
-        console.log('MongoDB conectado')
-    } catch (error) {
-        console.error('Error conectando a MongoDB:', error)
-        process.exit(1)
+export const conectarDB = async (dbUri) => {
+  const client = new MongoClient(dbUri, {
+    serverApi: {
+      version: ServerApiVersion.v1,
+      strict: true,
+      deprecationErrors: true,
     }
-}
+  });
 
-export const desconectarDB = async () => {
-    await mongoose.disconnect()
+  await client.connect();
+  await client.db("").command({ping: 1});
+  console.log("Pinged your deployment. You successfully connected to MongoDB!");
+
+  return client
 }

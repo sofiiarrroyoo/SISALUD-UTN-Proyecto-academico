@@ -22,120 +22,125 @@ const MESES_MAPA = {
 };
 
 
-export const MedicosRepository = {
-  medicos: [medicoPrueba, medicoPrueba2],
+export class MedicosRepository{
+  medicos = [medicoPrueba, medicoPrueba2]
+  collection;
 
-  agregarMedico(medico){
+  constructor(db) {
+    this.collection = db.collection("turnos"); //REVISAR!!! NO SE SI EL NOMBRE CORRECTO ES ESTE!!
+  }
+
+  async agregarMedico(medico){
     medico.id = this.obtenerSiguienteIdMedico()
     this.medicos.push(medico);
     return medico
-  },
+  }
 
-  listarMedicos(){
+  async listarMedicos(){
     return this.medicos;
-  },
+  }
 
-  obtenerMedicoPorId(id){
+  async obtenerMedicoPorId(id){
     const medico = this.medicos.find(p => p.id === id);
     if(!medico){
       throw new MedicoInexistente(id)
     }
     return medico;
-  },
+  }
 
-  guardarMedico(medicoActualizado){
+  async guardarMedico(medicoActualizado){
     remove(this.medicos, p => p.id === medicoActualizado.id)
     this.medicos.push(medicoActualizado);
     return medicoActualizado
-  },
+  }
 
-  borrarMedico(medico){
+  async borrarMedico(medico){
     remove(this.medicos, p => p.nombre === medico.nombre);
-  },
+  }
 
-  obtenerSiguienteIdMedico() { //TODO en una DB real no es necesario
+  async obtenerSiguienteIdMedico() { //TODO en una DB real no es necesario
     return (this.medicos[this.medicos.length - 1]?.id || 0) + 1;
-  },
+  }
 
   // Disponibilidades
-  agregarDisponibilidad(medicoId, disponibilidad) {
+  async agregarDisponibilidad(medicoId, disponibilidad) {
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarDisponibilidad(disponibilidad);
     medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega una disponibilidad
     return medico;
-  },
+  }
 
-  obtenerDisponibilidades(medicoId) {
+  async obtenerDisponibilidades(medicoId) {
     const medico = this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidades();
-  },
+  }
 
-  obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
+  async obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
     const medico = this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidadPorId(idDisponibilidad);
-  },
+  }
 
-  obtenerDisponibilidadPorDia(medicoId, dia) {
+  async obtenerDisponibilidadPorDia(medicoId, dia) {
     const medico = this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidadPorDia(dia);
-  },
+  }
 
-  actualizarDisponibilidad(medicoId, idDisponibilidad, nuevosDatos) {
+  async actualizarDisponibilidad(medicoId, idDisponibilidad, nuevosDatos) {
     const medico = this.obtenerMedicoPorId(medicoId);
     const disponibilidad = medico.actualizarDisponibilidad(idDisponibilidad, nuevosDatos);
     return disponibilidad;
-  },
+  }
 
-  eliminarDisponibilidad(medicoId, idDisponibilidad) {
+  async eliminarDisponibilidad(medicoId, idDisponibilidad) {
     const medico = this.obtenerMedicoPorId(medicoId);
     const disponibilidadEliminada = medico.eliminarDisponibilidad(idDisponibilidad);
     return disponibilidadEliminada;
-  },
+  }
 
   //Servicios
-  agregarServicio(medicoId, servicio){
+  async agregarServicio(medicoId, servicio){
     const medico = this.obtenerMedicoPorId(medicoId);
     medico.agregarServicio(servicio);
     medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega un servicio
     return medico;
-  },
+  }
 
-  obtenerServicios(medicoId){
+  async obtenerServicios(medicoId){
     const medico= this.obtenerMedicoPorId(medicoId);
     return medico.obtenerServicios();
-  },
+  }
 
-  obtenerServicioPorId(medicoId,servicioId){
+  async obtenerServicioPorId(medicoId,servicioId){
     const medico = this.obtenerMedicoPorId(medicoId);
     return medico.obtenerServicioPorId(servicioId);
-  },
+  }
 
-  actualizarServicio(medicoId, servicioId, datos){
+  async actualizarServicio(medicoId, servicioId, datos){
     const medico = this.obtenerMedicoPorId(medicoId);
     const servicio = medico.actualizarServicio(servicioId, datos);
     return servicio;
-  },
+  }
 
-  eliminarServicio(medicoId, servicioId) {
+  async eliminarServicio(medicoId, servicioId) {
     const medico = this.obtenerMedicoPorId(medicoId);
     const servicioEliminado = medico.eliminarServicio(servicioId);
     return servicioEliminado;  
-  },
+  }
   
 
   //Turnos
 
-  turnos: [],
+  turnos = []
 
-  agregarTurno(turno){
+  async agregarTurno(turno){
     turno.id = this.obtenerSiguienteIdTurno()
     this.turnos.push(turno);
     return turno
-  },
+  }
 
-  listarTurnos(){
+  async listarTurnos(){
     return this.turnos;
-  },
+  }
 
  /* obtenerTurnoPorId(idTurno, idMedico){
     const medico = this.obtenerMedicoPorId(idMedico)
@@ -147,31 +152,31 @@ export const MedicosRepository = {
   },
 */
 
-  obtenerTurnoPorId(idTurno) {
+  async obtenerTurnoPorId(idTurno) {
     const turno = this.turnos.find(t => t.id === idTurno)
     if (!turno) {
         throw new TurnoInexistente(idTurno)
     }
     return turno
-  },
-  guardarTurno(turnoActualizado){
+  }
+  async guardarTurno(turnoActualizado){
     remove(this.turnos, p => p.id === turnoActualizado.id)
     this.turnos.push(turnoActualizado);
     return turnoActualizado
-  },
+  }
 
-  borrarTurno(turno){
+  async borrarTurno(turno){
     remove(this.turnos, p => p.nombre === turno.nombre);
-  },
+  }
 
-  obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
+  async obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
     return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
-  },
+  }
 
   //busqueda turnos
-  obtenerTodos() {
+  async obtenerTodos() {
     return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
-  },
+  }
   
 
  /* consultarHistorialPaciente(pacienteId) {
@@ -196,19 +201,19 @@ export const MedicosRepository = {
     return historialCompleto;
   },*/
 
-  consultarHistorialPaciente(pacienteId) {
+  async consultarHistorialPaciente(pacienteId) {
     return this.turnos
         .filter(turno => turno.paciente && turno.paciente.id === pacienteId)
         .sort((a, b) => {
             if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora)
             return a.fecha.localeCompare(b.fecha)
         })
-  },
+  }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
   
     let turnosSimulados = []
-    const medicosDelSistema = this.listarMedicos() 
+    const medicosDelSistema = await this.listarMedicos()
 
     for (const medico of medicosDelSistema) {
         // Si no tiene espacios generados aún, lo salteamos
@@ -283,11 +288,10 @@ export const MedicosRepository = {
         turnos: turnosSimulados.slice(inicio, fin),
         totalTurnos: turnosSimulados.length
     }
-  },
-
+  }
     
   
-  ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+  async ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
       const factor = orden === "desc" ? -1 : 1
 
       const criterios = {
@@ -331,9 +335,9 @@ export const MedicosRepository = {
 
       const comparar = criterios[ordenarPor] ?? criterios.fecha
       return [...turnos].sort(comparar)
-  },
+  }
 
-  ordenarTurnosPorMonto(turnos, filtros, paciente) {
+  async ordenarTurnosPorMonto(turnos, filtros, paciente) {
     const { especialidad, practica, orden } = filtros;
     const busquedaEspecialidad = especialidad ?? practica;
 
@@ -372,6 +376,5 @@ export const MedicosRepository = {
       }
     });
   }
-
 
 }
