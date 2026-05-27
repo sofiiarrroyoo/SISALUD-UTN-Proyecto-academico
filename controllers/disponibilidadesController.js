@@ -16,9 +16,9 @@ const aDisponibilidadRest = (disponibilidad) => {
 
 const deDisponibilidadRest = (disponibilidadRest) => {
   return {
-    numero: disponibilidadRest.numero,
-    mes: disponibilidadRest.mes,       // NUEVO
-    anio: disponibilidadRest.anio,     // NUEVO
+    numero: parseInt(disponibilidadRest.numero),
+    mes: parseInt(disponibilidadRest.mes),                // NUEVO
+    anio: parseInt(disponibilidadRest.anio),     // NUEVO
     horaInicio: disponibilidadRest.horaInicio,
     horaFin: disponibilidadRest.horaFin,
     sede: disponibilidadRest.sede  
