@@ -1,0 +1,374 @@
+
+import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
+import { Turno } from "../domain/Turno.js";
+
+import { PacientesRepository } from "../repositories/pacientesRepository.js";
+import { MedicosRepository } from "../repositories/medicosRepository.js";
+import { Estado } from "../domain/EstadoTurno.js";
+
+import { medicoPrueba } from "../repositories/medicosRepository.js";
+import { PacienteInexistente } from "../excepciones/excepcionesPacientes.js";
+import { MedicoInexistente } from "../excepciones/excepcionesMedicos.js";
+
+import { NotificacionesRepository } from "../repositories/notificacionesRepository.js";
+import { Notificacion } from "../domain/Notificacion.js";
+
+const aTurnoRest = (datosDelTurno) => {
+  return {
+    id: datosDelTurno.id,
+    fecha: datosDelTurno.fecha,
+    hora: datosDelTurno.hora,
+    especialidad: datosDelTurno.especialidad,
+    estado: datosDelTurno.estadoActual,
+    paciente: datosDelTurno.paciente ? datosDelTurno.paciente.id : null,
+    medico: datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido,
+    sede: datosDelTurno.sede,
+    monto: datosDelTurno.monto
+  }
+};
+
+const deTurnoRest = (turnoRest) => {
+  return {
+    fecha: turnoRest.fecha,
+    hora: turnoRest.hora,
+    monto: turnoRest.monto,
+    especialidad: turnoRest.especialidad,
+    sede: turnoRest.sede
+  }
+};
+
+const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = false) => {
+  const especialidadTurno = turno.especialidad ?? filtros.especialidad;
+    const busqueda = filtros.especialidad ?? filtros.practica;
+    const montoTurno = turno.obtenerMontoBase();
+
+    let medicoMapeado = null;
+    if (turno.medico) {
+        if (esHistorial || busqueda) {
+            medicoMapeado = {
+                id: turno.medico.id,
+                nombre: turno.medico.nombre,
+                apellido: turno.medico.apellido
+            };
+        } else {
+            medicoMapeado = {
+                id: turno.medico.id,
+                nombre: turno.medico.nombre,
+                apellido: turno.medico.apellido,
+                servicios: turno.medico.obtenerServicios().map(s => ({
+                    id: s.id,
+                    nombre: s.nombre,
+                    costo: s.costoServicio
+                }))
+            };
+        }
+    }
+
+    const base = {
+        id: turno.id,
+        fecha: turno.fecha, 
+        hora: turno.hora,
+        sede: turno.sede,
+        medico: medicoMapeado,
+        estado: turno.estado ?? turno.estadoActual ?? "DISPONIBLE"
+    };
+
+    if (busqueda || esHistorial) {
+        base.especialidad = especialidadTurno;
+        base.monto = montoTurno;
+    }
+
+    if (paciente?.plan && especialidadTurno) {
+        const coberturaDominio = turno.obtenerDatosCoberturaPara(paciente);
+        
+        base.cobertura = coberturaDominio.cobertura;      
+        base.costoFinal = coberturaDominio.costoFinal;  
+    }
+
+    return base;
+};
+
+
+export const TurnosController = {
+  crearTurno(req, res){
+    try{
+      const turno = MedicosRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
+      medicoPrueba.agregarTurno(turno)
+      res.status(201).json(aTurnoRest(turno))
+    } catch(error){
+      console.error(error)
+      if(error instanceof TurnoInvalido){
+        res.status(400).json({
+          error: error.message,
+        })
+      }
+    }
+  },
+  
+  generarTurnos(req, res) {
+    try {
+      const medicos = MedicosRepository.listarMedicos()
+      let totalEspaciosCreados = 0
+
+      for (const medico of medicos) {
+        // 1. El dominio genera los casilleros horarios puros en memoria
+        const espaciosNuevos = medico.generarTurnosMensuales() 
+
+        // 2. Los asociamos al médico (como todavía es en memoria, con el push ya se actualiza el objeto del repositorio)
+        medico.espaciosAgenda = espaciosNuevos
+        
+        totalEspaciosCreados += espaciosNuevos.length
+      }
+
+      return res.status(201).json({
+          mensaje: `Se generaron ${totalEspaciosCreados} espacios en agenda correctamente.`
+      })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+
+  
+  
+  //mas de debug, para ver todos los turnos juntos
+  verTurnos(req, res) {
+    res.status(200).json(MedicosRepository.listarTurnos().map(aTurnoRest))
+  },
+
+  verTurno(req, res) {
+    try{
+      const medicoId = parseInt(req.body.medicoId);
+      res.status(200).json(aTurnoRest(MedicosRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId)))
+    } catch (error) {
+      if(error instanceof TurnoInexistente){
+        res.status(404).json({
+          error: error.message,
+        })
+      }
+    }
+  },
+  
+
+  reservarTurno(req, res) {
+    try {
+      const espacioId = parseInt(req.params.turnoId);
+      const pacienteId = parseInt(req.body.pacienteId); 
+      const servicioId = req.body.servicioId;
+      const medicoId = parseInt(req.body.medicoId);
+
+      const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
+      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId);
+
+      const espacio = medico.espaciosAgenda.find(e => e.id === espacioId);
+      if (!espacio) {
+        return res.status(404).json({ error: "Espacio en agenda no encontrado" });
+      }
+
+      const servicio = medico.obtenerServicios().find(s => s.id === servicioId);
+      if (!servicio) {
+        return res.status(400).json({ 
+          error: `El médico ${medico.nombre} ${medico.apellido} no ofrece el servicio con ID ${servicioId}.` 
+        });
+      }
+
+      const nuevoTurnoId = MedicosRepository.obtenerSiguienteIdTurno(); 
+      
+      const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
+      /*
+      // Guardado provisorio en memoria
+      if (!medico.turnosReservados) {
+        medico.turnosReservados = [];
+      }
+      medico.turnosReservados.push(turnoReservado);  */
+
+      MedicosRepository.agregarTurno(turnoReservado)
+
+      // Notificaciones
+      const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
+      NotificacionesRepository.agregarNotificacion(nuevaNoti);
+
+      return res.status(200).json(aTurnoRest(turnoReservado));
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente || error instanceof MedicoInexistente) {
+        res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido || error.message === "Este espacio ya está ocupado.") {
+        res.status(400).json({ error: error.message }); // Ataja si ya estaba ocupado
+      } else if(error instanceof PacienteInexistente){
+        res.status(400).json({ error: error.message });
+      } else {
+        console.error(error);
+        res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+
+  
+
+  cancelarTurno(req, res) {
+    try {
+      const { rol, usuarioId, motivo } = req.body;
+      const medicoId = parseInt(req.body.medicoId);
+      const turnoId = parseInt(req.params.turnoId);
+
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+      
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));
+
+      turno.validarYCancelar(rol, actor, motivo);
+
+      const nuevaNoti = Notificacion.porCancelacion(rol, turno, actor, motivo);
+      if (nuevaNoti) {
+        NotificacionesRepository.agregarNotificacion(nuevaNoti);
+      }
+
+      return res.status(200).json({ mensaje: 'Turno cancelado exitosamente' });
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente || error instanceof PacienteInexistente || error instanceof MedicoInexistente) {
+        return res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message });
+      } else {
+        console.error(error);
+        return res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+  
+  marcarComoRealizado(req, res){
+    const turnoId = parseInt(req.params.turnoId);
+    const medicoId = parseInt(req.body.medicoId);
+
+    const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+    turno.marcarRealizado()
+    
+    res.status(204).json({ mensaje: "realizado" }); //agregue el .json porque sino postman no me mostraba la respuesta 204
+  },
+
+  solicitarModificacionFecha(req, res) {
+    try {
+      const turnoId = parseInt(req.params.turnoId);
+      const usuarioId = parseInt(req.body.usuarioId)
+      const medicoId = parseInt(req.body.medicoId);
+      const rol = req.body.rol; 
+      const nuevaFecha = req.body.nuevaFecha; 
+
+      if (!nuevaFecha) {
+        return res.status(400).json({ error: "Debe especificar una nuevaFecha en el body." });
+      }
+      
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId));    
+
+      turno.validarYSolicitar(rol, actor, nuevaFecha)          
+      return res.status(200).json({ mensaje: 'Solicitud de cambio de turno enviada exitosamente' });
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente || error instanceof PacienteInexistente || error instanceof MedicoInexistente) {
+        return res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message });
+      } else {
+        console.error(error);
+        return res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+
+  aceptarModificacionFecha(req, res) {
+    try {
+      const turnoId = parseInt(req.params.turnoId);
+      const usuarioId = parseInt(req.body.usuarioId)
+      const rol = req.body.rol; 
+      const medicoId = parseInt(req.body.medicoId);
+
+      const turno = MedicosRepository.obtenerTurnoPorId(turnoId, medicoId);
+
+      const actor = rol === 'PACIENTE' 
+        ? PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        : MedicosRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
+        
+      return res.status(200).json({ mensaje: 'Solicitud de cambio de turno aceptada exitosamente' });
+
+    } catch (error) {
+      if (error instanceof TurnoInexistente || error instanceof PacienteInexistente || error instanceof MedicoInexistente) {
+        return res.status(404).json({ error: error.message });
+      } else if (error instanceof TurnoInvalido) {
+        return res.status(400).json({ error: error.message });
+      } else {
+        console.error(error);
+        return res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+
+
+  consultarHistorialPaciente(req, res) {
+    try {
+      const pacienteId = parseInt(req.params.pacienteId);
+      
+      const historial = MedicosRepository.consultarHistorialPaciente(pacienteId)
+      const paciente = PacientesRepository.obtenerPacientePorId(pacienteId)
+
+      
+      const historialConCobertura = historial.map(t => aTurnoRestConCobertura(t, paciente, {}, true))
+
+      return res.status(200).json(historialConCobertura); 
+    }
+    catch (error) {
+      if (error instanceof PacienteInexistente) {
+        res.status(400).json({ error: error.message });
+      } 
+      else {
+        console.error(error);
+        res.status(500).json({ error: "Error interno del servidor" });
+      }
+    }
+  },
+  
+  buscarTurnos(req, res) {
+    const pacienteId = req.query.pacienteId 
+    const { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden, pagina = 1, limite = 10 } = req.query
+
+    const numeroPagina = parseInt(pagina)
+    const limitePorPagina = parseInt(limite)
+
+    try {
+      const filtros = { medicoId, especialidad, practica, sedeId, fechaDesde, fechaHasta, ordenarPor, orden }
+      Object.keys(filtros).forEach(k => filtros[k] === undefined && delete filtros[k])
+
+      let paciente = null
+      if (pacienteId) {
+        paciente = PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+      }
+
+      const resultado = MedicosRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
+
+      if (ordenarPor === 'monto') {
+        resultado.turnos = MedicosRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
+      }
+
+      return res.status(200).json({
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
+        totalTurnos: resultado.totalTurnos
+      })
+
+    } catch (error) {
+      if (error instanceof TurnoInvalido || error instanceof PacienteInexistente) {
+        return res.status(400).json({ error: error.message })
+      }
+      console.error(error)
+      return res.status(500).json({ error: "Error interno del servidor" })
+    }
+  },
+
+  
+    
+  
+};

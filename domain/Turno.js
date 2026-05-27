@@ -1,15 +1,21 @@
 import { EstadoTurno, Estado } from "./EstadoTurno.js"
-
+import { Paciente } from "./paciente.js";
+import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 export class Turno {     
-    constructor(fecha, hora, monto, especialidad){
-        this.fecha = fecha
-        this.hora = hora
-        this.monto = monto
-        this.especialidad = especialidad
-        
-        this.estadoActual = Estado.DISPONIBLE //siempre disponible x consigna
+    constructor({ id, paciente, medico, especialidad, monto, fecha, hora, sede, estadoActual }) {
+        this.id = id;
+        this.paciente = paciente;       
+        this.medico = medico;           
+        this.especialidad = especialidad;
+        this.monto = monto;
+        this.fecha = fecha;             
+        this.hora = hora;               
+        this.sede = sede;               
+        this.estadoActual = estadoActual || Estado.RESERVADO; // Nace directamente reservado
+        this.posibleFecha = null;
         this.historialEstados = []
-    } 
+
+    }
 
     cambiarEstado(nuevoEstado, usuario, motivo){
         this.estadoActual = nuevoEstado
@@ -17,14 +23,128 @@ export class Turno {
         this.historialEstados.push(registro)
     }
 
+    marcarRealizado(){
+        this.cambiarEstado(Estado.REALIZADO, this.medico, "Realizado")
+    }
+
+    prepararYReservar(paciente, servicioId) {
+        if (servicioId && this.medico) {
+            const servicio = this.medico.obtenerServicioPorId(parseInt(servicioId));
+            this.especialidad = servicio.nombre;
+            this.monto = servicio.costoServicio;
+        }
+        
+        this.reservar(paciente);
+    }
+
+    reservar(paciente){
+        if (!this.estaDisponible()) {
+            console.log("estadoActual:" + this.estadoActual)
+            throw new TurnoInvalido("El turno ya no se encuentra disponible para reserva.");
+        }
+        this.paciente = paciente
+        this.cambiarEstado(Estado.RESERVADO, paciente, "Reserva realizada por el paciente");
+
+    }
+
+    validarYCancelar(rol, actor, motivo) {
+        if (!this.estaReservado) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+
+        if (rol === 'PACIENTE') {
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
+        } else if (rol === 'MEDICO') {
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
+        } else {
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
+        }
+
+        this.medico.liberarEspacioHorario(this.fecha, this.hora)
+        this.cambiarEstado(Estado.DISPONIBLE, actor, motivo);
+        
+    }
+
+    validarYSolicitar(rol, actor, nuevaFecha){
+        if (!this.estaReservado) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+        if (rol === 'PACIENTE') {
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
+        } else if (rol === 'MEDICO') {
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
+        } else {
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
+        }
+
+        this.posibleFecha = nuevaFecha;
+    }
+
+    validarYModificarFecha(actor, rol){
+        if (turno.estadoActual !== Estado.RESERVADO) {
+            throw new TurnoInvalido("El turno no se encuentra reservado");
+        }
+        if (rol === 'PACIENTE') {
+            if (this.paciente?.id !== actor.id) {
+                throw new TurnoInvalido("El turno no pertenece a este paciente");
+            }
+        } else if (rol === 'MEDICO') {
+            if (!actor.turnos.some(t => t.id === this.id)) {
+                throw new TurnoInvalido("El turno no pertenece a este médico");
+            }
+        } else {
+            throw new TurnoInvalido("Rol inválido. Debe especificar 'PACIENTE' o 'MEDICO'.");
+        }
+
+        this.medico.liberarEspacioHorario(this.fecha, this.hora)
+        this.fecha = this.posibleFecha;
+    }
+
+    estaDisponible(){
+        return this.estadoActual === Estado.DISPONIBLE
+    }
+
+    estaReservado(){
+        return this.estadoActual === Estado.RESERVADO
+    }
+
+    // 1. El turno sabe cuánto vale su precio base (si es 0, se lo pide a su médico)
+  obtenerMontoBase() {
+    if (this.monto !== 0) return this.monto;
+
+    if (this.especialidad && this.medico) {
+      const servicio = this.medico.obtenerServicios().find(
+        s => s.nombre === this.especialidad
+      );
+      return servicio?.costoServicio ?? 0;
+    }
+    return 0;
+  }
+
+  obtenerDatosCoberturaPara(paciente) {
+    const montoBase = this.obtenerMontoBase();
+
+    if (paciente?.plan && this.especialidad) {
+      const resultadoCosto = paciente.plan.calcularCosto(montoBase, this.especialidad);
+      return {
+        cobertura: resultadoCosto.estado,
+        costoFinal: resultadoCosto.costoTotal
+      };
+    }
+
+    return {
+      cobertura: undefined,
+      costoFinal: undefined
+    };
+  }
+
 } 
 
-// --- MINI TEST ---
-console.log("PROBANDO TURNO.JS");
-const miPrueba = new Turno('2026-05-15', '14:00', 5000, 'Cardiología');
-
-console.log("Estado inicial:", miPrueba.estadoActual); // DISPONIBLE
-
-miPrueba.cambiarEstado(Estado.RESERVADO, "Sofi", "Reserva de prueba");
-console.log("Nuevo estado:", miPrueba.estadoActual);
-console.log("Historial registrado:", miPrueba.historialEstados.length);

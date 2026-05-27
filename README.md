@@ -16,4 +16,4 @@
 - `feature/nombreFeature`: donde trabajamos cada funcionalidad por separado, para luego mergear a la branch de entrega correspondiente
 
 ## Diagrama De Clases
-![Diagrama de clases](./SweetMedical.png)
+![Diagrama de clases](./diagramaClases.png)
