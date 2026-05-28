@@ -152,13 +152,14 @@ export class MedicosRepository{
   },
 */
 
-  async obtenerTurnoPorId(idTurno) {
-    const turno = this.turnos.find(t => t.id === idTurno)
+  async obtenerTurnoPorId(idTurno, idMedico) {
+    const medico = this.obtenerMedicoPorId(idMedico)
+    const turno = medico.turnosReservados.find(t => t.id === idTurno);
     if (!turno) {
         throw new TurnoInexistente(idTurno)
     }
-    return turno
-  }
+    return turno;
+}
   async guardarTurno(turnoActualizado){
     remove(this.turnos, p => p.id === turnoActualizado.id)
     this.turnos.push(turnoActualizado);
@@ -202,13 +203,26 @@ export class MedicosRepository{
   },*/
 
   async consultarHistorialPaciente(pacienteId) {
-    return this.turnos
-        .filter(turno => turno.paciente && turno.paciente.id === pacienteId)
-        .sort((a, b) => {
-            if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora)
-            return a.fecha.localeCompare(b.fecha)
-        })
-  }
+    let historialCompleto = [];
+    const medicosDelSistema = this.listarMedicos();
+
+    for (const medico of medicosDelSistema) {
+        if (!medico.turnosReservados || medico.turnosReservados.length === 0) continue;
+
+        const turnosDelPaciente = medico.turnosReservados.filter(
+            turno => turno.paciente && turno.paciente.id === pacienteId
+        );
+
+        historialCompleto.push(...turnosDelPaciente);
+    }
+
+    historialCompleto.sort((a, b) => {
+        if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora);
+        return a.fecha.localeCompare(b.fecha);
+    });
+
+    return historialCompleto;
+}
 
   async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
   

@@ -182,6 +182,7 @@ export class TurnosController {
       const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
 
       this.medicoRepository.agregarTurno(turnoReservado)
+      //TODO: fijarse como se arregla esto, antes era medico.agregarTurno(turnoReservado)
 
       // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
