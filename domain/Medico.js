@@ -4,18 +4,19 @@ import { Servicio, TipoServicio} from "./Servicio.js"
 import { ServicioInexistente, ServicioYaExistente, ServicioInvalido } from "../excepciones/excepcionesServicios.js"
 import { Turno } from "./Turno.js"
 import { EspacioEnAgenda } from "./EspacioAgenda.js"
+import { DisponibilidadHoraria } from "./DisponibilidadHoraria.js"
 
 export class Medico {
     turnosReservados = [];
-    constructor(id, nombre, apellido, email, servicios, sedes = [], espaciosAgenda = []) {
+    constructor(id, nombre, apellido, email, servicios, sedes = [], espaciosAgenda = [], disponibilidades = []) {
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.servicios = []
-        this.sedes = sedes
-        this.disponibilidades = []
-        this.espaciosAgenda = []
+        this.servicios = servicios || [];
+        this.sedes = sedes || [];
+        this.disponibilidades = disponibilidades || [];
+        this.espaciosAgenda = espaciosAgenda || [];
     }
 
     agregarTurno(turno){
@@ -27,12 +28,10 @@ export class Medico {
         const disponibilidades = this.obtenerDisponibilidades();
         const servicios = this.obtenerServicios();
         
-        // Creamos una lista temporal local para no alterar el estado a mitad del bucle
         const espaciosCalculados = []; 
 
         if (disponibilidades.length === 0) return espaciosCalculados;
         
-        // Tomamos la duración por defecto de manera segura
         const duracionMins = servicios[0]?.duracionEnMins ?? 30;
 
         let idContador = 1;
@@ -66,84 +65,24 @@ export class Medico {
         }
         return espaciosCalculados;
     }
-    /*
-    generarTurnosMensuales() { 
-        const disponibilidades = this.obtenerDisponibilidades();
-        const servicios = this.obtenerServicios();
-        
-        const espaciosCalculados = [] 
-        this.espaciosAgenda = []; 
-
-        if (disponibilidades.length === 0) return this.espaciosAgenda;
-        const duracionMins = servicios[0]?.duracionEnMins ?? 30;
-
-        let idContador = 1;
-
-        for (const disponibilidad of disponibilidades) {
-            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number);
-            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number);
-
-            let minutosActuales = horaInicioH * 60 + horaInicioM;
-            const minutosFin = horaFinH * 60 + horaFinM;
-
-            while (minutosActuales + duracionMins <= minutosFin) {
-                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0");
-                const minutos = (minutosActuales % 60).toString().padStart(2, "0");
-                const hora = `${horas}:${minutos}`;
-
-                const fechaFormateada = disponibilidad.numero 
-                    ? `${disponibilidad.numero} de ${disponibilidad.mes} de ${disponibilidad.anio || 2026}`
-                    : disponibilidad.dia;
-                // INSTANCIAMOS EL ESPACIO EN AGENDA EN LUGAR DEL TURNO
-                const nuevoEspacio = new EspacioEnAgenda(
-                    idContador++,
-                    fechaFormateada, 
-                    hora,
-                    disponibilidad.sede
-                );
-
-                this.espaciosAgenda.push(nuevoEspacio);
-                minutosActuales += duracionMins;
-            }
-        }
-        return this.espaciosAgenda;
-    }*/
+    
 
     recalcularAgenda() {
         const tieneServicios = this.servicios && this.servicios.length > 0;
         const tieneDisponibilidades = this.disponibilidades && this.disponibilidades.length > 0;
 
-        // Si le falta algo, solo conservamos los que ya estaban reservados por pacientes
         if (!tieneServicios || !tieneDisponibilidades) {
             this.espaciosAgenda = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
             return;
         }
 
-        // 🌟 CORREGIDO: Filtramos y guardamos los ocupados primero
         const ocupados = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
         
-        // Generamos los nuevos espacios limpios
         const espaciosNuevos = this.generarTurnosMensuales(); 
 
-        // 🌟 LA CLAVE: Pisamos el array por completo combinando los ocupados con los nuevos libres, 
-        // evitando usar .push() que duplicaba punteros en las llamadas del repositorio.
         this.espaciosAgenda = [...ocupados, ...espaciosNuevos];
     }
-    /*recalcularAgenda() {
-        const tieneServicios = this.servicios && this.servicios.length > 0;
-        const tieneDisponibilidades = this.disponibilidades && this.disponibilidades.length > 0;
 
-        if (!tieneServicios || !tieneDisponibilidades) {
-        this.espaciosAgenda = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
-        return;
-        }
-
-        this.espaciosAgenda = this.espaciosAgenda ? this.espaciosAgenda.filter(e => e.ocupado) : [];
-
-        const espaciosNuevos = this.generarTurnosMensuales(); 
-
-        this.espaciosAgenda.push(...espaciosNuevos);
-    }*/
 
     liberarEspacioHorario(fecha, hora) {
         const espacio = this.espaciosAgenda.find(e => e.fecha === fecha && e.hora === hora);

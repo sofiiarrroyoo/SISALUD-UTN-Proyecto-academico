@@ -7,13 +7,7 @@ import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
 import { PacientesRepository } from "./pacientesRepository.js";
 import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
-/*
-const servicioPrueba = new Servicio(1, "Cardiologia", "Estudio", 30, 1810)
-const servicioPrueba2 = new Servicio(2, "Oftalmologia", "Estudio", 20, 1018)
 
-export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com", [servicioPrueba])
-export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com", [servicioPrueba2])
-*/
 export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com")
 export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com")
 
@@ -73,7 +67,7 @@ export class MedicosRepository{
     const serviciosData = medicoData.servicios || [];
     const serviciosInstanciados = serviciosData.map(s => {
       return new Servicio(
-        s.id,
+        s.id || 1, 
         s.nombre,
         s.tipo,
         s.duracionEnMins,
@@ -81,16 +75,16 @@ export class MedicosRepository{
       );
     });
 
-    // 3. Devolvemos el Médico completo
-    return new Medico({
-      id: medicoData.id,
-      nombre: medicoData.nombre,
-      apellido: medicoData.apellido,
-      email: medicoData.email,
-      disponibilidades: disponibilidadesInstanciadas, 
-      servicios: serviciosInstanciados,
-      espaciosAgenda: medicoData.espaciosAgenda || []
-    });
+    return new Medico(
+      medicoData.id,
+      medicoData.nombre,
+      medicoData.apellido,
+      medicoData.email,
+      serviciosInstanciados,       
+      medicoData.sedes || [],      
+      medicoData.espaciosAgenda || [], 
+      disponibilidadesInstanciadas  
+    );
   }
 
   async guardarMedico(medicoActualizado, idReal = null){
@@ -108,8 +102,8 @@ export class MedicosRepository{
       ? medicoActualizado.obtenerServicios() 
       : (medicoActualizado.servicios || []);
 
-    const serviciosPlanos = listaServicios.map(s => ({
-      id: s.id,
+    const serviciosPlanos = listaServicios.map((s, index) => ({
+      id: s.id || (index + 1),
       nombre: s.nombre,
       tipo: s.tipo,
       duracionEnMins: s.duracionEnMins,
