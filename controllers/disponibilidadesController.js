@@ -25,12 +25,17 @@ const deDisponibilidadRest = (disponibilidadRest) => {
   }
 };
 
-export const DisponibilidadesController = {
+export class DisponibilidadesController {
+  medicosRepository;
 
-  obtenerDisponibilidades(req, res) {
+  constructor(medicosRepository) {
+    this.medicosRepository = medicosRepository;
+  }
+
+  async obtenerDisponibilidades(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
-      const disponibilidades = MedicosRepository.obtenerDisponibilidades(medicoId);
+      const disponibilidades = await this.medicosRepository.obtenerDisponibilidades(medicoId);
       res.status(200).json(disponibilidades.map(aDisponibilidadRest));
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -40,13 +45,13 @@ export const DisponibilidadesController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  obtenerDisponibilidadPorDia(req, res) {
+  async obtenerDisponibilidadPorDia(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
       const dia = req.params.dia;
-      const disponibilidades = MedicosRepository.obtenerDisponibilidadPorDia(medicoId, dia);
+      const disponibilidades = await this.medicosRepository.obtenerDisponibilidadPorDia(medicoId, dia);
       res.status(200).json(disponibilidades.map(aDisponibilidadRest));
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -56,12 +61,12 @@ export const DisponibilidadesController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  crearDisponibilidad(req, res) {
+  async crearDisponibilidad(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
-      const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
+      const medico = await this.medicosRepository.obtenerMedicoPorId(medicoId);
       
       const datosDisponibilidad = deDisponibilidadRest(req.body);
       const idDisponibilidad = medico.disponibilidades.length + 1;
@@ -76,7 +81,7 @@ export const DisponibilidadesController = {
         datosDisponibilidad.sede
       );
 
-      MedicosRepository.agregarDisponibilidad(medicoId, nuevaDisponibilidad);
+      await this.medicosRepository.agregarDisponibilidad(medicoId, nuevaDisponibilidad);
       
       res.status(201).json(aDisponibilidadRest(nuevaDisponibilidad));
     } catch (error) {
@@ -91,15 +96,15 @@ export const DisponibilidadesController = {
         res.status(400).json({ error: error.message });
       }
     }
-  },
+  }
 
-  actualizarDisponibilidad(req, res) {
+  async actualizarDisponibilidad(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
       const nuevosDatos = deDisponibilidadRest(req.body);
 
-      const disponibilidadActualizada = MedicosRepository.actualizarDisponibilidad(
+      const disponibilidadActualizada = await this.medicosRepository.actualizarDisponibilidad(
         medicoId,
         idDisponibilidad,
         nuevosDatos
@@ -118,14 +123,14 @@ export const DisponibilidadesController = {
         res.status(400).json({ error: error.message });
       }
     }
-  },
+  }
 
-  eliminarDisponibilidad(req, res) {
+  async eliminarDisponibilidad(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
 
-      MedicosRepository.eliminarDisponibilidad(medicoId, idDisponibilidad);
+      await this.medicosRepository.eliminarDisponibilidad(medicoId, idDisponibilidad);
 
       res.status(200).json({ mensaje: "Disponibilidad eliminada exitosamente" });
     } catch (error) {
