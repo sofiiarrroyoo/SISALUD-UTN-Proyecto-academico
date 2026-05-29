@@ -167,8 +167,8 @@ export class Medico {
         return disponibilidad
     }
 
-    obtenerDisponibilidadPorDia(dia) {
-        return this.disponibilidades.filter(d => d.dia === dia)
+    obtenerDisponibilidadPorDia(mes) {
+        return this.disponibilidades.filter(d => d.mes === parseInt(mes))
     }
 
     /*
@@ -194,7 +194,6 @@ export class Medico {
     actualizarDisponibilidad(idDisponibilidad, nuevosDatos) {
         const disponibilidad = this.obtenerDisponibilidadPorId(idDisponibilidad);
         
-        // Forzamos el prototipo por si vino plano de Mongo
         if (typeof disponibilidad.validar !== 'function') {
             Object.setPrototypeOf(disponibilidad, DisponibilidadHoraria.prototype);
         }
@@ -206,10 +205,8 @@ export class Medico {
 
         Object.assign(disponibilidad, nuevosDatos);
 
-        // Valida la integridad de las horas/fechas
         disponibilidad.validar();
 
-        // Validamos solapamientos hidratando las demás filas si hace falta
         const hayaSolape = this.disponibilidades.some(d => {
             if (Number(d.id) === Number(idDisponibilidad)) return false;
             
@@ -225,7 +222,6 @@ export class Medico {
             throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente.`);
         }
 
-        // 🌟 Recalcula: saca los libres viejos, mete los libres nuevos, conserva los ocupados
         this.recalcularAgenda();
         return disponibilidad;
     }

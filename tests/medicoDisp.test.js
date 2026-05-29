@@ -60,6 +60,25 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
       expect(response.status).toBe(404)
       expect(response.body).toHaveProperty('error')
   })
+  
+  test('GET por día - Escenario Feliz: Debería retornar las disponibilidades del mes 6', async () => {
+    const response = await request(app)
+        .get('/medicos/1/disponibilidades/dia/6')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toBeInstanceOf(Array)
+    expect(response.body.length).toBeGreaterThan(0)
+    expect(response.body[0].mes).toBe(6)
+  })
+
+  test('GET por día - Escenario Error: Debería dar 404 si el médico no existe', async () => {
+      const response = await request(app)
+          .get('/medicos/999/disponibilidades/dia/6')
+
+      expect(response.status).toBe(404)
+      expect(response.body).toHaveProperty('error')
+  })
+
   // --- POST ---
   test('POST - Escenario Feliz: Debería crear una disponibilidad limpia y retornar 201', async () => {
     const nuevaDisp = {
@@ -115,6 +134,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
 
     expect(response.status).toBe(200);
   });
+
   test('PUT - Escenario Error: Debería dar 404 si la disponibilidad no existe', async () => {
       const datosModificados = {
           numero: 10,
