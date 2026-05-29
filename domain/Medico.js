@@ -15,14 +15,14 @@ export class Medico {
         this.email = email;
         this.servicios = servicios || [];
         this.sedes = sedes || [];
-        this.disponibilidades = disponibilidades || [];
         this.espaciosAgenda = espaciosAgenda || [];
+        this.disponibilidades = disponibilidades || [];
+        
     }
 
     agregarTurno(turno){
         this.turnosReservados.push(turno);  
     }
-
 
     generarTurnosMensuales() { 
         const disponibilidades = this.obtenerDisponibilidades();
@@ -30,15 +30,26 @@ export class Medico {
         
         const espaciosCalculados = []; 
 
-        if (disponibilidades.length === 0) return espaciosCalculados;
+        if (!disponibilidades || disponibilidades.length === 0) return espaciosCalculados;
         
         const duracionMins = servicios[0]?.duracionEnMins ?? 30;
 
         let idContador = 1;
 
         for (const disponibilidad of disponibilidades) {
-            const [horaInicioH, horaInicioM] = disponibilidad.horaInicio.split(":").map(Number);
-            const [horaFinH, horaFinM] = disponibilidad.horaFin.split(":").map(Number);
+            if (!disponibilidad || !disponibilidad.horaInicio || !disponibilidad.horaFin) {
+                continue; // Pasa a la siguiente disponibilidad sin romper el servidor
+            }
+
+            const horaInicioStr = String(disponibilidad.horaInicio);
+            const horaFinStr = String(disponibilidad.horaFin);
+
+            if (!horaInicioStr.includes(":") || !horaFinStr.includes(":")) {
+                continue;
+            }
+
+            const [horaInicioH, horaInicioM] = horaInicioStr.split(":").map(Number);
+            const [horaFinH, horaFinM] = horaFinStr.split(":").map(Number);
 
             let minutosActuales = horaInicioH * 60 + horaInicioM;
             const minutosFin = horaFinH * 60 + horaFinM;
@@ -65,7 +76,6 @@ export class Medico {
         }
         return espaciosCalculados;
     }
-    
 
     recalcularAgenda() {
         const tieneServicios = this.servicios && this.servicios.length > 0;
@@ -91,13 +101,26 @@ export class Medico {
         }
     }
 
-
-    agregarDisponibilidad(disponibilidad) {
+   agregarDisponibilidad(disponibilidad) {
         disponibilidad.validar()
         
-        const hayaSolape = this.disponibilidades.some(d => d.solapaCon(disponibilidad))
+        const hayaSolape = this.disponibilidades.some(d => {
+            if (typeof d.solapaCon === 'function') return d.solapaCon(disponibilidad);
+
+            const disponibilidadInstanciada = new DisponibilidadHoraria(
+                d.numero,
+                d.mes,
+                d.anio,
+                d.horaInicio,
+                d.horaFin,
+                d.sede
+            );
+
+            return disponibilidadInstanciada.solapaCon(disponibilidad);
+        })
+
         if (hayaSolape) {
-            throw new SolapamientoDeDisponibilidades(`Ya existe una disponibilidad que se solapa en ${disponibilidad.dia}`)
+            throw new SolapamientoDeDisponibilidades(`Ya existe una disponibilidad que se solapa en ${disponibilidad.dia || disponibilidad.numero}`)
         }
         
         this.disponibilidades.push(disponibilidad)
@@ -170,7 +193,6 @@ export class Medico {
         if (index === -1) {
             throw new ServicioInexistente(idServicio)
         }
-        //return this.servicios.splice(index, 1)[0]
         const servicioEliminado = this.servicios.splice(index, 1)[0]
     
         this.recalcularAgenda()
