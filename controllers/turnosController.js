@@ -1,4 +1,3 @@
-
 import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 
@@ -21,7 +20,7 @@ const aTurnoRest = (datosDelTurno) => {
     especialidad: datosDelTurno.especialidad,
     estado: datosDelTurno.estadoActual,
     paciente: datosDelTurno.paciente ? datosDelTurno.paciente.id : null,
-    medico: datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido,
+    medico: datosDelTurno.medico ? (datosDelTurno.medico.nombre + " " + datosDelTurno.medico.apellido) : null,
     sede: datosDelTurno.sede,
     monto: datosDelTurno.monto
   }
@@ -88,27 +87,11 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
     return base;
 };
 
-
 export class TurnosController {
   medicoRepository;
 
   constructor(medicoRepository) {
     this.medicoRepository = medicoRepository
-  }
-
-  async crearTurno(req, res){
-    try{
-      const turno = await this.medicoRepository.agregarTurno(new Turno(deTurnoRest(req.body)))
-      medicoPrueba.agregarTurno(turno)
-      res.status(201).json(aTurnoRest(turno))
-    } catch(error){
-      console.error(error)
-      if(error instanceof TurnoInvalido){
-        res.status(400).json({
-          error: error.message,
-        })
-      }
-    }
   }
   
   async generarTurnos(req, res) {
@@ -117,14 +100,10 @@ export class TurnosController {
       let totalEspaciosCreados = 0
 
       for (const medico of medicos) {
-        // 1. El dominio genera los casilleros horarios puros en memoria
         const espaciosNuevos = medico.generarTurnosMensuales() 
-
-        // 2. Los asociamos al médico (como todavía es en memoria, con el push ya se actualiza el objeto del repositorio)
         medico.espaciosAgenda = espaciosNuevos
-        
         totalEspaciosCreados += espaciosNuevos.length
-        await this.medicoRepository.guardarMedico(medico) // 3. Persistimos los cambios del médico en el repositorio (que a su vez persiste los espacios nuevos)
+        await this.medicoRepository.guardarMedico(medico) 
       }
 
       return res.status(201).json({
@@ -136,21 +115,18 @@ export class TurnosController {
     }
   }
 
-  
-  
-  //mas de debug, para ver todos los turnos juntos
   async verTurnos(req, res) {
     const turnos = await this.medicoRepository.listarTurnos();
     res.status(200).json(turnos.map(aTurnoRest));  
-    //res.status(200).json(this.medicoRepository.listarTurnos().map(aTurnoRest))
   }
 
   async verTurno(req, res) {
     try{
       const medicoId = parseInt(req.body.medicoId);
-      const turno = await this.medicoRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId);
+      // Mongo ID: ya no usamos parseInt para turnoId
+      const turnoId = req.params.turnoId; 
+      const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       res.status(200).json(aTurnoRest(turno));
-      //res.status(200).json(aTurnoRest(this.medicoRepository.obtenerTurnoPorId(parseInt(req.params.turnoId), medicoId)))
     } catch (error) {
       if(error instanceof TurnoInexistente){
         res.status(404).json({
@@ -159,7 +135,7 @@ export class TurnosController {
       }
     }
   }
-  //no se si iria aca
+
   async registrarMedico(req, res) {
     try {
       const { id, nombre, apellido, email } = req.body;
@@ -187,35 +163,36 @@ export class TurnosController {
     }
   }
 
-
   async reservarTurno(req, res) {
     try {
       const espacioId = parseInt(req.params.turnoId);
       const pacienteId = parseInt(req.body.pacienteId); 
-      const servicioId = req.body.servicioId;
+      const servicioId = parseInt(req.body.servicioId); // Aseguramos que sea int
       const medicoId = parseInt(req.body.medicoId);
 
       const medico = await this.medicoRepository.obtenerMedicoPorId(medicoId);
       const paciente = await PacientesRepository.obtenerPacientePorId(pacienteId);
 
-      const espacio = medico.espaciosAgenda.find(e => e.id === espacioId);
+      const espacio = medico.espaciosAgenda.find(e => String(e.id) === String(espacioId));
       if (!espacio) {
-        return res.status(404).json({ error: "Espacio en agenda no encontrado" });
+        return res.status(404).json({ error: `Espacio ${espacioId} en agenda del médico ${medico.nombre} no encontrado`});
       }
-
       const servicio = medico.obtenerServicios().find(s => s.id === servicioId);
+
       if (!servicio) {
         return res.status(400).json({ 
           error: `El médico ${medico.nombre} ${medico.apellido} no ofrece el servicio con ID ${servicioId}.` 
         });
       }
 
-      const nuevoTurnoId = await this.medicoRepository.obtenerSiguienteIdTurno(); 
-      
-      const turnoReservado = espacio.convertirEnTurnoReal(nuevoTurnoId, paciente, servicio, medico);
+      // Convertimos el espacio libre en un Turno (pasamos los objetos para que el dominio arme todo)
+      const turnoReservado = espacio.convertirEnTurnoReal(paciente, servicio, medico);
 
-      await this.medicoRepository.agregarTurno(turnoReservado)
-      //TODO: fijarse como se arregla esto, antes era medico.agregarTurno(turnoReservado)
+      // Persistimos en Mongo. agregarTurno le inyectará el ObjectId generado.
+      await this.medicoRepository.agregarTurno(turnoReservado);
+      
+      // Guardamos al médico para actualizar su agenda (el espacio ahora figura como ocupado)
+      await this.medicoRepository.guardarMedico(medico);
 
       // Notificaciones
       const nuevaNoti = Notificacion.porReserva(turnoReservado, paciente);
@@ -227,7 +204,7 @@ export class TurnosController {
       if (error instanceof TurnoInexistente || error instanceof MedicoInexistente) {
         res.status(404).json({ error: error.message });
       } else if (error instanceof TurnoInvalido || error.message === "Este espacio ya está ocupado.") {
-        res.status(400).json({ error: error.message }); // Ataja si ya estaba ocupado
+        res.status(400).json({ error: error.message }); 
       } else if(error instanceof PacienteInexistente){
         res.status(400).json({ error: error.message });
       } else {
@@ -241,7 +218,7 @@ export class TurnosController {
     try {
       const { rol, usuarioId, motivo } = req.body;
       const medicoId = parseInt(req.body.medicoId);
-      const turnoId = parseInt(req.params.turnoId);
+      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
 
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       
@@ -249,8 +226,13 @@ export class TurnosController {
         ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
+      // Lógica de dominio: cambia estado y libera espacio en la agenda del médico
       turno.validarYCancelar(rol, actor, motivo);
+      
+      // Persistimos los cambios
+      await this.medicoRepository.guardarTurno(turno);
       await this.medicoRepository.guardarMedico(turno.medico);
+
       const nuevaNoti = Notificacion.porCancelacion(rol, turno, actor, motivo);
       if (nuevaNoti) {
         await NotificacionesRepository.agregarNotificacion(nuevaNoti);
@@ -271,18 +253,23 @@ export class TurnosController {
   }
   
   async marcarComoRealizado(req, res){
-    const turnoId = parseInt(req.params.turnoId);
+    const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
     const medicoId = parseInt(req.body.medicoId);
 
     const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
-    turno.marcarRealizado()
     
-    res.status(204).json({ mensaje: "realizado" }); //agregue el .json porque sino postman no me mostraba la respuesta 204
+    // Mutamos en memoria
+    turno.marcarRealizado();
+    
+    // Persistimos en la base
+    await this.medicoRepository.guardarTurno(turno);
+    
+    res.status(204).json({ mensaje: "realizado" }); 
   }
 
   async solicitarModificacionFecha(req, res) {
     try {
-      const turnoId = parseInt(req.params.turnoId);
+      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
       const usuarioId = parseInt(req.body.usuarioId)
       const medicoId = parseInt(req.body.medicoId);
       const rol = req.body.rol; 
@@ -297,8 +284,12 @@ export class TurnosController {
         ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));    
 
+      // Ejecutamos comportamiento
       turno.validarYSolicitar(rol, actor, nuevaFecha) 
+      
+      // Persistimos en la base de datos
       await this.medicoRepository.guardarTurno(turno)         
+      
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno enviada exitosamente' });
 
     } catch (error) {
@@ -315,7 +306,7 @@ export class TurnosController {
 
   async aceptarModificacionFecha(req, res) {
     try {
-      const turnoId = parseInt(req.params.turnoId);
+      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
       const usuarioId = parseInt(req.body.usuarioId)
       const rol = req.body.rol; 
       const medicoId = parseInt(req.body.medicoId);
@@ -326,6 +317,13 @@ export class TurnosController {
         ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
         
+      // Llamamos a la lógica que te faltaba
+      turno.validarYModificarFecha(actor, rol);
+      
+      // Guardamos tanto el turno actualizado como la agenda del médico (se liberó el espacio anterior)
+      await this.medicoRepository.guardarTurno(turno);
+      await this.medicoRepository.guardarMedico(turno.medico);
+
       return res.status(200).json({ mensaje: 'Solicitud de cambio de turno aceptada exitosamente' });
 
     } catch (error) {
@@ -340,7 +338,6 @@ export class TurnosController {
     }
   }
 
-
   async consultarHistorialPaciente(req, res) {
     try {
       const pacienteId = parseInt(req.params.pacienteId);
@@ -348,7 +345,6 @@ export class TurnosController {
       const historial = await this.medicoRepository.consultarHistorialPaciente(pacienteId)
       const paciente = await PacientesRepository.obtenerPacientePorId(pacienteId)
 
-      
       const historialConCobertura = historial.map(t => aTurnoRestConCobertura(t, paciente, {}, true))
 
       return res.status(200).json(historialConCobertura); 
@@ -399,5 +395,4 @@ export class TurnosController {
       return res.status(500).json({ error: "Error interno del servidor" })
     }
   }
-
 };

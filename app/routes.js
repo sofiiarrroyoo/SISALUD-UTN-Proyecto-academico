@@ -4,7 +4,7 @@ export const configureRoutes = (app, {turnosController, disponibilidadesControll
   app.get('/turnos', turnosController.buscarTurnos.bind(turnosController));
   app.get('/turnos/debug', turnosController.verTurnos.bind(turnosController));
   app.get('/turnos/:turnoId', turnosController.verTurno.bind(turnosController));
-  app.post('/turnos', turnosController.crearTurno.bind(turnosController));
+  //app.post('/turnos', turnosController.crearTurno.bind(turnosController));
   app.post('/turnos/:turnoId', turnosController.reservarTurno.bind(turnosController));
   app.patch('/turnos/:turnoId', turnosController.marcarComoRealizado.bind(turnosController));
   app.delete('/turnos/:turnoId', turnosController.cancelarTurno.bind(turnosController));

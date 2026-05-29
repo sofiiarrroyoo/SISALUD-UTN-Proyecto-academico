@@ -89,7 +89,7 @@ export class Turno {
     }
 
     validarYModificarFecha(actor, rol){
-        if (turno.estadoActual !== Estado.RESERVADO) {
+        if (this.estadoActual !== Estado.RESERVADO) {
             throw new TurnoInvalido("El turno no se encuentra reservado");
         }
         if (rol === 'PACIENTE') {

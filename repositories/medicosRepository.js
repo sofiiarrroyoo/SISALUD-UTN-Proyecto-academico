@@ -7,6 +7,8 @@ import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
 import { PacientesRepository } from "./pacientesRepository.js";
 import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
+import { ObjectId } from "mongodb";
+import { EspacioEnAgenda } from "../domain/EspacioAgenda.js";
 
 export const medicoPrueba = new Medico(1, "Juan", "Castro", "juan@example.com")
 export const medicoPrueba2 = new Medico(2, "Josefa", "Castro", "josefa@example.com")
@@ -15,7 +17,6 @@ const MESES_MAPA = {
   "enero": 0, "febrero": 1, "marzo": 2, "abril": 3, "mayo": 4, "junio": 5,
   "julio": 6, "agosto": 7, "septiembre": 8, "octubre": 9, "noviembre": 10, "diciembre": 11
 };
-
 
 export class MedicosRepository{
   medicos = [medicoPrueba, medicoPrueba2]
@@ -26,6 +27,46 @@ export class MedicosRepository{
     this.collection = db.collection("turnos"); //REVISAR!!! NO SE SI EL NOMBRE CORRECTO ES ESTE!!
   }
   
+  aTurnoDB(turno) {
+    return {
+      pacienteId: turno.paciente ? turno.paciente.id : null,       
+      medicoId: turno.medico ? turno.medico.id : null,           
+      especialidad: turno.especialidad,
+      monto: turno.monto,
+      fecha: turno.fecha,             
+      hora: turno.hora,               
+      sede: turno.sede,               
+      estadoActual: turno.estadoActual,
+      posibleFecha: turno.posibleFecha,
+      historialEstados: turno.historialEstados 
+    };
+  }
+
+  async deTurnoDB(turnoDB) {
+    const medico = turnoDB.medicoId ? await this.obtenerMedicoPorId(turnoDB.medicoId) : null;
+    
+    const paciente = turnoDB.pacienteId ? await PacientesRepository.obtenerPacientePorId(turnoDB.pacienteId) : null;
+    // Cuando este el repo de pacientes listo DESCOMENTAR ESO!!!!!!!!!!!!!!!!!!!!!!!
+    
+    const turno = new Turno({
+      id: turnoDB._id.toString(), // Convertimos el ObjectId de Mongo a string
+      paciente: paciente,
+      medico: medico,
+      especialidad: turnoDB.especialidad,
+      monto: turnoDB.monto,
+      fecha: turnoDB.fecha,
+      hora: turnoDB.hora,
+      sede: turnoDB.sede,
+      estadoActual: turnoDB.estadoActual
+    });
+
+    // Restauramos propiedades que no entran por el constructor
+    turno.posibleFecha = turnoDB.posibleFecha;
+    turno.historialEstados = turnoDB.historialEstados || [];
+
+    return turno;
+  }
+
   async agregarMedico(medico){
     await this.medicosCollection.insertOne({
       id: medico.id,
@@ -72,6 +113,12 @@ export class MedicosRepository{
       );
     });
 
+    const espaciosInstanciados = (medicoData.espaciosAgenda || []).map(e => {
+      const espacio = new EspacioEnAgenda(e.id, e.fecha, e.hora, e.sede);
+      espacio.ocupado = e.ocupado || false; // CRÍTICO: recuperar el estado
+      return espacio;
+    });
+
     return new Medico(
       medicoData.id,
       medicoData.nombre,
@@ -79,7 +126,7 @@ export class MedicosRepository{
       medicoData.email,
       serviciosInstanciados,
       medicoData.sedes || [],
-      medicoData.espaciosAgenda || [],
+      espaciosInstanciados,
       disponibilidadesInstanciadas 
     );
   }
@@ -107,14 +154,13 @@ export class MedicosRepository{
       costoServicio: s.costoServicio
     }));
 
-    const espaciosPlanos = (medicoActualizado.espaciosAgenda || []).map(e => ({
+   const espaciosPlanos = (medicoActualizado.espaciosAgenda || []).map(e => ({
       id: e.id,
       fecha: e.fecha,
       hora: e.hora,
       sede: e.sede,
-      estadoActual: e.estadoActual || "DISPONIBLE"
+      ocupado: e.ocupado
     }));
-
     let idFinal = medicoActualizado.id ?? medicoActualizado._id ?? idReal;
 
     if (typeof idFinal === 'object' && idFinal !== null) {
@@ -244,17 +290,19 @@ export class MedicosRepository{
 
   turnos = []
 
-  async agregarTurno(turno){
-    turno.id = this.obtenerSiguienteIdTurno()
-    this.turnos.push(turno);
-    return turno
+  async agregarTurno(turno) {
+    const turnoDB = this.aTurnoDB(turno);
+    const resultado = await this.collection.insertOne(turnoDB);
+    
+    //Inyecto el ID generado al objeto de dominio
+    turno.id = resultado.insertedId.toString(); 
+    return turno;
   }
 
   async listarTurnos(){
     return this.turnos;
   }
 
- 
 
   async obtenerTurnoPorId(idTurno, idMedico) {
     const medico = this.obtenerMedicoPorId(idMedico)
@@ -264,10 +312,28 @@ export class MedicosRepository{
     }
     return turno;
   }
-  async guardarTurno(turnoActualizado){
-    remove(this.turnos, p => p.id === turnoActualizado.id)
-    this.turnos.push(turnoActualizado);
-    return turnoActualizado
+
+  async obtenerTurnoPorId(idTurno, idMedico) {
+    const turnoDB = await this.collection.findOne({ _id: new ObjectId(idTurno) });
+    
+    if (!turnoDB) {
+        throw new TurnoInexistente(idTurno);
+    }
+    
+    //validar que el idMedico coincida
+    if (idMedico && turnoDB.medicoId !== parseInt(idMedico)) {
+        throw new TurnoInexistente(idTurno); 
+    }
+
+    return await this.deTurnoDB(turnoDB);
+  }
+
+ async guardarTurno(turnoActualizado) {
+    await this.collection.updateOne(
+      { _id: new ObjectId(turnoActualizado.id) },
+      { $set: this.aTurnoDB(turnoActualizado) }
+    );
+    return turnoActualizado;
   }
 
   async borrarTurno(turno){
