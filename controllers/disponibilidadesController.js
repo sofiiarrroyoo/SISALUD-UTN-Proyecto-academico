@@ -113,9 +113,21 @@ export class DisponibilidadesController {
 
   async actualizarDisponibilidad(req, res) {
     try {
+      const mesesATexto = {
+        "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+        "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
+      };
+
+      if (req.body && typeof req.body.mes === 'string') {
+        const mesLower = req.body.mes.trim().toLowerCase();
+        if (mesesATexto[mesLower]) {
+          req.body.mes = mesesATexto[mesLower]; // Transforma "Junio" en 6 antes de que entre a deDisponibilidadRest
+        }
+      }
+
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
-      const nuevosDatos = deDisponibilidadRest(req.body);
+      const nuevosDatos = deDisponibilidadRest(req.body); // Ahora parseInt(6) va a dar 6 perfecto
 
       const disponibilidadActualizada = await this.medicosRepository.actualizarDisponibilidad(
         medicoId,
@@ -129,10 +141,7 @@ export class DisponibilidadesController {
         res.status(404).json({ error: error.message });
       } else if (error instanceof SolapamientoDeDisponibilidades) {
         res.status(409).json({ error: error.message });
-      } else if (error instanceof DisponibilidadInvalida) {
-        res.status(400).json({ error: error.message });
       } else {
-        console.error(error);
         res.status(400).json({ error: error.message });
       }
     }

@@ -171,6 +171,7 @@ export class Medico {
         return this.disponibilidades.filter(d => d.dia === dia)
     }
 
+    /*
     actualizarDisponibilidad(idDisponibilidad, nuevosDatos) {
         const disponibilidad = this.obtenerDisponibilidadPorId(idDisponibilidad);
         const datosOriginales = { ...disponibilidad };
@@ -187,6 +188,44 @@ export class Medico {
             
             throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente.`);
         }
+        this.recalcularAgenda();
+        return disponibilidad;
+    }*/
+    actualizarDisponibilidad(idDisponibilidad, nuevosDatos) {
+        const disponibilidad = this.obtenerDisponibilidadPorId(idDisponibilidad);
+        
+        // Forzamos el prototipo por si vino plano de Mongo
+        if (typeof disponibilidad.validar !== 'function') {
+            Object.setPrototypeOf(disponibilidad, DisponibilidadHoraria.prototype);
+        }
+
+        const datosOriginales = { 
+            numero: disponibilidad.numero, mes: disponibilidad.mes, anio: disponibilidad.anio,
+            horaInicio: disponibilidad.horaInicio, horaFin: disponibilidad.horaFin, sede: disponibilidad.sede
+        };
+
+        Object.assign(disponibilidad, nuevosDatos);
+
+        // Valida la integridad de las horas/fechas
+        disponibilidad.validar();
+
+        // Validamos solapamientos hidratando las demás filas si hace falta
+        const hayaSolape = this.disponibilidades.some(d => {
+            if (Number(d.id) === Number(idDisponibilidad)) return false;
+            
+            const dispInstanciada = typeof d.solapaCon === 'function' 
+                ? d 
+                : new DisponibilidadHoraria(d.id, d.numero, d.mes, d.anio, d.horaInicio, d.horaFin, d.sede);
+                
+            return dispInstanciada.solapaCon(disponibilidad);
+        });
+        
+        if (hayaSolape) {
+            Object.assign(disponibilidad, datosOriginales);
+            throw new SolapamientoDeDisponibilidades(`La disponibilidad modificada se solapa con otra existente.`);
+        }
+
+        // 🌟 Recalcula: saca los libres viejos, mete los libres nuevos, conserva los ocupados
         this.recalcularAgenda();
         return disponibilidad;
     }

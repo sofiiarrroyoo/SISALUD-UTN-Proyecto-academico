@@ -270,11 +270,73 @@ export class MedicosRepository{
     return medico.obtenerDisponibilidadPorDia(dia);
   }
 
+  
+  
   async actualizarDisponibilidad(medicoId, idDisponibilidad, nuevosDatos) {
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    const disponibilidad = medico.actualizarDisponibilidad(idDisponibilidad, nuevosDatos);
-    
-    await this.guardarMedico(medico);
+    const idBuscado = Number(medicoId);
+
+    const medicoData = await this.medicosCollection.findOne({ id: idBuscado });
+    if (!medicoData) {
+      throw new MedicoInexistente(idBuscado);
+    }
+
+    const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map((d, index) => {
+      return new DisponibilidadHoraria(
+        d.id || d.numero || (index + 1),
+        d.numero,
+        d.mes,
+        d.anio,
+        d.horaInicio,
+        d.horaFin,
+        d.sede
+      );
+    });
+
+    const serviciosInstanciados = (medicoData.servicios || []).map(s => 
+      new Servicio(s.id, s.nombre, s.tipo, s.duracionEnMins, s.costoServicio)
+    );
+
+    const medicoInstancia = new Medico(
+      medicoData.id,
+      medicoData.nombre,
+      medicoData.apellido,
+      medicoData.email,
+      serviciosInstanciados,
+      medicoData.sedes || [],
+      medicoData.espaciosAgenda || [], // Los turnos reservados viajan acá adentro
+      disponibilidadesInstanciadas
+    );
+
+    const disponibilidad = medicoInstancia.actualizarDisponibilidad(idDisponibilidad, nuevosDatos);
+
+    const disponibilidadesPlanos = medicoInstancia.disponibilidades.map(d => ({
+      id: d.id,
+      numero: d.numero,
+      mes: d.mes,
+      anio: d.anio,
+      horaInicio: d.horaInicio,
+      horaFin: d.horaFin,
+      sede: d.sede
+    }));
+
+    const agendaPlanos = medicoInstancia.espaciosAgenda.map(e => ({
+      id: e.id,
+      fecha: e.fecha,
+      hora: e.hora,
+      sede: e.sede,
+      ocupado: e.ocupado
+    }));
+
+    await this.medicosCollection.updateOne(
+      { id: idBuscado },
+      { 
+        $set: { 
+          disponibilidades: disponibilidadesPlanos,
+          espaciosAgenda: agendaPlanos
+        } 
+      }
+    );
+
     return disponibilidad;
   }
 
@@ -409,7 +471,6 @@ export class MedicosRepository{
     const turnoDB = this.aTurnoDB(turno);
     const resultado = await this.collection.insertOne(turnoDB);
     
-    //Inyecto el ID generado al objeto de dominio
     turno.id = resultado.insertedId.toString(); 
     return turno;
   }
