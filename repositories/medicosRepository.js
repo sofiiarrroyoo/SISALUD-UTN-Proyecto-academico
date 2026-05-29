@@ -458,7 +458,7 @@ export class MedicosRepository{
         totalTurnos: turnosSimulados.length
     }
   }
-  
+  /*
   ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
       const factor = orden === "desc" ? -1 : 1;
       
@@ -495,6 +495,52 @@ export class MedicosRepository{
                           return new Date(anio, mesIndex, dia, horas, minutos).getTime();
                       }
                   } catch (e) {
+                  }
+                  return 0;
+              };
+
+              const tiempoA = obtenerMilisegundos(a);
+              const tiempoB = obtenerMilisegundos(b);
+
+              return (tiempoA - tiempoB) * factor;
+          }
+      };
+
+      const comparar = criterios[campoOrden];
+      return [...turnos].sort(comparar);
+  }*/
+ ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+      const factor = orden === "desc" ? -1 : 1;
+      
+      const campoOrden = (ordenarPor === "monto" || ordenarPor === "costo") ? "costo" : "fecha";
+
+      const criterios = {
+          // 🌟 CRITERIO DE MONTO REFACTORIZADO Y SEGURO:
+          // Usamos directamente la propiedad .monto que ya mapeaste en obtenerPaginados
+          costo: (a, b) => {
+              const montoA = Number(a.monto) || 0;
+              const montoB = Number(b.monto) || 0;
+              return (montoA - montoB) * factor;
+          },
+          fecha: (a, b) => {
+              const obtenerMilisegundos = (turno) => {
+                  if (turno.fechaHora instanceof Date && !isNaN(turno.fechaHora.getTime())) {
+                      return turno.fechaHora.getTime();
+                  }
+
+                  try {
+                      if (turno.fecha && typeof turno.fecha === 'string' && turno.fecha.includes(" de ")) {
+                          const partes = turno.fecha.split(" de ");
+                          const dia = parseInt(partes[0]) || 1;
+                          const mesNombre = partes[1]?.toLowerCase().trim();
+                          const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                          const anio = parseInt(partes[2]) || 2026;
+                          const [horas, minutos] = (turno.hora || "00:00").split(":").map(Number);
+                          
+                          return new Date(anio, mesIndex, dia, horas, minutos).getTime();
+                      }
+                  } catch (e) {
+                      // Paracaídas silencioso
                   }
                   return 0;
               };

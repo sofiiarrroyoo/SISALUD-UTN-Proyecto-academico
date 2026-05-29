@@ -382,8 +382,17 @@ export class TurnosController {
 
       const resultado = await this.medicoRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)
       
+      /*
       if (ordenarPor === 'monto') {
         resultado.turnos = this.medicoRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
+      }
+
+      return res.status(200).json({
+        turnos: resultado.turnos.map(t => aTurnoRestConCobertura(t, paciente, filtros)),
+        totalTurnos: resultado.totalTurnos
+      })*/
+      if (ordenarPor === 'monto') {
+        resultado.turnos = await this.medicoRepository.ordenarTurnosPorMonto(resultado.turnos, filtros, paciente);
       }
 
       return res.status(200).json({
