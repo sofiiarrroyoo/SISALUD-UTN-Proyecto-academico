@@ -27,35 +27,63 @@ export class MedicosRepository{
   collection;
 
   constructor(db) {
+    this.medicosCollection = db.collection("medicos");
     this.collection = db.collection("turnos"); //REVISAR!!! NO SE SI EL NOMBRE CORRECTO ES ESTE!!
   }
-
+  
   async agregarMedico(medico){
-    medico.id = this.obtenerSiguienteIdMedico()
-    this.medicos.push(medico);
-    return medico
-  }
-
-  async listarMedicos(){
-    return this.medicos;
-  }
-
-  async obtenerMedicoPorId(id){
-    const medico = this.medicos.find(p => p.id === id);
-    if(!medico){
-      throw new MedicoInexistente(id)
-    }
+    await this.medicosCollection.insertOne({
+      id: medico.id,
+      nombre: medico.nombre,
+      apellido: medico.apellido,
+      email: medico.email,
+      disponibilidades: medico.disponibilidades || [],
+      servicios: medico.servicios || [],
+      espaciosAgenda: medico.espaciosAgenda || []
+    });
     return medico;
   }
 
+  async listarMedicos(){
+    const listaPlana = await this.medicosCollection.find().toArray();
+    // Los hidratamos para que sigan teniendo las funciones de tu dominio puro
+    return listaPlana.map(data => {
+      const m = new Medico(data.id, data.nombre, data.apellido, data.email);
+      m.disponibilidades = data.disponibilidades || [];
+      m.servicios = data.servicios || [];
+      m.espaciosAgenda = data.espaciosAgenda || [];
+      return m;
+    });
+  }
+
+  async obtenerMedicoPorId(id){
+    const data = await this.medicosCollection.findOne({ id: parseInt(id) });
+    if(!data){
+      throw new MedicoInexistente(id);
+    }
+    const m = new Medico(data.id, data.nombre, data.apellido, data.email);
+    m.disponibilidades = data.disponibilidades || [];
+    m.servicios = data.servicios || [];
+    m.espaciosAgenda = data.espaciosAgenda || [];
+    return m;
+  }
+
   async guardarMedico(medicoActualizado){
-    remove(this.medicos, p => p.id === medicoActualizado.id)
-    this.medicos.push(medicoActualizado);
-    return medicoActualizado
+    await this.medicosCollection.updateOne(
+      { id: medicoActualizado.id },
+      {
+        $set: {
+          disponibilidades: medicoActualizado.disponibilidades,
+          servicios: medicoActualizado.servicios,
+          espaciosAgenda: medicoActualizado.espaciosAgenda
+        }
+      }
+    );
+    return medicoActualizado;
   }
 
   async borrarMedico(medico){
-    remove(this.medicos, p => p.nombre === medico.nombre);
+    await this.medicosCollection.deleteOne({ id: medico.id });
   }
 
   async obtenerSiguienteIdMedico() { //TODO en una DB real no es necesario
@@ -64,66 +92,74 @@ export class MedicosRepository{
 
   // Disponibilidades
   async agregarDisponibilidad(medicoId, disponibilidad) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     medico.agregarDisponibilidad(disponibilidad);
     medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega una disponibilidad
+    await this.guardarMedico(medico); // Guardamos los cambios del médico
     return medico;
   }
 
   async obtenerDisponibilidades(medicoId) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidades();
   }
 
   async obtenerDisponibilidadPorId(medicoId, idDisponibilidad) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidadPorId(idDisponibilidad);
   }
 
   async obtenerDisponibilidadPorDia(medicoId, dia) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     return medico.obtenerDisponibilidadPorDia(dia);
   }
 
   async actualizarDisponibilidad(medicoId, idDisponibilidad, nuevosDatos) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     const disponibilidad = medico.actualizarDisponibilidad(idDisponibilidad, nuevosDatos);
+    
+    await this.guardarMedico(medico);
     return disponibilidad;
   }
 
   async eliminarDisponibilidad(medicoId, idDisponibilidad) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     const disponibilidadEliminada = medico.eliminarDisponibilidad(idDisponibilidad);
+    await this.guardarMedico(medico);
     return disponibilidadEliminada;
   }
 
   //Servicios
   async agregarServicio(medicoId, servicio){
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     medico.agregarServicio(servicio);
     medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega un servicio
+    
+    await this.guardarMedico(medico);
     return medico;
   }
 
   async obtenerServicios(medicoId){
-    const medico= this.obtenerMedicoPorId(medicoId);
+    const medico= await this.obtenerMedicoPorId(medicoId);
     return medico.obtenerServicios();
   }
 
   async obtenerServicioPorId(medicoId,servicioId){
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     return medico.obtenerServicioPorId(servicioId);
   }
 
   async actualizarServicio(medicoId, servicioId, datos){
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     const servicio = medico.actualizarServicio(servicioId, datos);
+    await this.guardarMedico(medico);
     return servicio;
   }
 
   async eliminarServicio(medicoId, servicioId) {
-    const medico = this.obtenerMedicoPorId(medicoId);
+    const medico = await this.obtenerMedicoPorId(medicoId);
     const servicioEliminado = medico.eliminarServicio(servicioId);
+    await this.guardarMedico(medico);
     return servicioEliminado;  
   }
   
