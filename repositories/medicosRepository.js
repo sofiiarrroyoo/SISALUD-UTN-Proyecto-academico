@@ -440,6 +440,7 @@ export class MedicosRepository{
             console.log("⚠️ Advertencia: ordenarTurnos no devolvió un array. Se conserva el orden actual.");
         }
     } catch (error) {
+        console.error("⚠️ Error al ordenar turnos, se omite el ordenamiento:", error.message);
     }
 
     const inicio = (numeroPagina - 1) * limitePorPagina
