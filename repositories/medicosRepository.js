@@ -46,15 +46,7 @@ export class MedicosRepository{
   }
 
   async listarMedicos(){
-    /*const listaPlana = await this.medicosCollection.find().toArray();
-    // Los hidratamos para que sigan teniendo las funciones de tu dominio puro
-    return listaPlana.map(data => {
-      const m = new Medico(data.id, data.nombre, data.apellido, data.email);
-      m.disponibilidades = data.disponibilidades || [];
-      m.servicios = data.servicios || [];
-      m.espaciosAgenda = data.espaciosAgenda || [];
-      return m;
-    });*/
+    
     const medicosData = await this.medicosCollection.find({}).toArray();
     return medicosData;
   }
@@ -66,7 +58,6 @@ export class MedicosRepository{
       throw new Error(`El Medico con id: ${id} no existe`);
     }
 
-    // 1. Hidratamos disponibilidades
     const disponibilidadesData = medicoData.disponibilidades || [];
     const disponibilidadesInstanciadas = disponibilidadesData.map(d => {
       return new DisponibilidadHoraria({
@@ -79,7 +70,6 @@ export class MedicosRepository{
       });
     });
 
-    // 2. 🌟 HIDRATAMOS SERVICIOS PASANDO LOS PARAMETROS POR COMA (Como pide tu clase):
     const serviciosData = medicoData.servicios || [];
     const serviciosInstanciados = serviciosData.map(s => {
       return new Servicio(
@@ -102,25 +92,8 @@ export class MedicosRepository{
       espaciosAgenda: medicoData.espaciosAgenda || []
     });
   }
-/*
-  async guardarMedico(medicoActualizado){
-    await this.medicosCollection.updateOne(
-      { id: parseInt(medicoActualizado.id) }, 
-      {
-        $set: {
-          disponibilidades: medicoActualizado.disponibilidades || [],
-          servicios: medicoActualizado.servicios || [],
-          espaciosAgenda: medicoActualizado.espaciosAgenda || []
-        }
-      }
-    );
-    return medicoActualizado;
-  }*/
-  async guardarMedico(medicoActualizado){
-    // 🕵️‍♂️ NUESTROS ESPÍAS:
-    console.log("=== ESPÍA MONGO: ENTRANDO A GUARDAR MEDICO ===");
-    console.log("Servicios que entran desde el dominio:", medicoActualizado.obtenerServicios ? medicoActualizado.obtenerServicios() : medicoActualizado.servicios);
 
+  async guardarMedico(medicoActualizado, idReal = null){
     const listaDisponibilidades = medicoActualizado.disponibilidades || [];
     const disponibilidadesPlanas = listaDisponibilidades.map(d => ({
       numero: d.numero,
@@ -136,15 +109,12 @@ export class MedicosRepository{
       : (medicoActualizado.servicios || []);
 
     const serviciosPlanos = listaServicios.map(s => ({
+      id: s.id,
       nombre: s.nombre,
       tipo: s.tipo,
       duracionEnMins: s.duracionEnMins,
       costoServicio: s.costoServicio
     }));
-
-    // 🕵️‍♂️ MÁS ESPÍAS: Ver cómo quedaron transformados a objetos planos
-    console.log("Servicios Planos listos para Mongo:", serviciosPlanos);
-    console.log("==============================================");
 
     const espaciosPlanos = (medicoActualizado.espaciosAgenda || []).map(e => ({
       id: e.id,
@@ -154,8 +124,14 @@ export class MedicosRepository{
       estadoActual: e.estadoActual || "DISPONIBLE"
     }));
 
-    await this.medicosCollection.updateOne(
-      { id: parseInt(medicoActualizado.id) },
+    let idFinal = medicoActualizado.id ?? medicoActualizado._id ?? idReal;
+
+    if (typeof idFinal === 'object' && idFinal !== null) {
+      idFinal = idFinal.id ?? idFinal.medicoId ?? Object.values(idFinal)[0];
+    }
+
+    const resultado = await this.medicosCollection.updateOne(
+      { id: parseInt(idFinal) }, 
       {
         $set: {
           disponibilidades: disponibilidadesPlanas,
@@ -164,6 +140,9 @@ export class MedicosRepository{
         }
       }
     );
+
+    console.log(`=== MONGO ACTUALIZADO === ID REAL PARSEADO: ${parseInt(idFinal)} | Coincidieron: ${resultado.matchedCount} | Modificados: ${resultado.modifiedCount}`);
+
     return medicoActualizado;
   }
 
@@ -179,8 +158,8 @@ export class MedicosRepository{
   async agregarDisponibilidad(medicoId, disponibilidad) {
     const medico = await this.obtenerMedicoPorId(medicoId);
     medico.agregarDisponibilidad(disponibilidad);
-    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega una disponibilidad
-    await this.guardarMedico(medico); // Guardamos los cambios del médico
+    medico.recalcularAgenda(); 
+    await this.guardarMedico(medico, medicoId); 
     return medico;
   }
 
@@ -218,9 +197,9 @@ export class MedicosRepository{
   async agregarServicio(medicoId, servicio){
     const medico = await this.obtenerMedicoPorId(medicoId);
     medico.agregarServicio(servicio);
-    medico.recalcularAgenda(); // Recalculamos la agenda cada vez que se agrega un servicio
+    medico.recalcularAgenda(); 
     
-    await this.guardarMedico(medico);
+    await this.guardarMedico(medico, medicoId); 
     return medico;
   }
 
@@ -263,15 +242,7 @@ export class MedicosRepository{
     return this.turnos;
   }
 
- /* obtenerTurnoPorId(idTurno, idMedico){
-    const medico = this.obtenerMedicoPorId(idMedico)
-    const turno = medico.turnosReservados.find(t => t.id === idTurno);
-    if(!turno){
-      throw new TurnoInexistente(id)
-    }
-    return turno;
-  },
-*/
+ 
 
   async obtenerTurnoPorId(idTurno, idMedico) {
     const medico = this.obtenerMedicoPorId(idMedico)
@@ -280,7 +251,7 @@ export class MedicosRepository{
         throw new TurnoInexistente(idTurno)
     }
     return turno;
-}
+  }
   async guardarTurno(turnoActualizado){
     remove(this.turnos, p => p.id === turnoActualizado.id)
     this.turnos.push(turnoActualizado);
