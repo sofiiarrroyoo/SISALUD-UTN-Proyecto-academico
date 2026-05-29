@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../index.js'; 
+import { app, server } from '../index.js'; 
 import { MongoClient } from 'mongodb';
 
 describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
@@ -10,18 +10,12 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
   beforeAll(async () => {
     const mongoUri = 'mongodb://localhost:27017'; 
     connection = await MongoClient.connect(mongoUri);
-    
     db = connection.db('sweetmedical'); 
     medicosCollection = db.collection('medicos');
   });
 
-  afterAll(async () => {
-    await connection.close();
-  });
-
   beforeEach(async () => {
     await medicosCollection.deleteOne({ id: 1 });
-
     await medicosCollection.insertOne({
       id: 1,
       nombre: "Sofia",
@@ -33,7 +27,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
         {
           id: 1, 
           numero: 10, 
-          mes: 6,    // Junio
+          mes: 6,
           anio: 2026,
           horaInicio: "08:00",
           horaFin: "12:00",
@@ -44,12 +38,32 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
     });
   });
 
+  afterAll(async () => {
+    await connection.close()
+    await new Promise(resolve => server.close(resolve))
+  });
 
+  // --- GET ---
+  test('GET - Escenario Feliz: Debería retornar las disponibilidades del médico (200)', async () => {
+      const response = await request(app)
+          .get('/medicos/1/disponibilidades')
 
+      expect(response.status).toBe(200)
+      expect(response.body).toBeInstanceOf(Array)
+      expect(response.body.length).toBeGreaterThan(0)
+  })
+
+  test('GET - Escenario Error: Debería dar 404 si el médico no existe', async () => {
+      const response = await request(app)
+          .get('/medicos/999/disponibilidades')
+
+      expect(response.status).toBe(404)
+      expect(response.body).toHaveProperty('error')
+  })
   // --- POST ---
   test('POST - Escenario Feliz: Debería crear una disponibilidad limpia y retornar 201', async () => {
     const nuevaDisp = {
-      numero: 20, // Día 20 (No se solapa con el día 10 que está en la BD)
+      numero: 20,
       mes: "Junio",
       anio: 2026,
       horaInicio: "14:00",
@@ -68,10 +82,10 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
 
   test('POST - Escenario Error: Debería rebotar con 409 si la disponibilidad se solapa', async () => {
     const dispSolapada = {
-      numero: 10, // Mismo día 10 que ya existe en la BD
+      numero: 10,
       mes: "Junio",
       anio: 2026,
-      horaInicio: "09:00", // Se pisa con el rango de 08:00 a 12:00
+      horaInicio: "09:00",
       horaFin: "11:00",
       sede: "Sede Medrano"
     };
@@ -84,14 +98,13 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
     expect(response.body).toHaveProperty('error');
   });
 
-
   // --- PUT ---
   test('PUT - Escenario Feliz: Debería modificar el horario de una disponibilidad existente (200)', async () => {
     const datosModificados = {
       numero: 10,
       mes: "Junio",
       anio: 2026,
-      horaInicio: "14:00", // La movemos a la tarde
+      horaInicio: "14:00",
       horaFin: "16:00",
       sede: "Sede Medrano"
     };
@@ -102,12 +115,28 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
 
     expect(response.status).toBe(200);
   });
+  test('PUT - Escenario Error: Debería dar 404 si la disponibilidad no existe', async () => {
+      const datosModificados = {
+          numero: 10,
+          mes: "Junio",
+          anio: 2026,
+          horaInicio: "14:00",
+          horaFin: "16:00",
+          sede: "Sede Medrano"
+      }
 
+      const response = await request(app)
+          .put('/medicos/1/disponibilidades/999')
+          .send(datosModificados)
+
+      expect(response.status).toBe(404)
+      expect(response.body).toHaveProperty('error')
+  })
 
   // --- DELETE ---
   test('DELETE - Escenario Feliz: Debería eliminar la disponibilidad existente y retornar 200', async () => {
     const response = await request(app)
-      .delete('/medicos/1/disponibilidades/1'); // Borra la disponibilidad ID 1
+      .delete('/medicos/1/disponibilidades/1');
 
     expect(response.status).toBe(200);
     expect(response.body.mensaje).toContain('exitosamente');
@@ -115,10 +144,9 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
 
   test('DELETE - Escenario Error: Debería dar 404 si el médico o la disponibilidad no existen', async () => {
     const response = await request(app)
-      .delete('/medicos/999/disponibilidades/999'); // IDs  inexistentes
+      .delete('/medicos/999/disponibilidades/999');
 
     expect(response.status).toBe(404);
     expect(response.body).toHaveProperty('error');
   });
-
 });

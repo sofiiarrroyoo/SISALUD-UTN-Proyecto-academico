@@ -88,7 +88,8 @@ export class MedicosRepository{
     const medicoData = await this.medicosCollection.findOne({ id: parseInt(id) });
     
     if (!medicoData) {
-      throw new Error(`El Medico con id: ${id} no existe`);
+        throw new MedicoInexistente(id);
+      //throw new Error(`El Medico con id: ${id} no existe`);
     }
 
     const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map(d => ({

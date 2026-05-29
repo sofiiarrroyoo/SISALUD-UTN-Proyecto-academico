@@ -15,6 +15,7 @@ const DB_URI = "mongodb://localhost:27017";
 const DB_CLIENT = await conectarDB(DB_URI)
 const appContext = buildAppContext(DB_CLIENT)
 
+
 app.use(bodyParser.json())
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec))
@@ -25,6 +26,6 @@ configureRoutes(app, appContext)
 
 //app.use('/', router)
 
-app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"))
+const server = app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"))
 
-export { app };
+export { app, server }
