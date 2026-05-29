@@ -21,12 +21,16 @@ const aServicioRest = (servicio) => {
   }
 }
 
-export const ServiciosController = {
+export class ServiciosController  {
+  medicosRepository;
 
-  listarServicios(req, res) {
+  constructor(medicosRepository) {
+    this.medicosRepository = medicosRepository;
+  }
+  async listarServicios(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
-      const servicios = MedicosRepository.obtenerServicios(medicoId)
+      const servicios = await this.medicosRepository.obtenerServicios(medicoId)
       res.status(200).json(servicios.map(aServicioRest))
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -35,13 +39,13 @@ export const ServiciosController = {
         res.status(500).json({ error: "Error interno del servidor" })
       }
     }
-  },
+  }
 
-  obtenerServicio(req, res) {
+  async obtenerServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
       const servicioId = parseInt(req.params.servicioId)
-      const servicio = MedicosRepository.obtenerServicioPorId(medicoId, servicioId)
+      const servicio = await this.medicosRepository.obtenerServicioPorId(medicoId, servicioId)
       res.status(200).json(aServicioRest(servicio))
     } catch (error) {
       if (error instanceof MedicoInexistente || error instanceof ServicioInexistente) {
@@ -50,12 +54,12 @@ export const ServiciosController = {
         res.status(500).json({ error: "Error interno del servidor" })
       }
     }
-  },
+  }
 
-  crearServicio(req, res) {
+  async crearServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
-      const medico = MedicosRepository.obtenerMedicoPorId(medicoId)
+      const medico = await this.medicosRepository.obtenerMedicoPorId(medicoId)
       const idServicio = medico.servicios.length + 1
       const nuevoServicio = new Servicio(
         idServicio,
@@ -65,7 +69,7 @@ export const ServiciosController = {
         req.body.costoServicio
       )
       //const nuevoServicio = new Servicio(idServicio, req.body.nombre, req.body.tipo)
-      MedicosRepository.agregarServicio(medicoId, nuevoServicio)
+      await this.medicosRepository.agregarServicio(medicoId, nuevoServicio)
       res.status(201).json(aServicioRest(nuevoServicio))
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -78,13 +82,13 @@ export const ServiciosController = {
         res.status(500).json({ error: "Error interno del servidor" })
       }
     }
-  },
+  }
 
-  actualizarServicio(req, res) {
+  async actualizarServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
       const servicioId = parseInt(req.params.servicioId)
-      const servicioActualizado = MedicosRepository.actualizarServicio(medicoId, servicioId, req.body)
+      const servicioActualizado = await this.medicosRepository.actualizarServicio(medicoId, servicioId, req.body)
       res.status(200).json(aServicioRest(servicioActualizado))
     } catch (error) {
       if (error instanceof MedicoInexistente || error instanceof ServicioInexistente) {
@@ -93,13 +97,13 @@ export const ServiciosController = {
         res.status(500).json({ error: "Error interno del servidor" })
       }
     }
-  },
+  }
 
-  eliminarServicio(req, res) {
+  async eliminarServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
       const servicioId = parseInt(req.params.servicioId)
-      MedicosRepository.eliminarServicio(medicoId, servicioId)
+      await this.medicosRepository.eliminarServicio(medicoId, servicioId)
       res.status(200).json({ mensaje: "Servicio eliminado exitosamente" })
     } catch (error) {
       if (error instanceof MedicoInexistente || error instanceof ServicioInexistente) {

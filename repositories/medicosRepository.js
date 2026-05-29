@@ -6,6 +6,7 @@ import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
 import { PacientesRepository } from "./pacientesRepository.js";
+import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
 /*
 const servicioPrueba = new Servicio(1, "Cardiologia", "Estudio", 30, 1810)
 const servicioPrueba2 = new Servicio(2, "Oftalmologia", "Estudio", 20, 1018)
@@ -45,7 +46,7 @@ export class MedicosRepository{
   }
 
   async listarMedicos(){
-    const listaPlana = await this.medicosCollection.find().toArray();
+    /*const listaPlana = await this.medicosCollection.find().toArray();
     // Los hidratamos para que sigan teniendo las funciones de tu dominio puro
     return listaPlana.map(data => {
       const m = new Medico(data.id, data.nombre, data.apellido, data.email);
@@ -53,29 +54,113 @@ export class MedicosRepository{
       m.servicios = data.servicios || [];
       m.espaciosAgenda = data.espaciosAgenda || [];
       return m;
-    });
+    });*/
+    const medicosData = await this.medicosCollection.find({}).toArray();
+    return medicosData;
   }
 
   async obtenerMedicoPorId(id){
-    const data = await this.medicosCollection.findOne({ id: parseInt(id) });
-    if(!data){
-      throw new MedicoInexistente(id);
+    const medicoData = await this.medicosCollection.findOne({ id: parseInt(id) });
+    
+    if (!medicoData) {
+      throw new Error(`El Medico con id: ${id} no existe`);
     }
-    const m = new Medico(data.id, data.nombre, data.apellido, data.email);
-    m.disponibilidades = data.disponibilidades || [];
-    m.servicios = data.servicios || [];
-    m.espaciosAgenda = data.espaciosAgenda || [];
-    return m;
-  }
 
+    // 1. Hidratamos disponibilidades
+    const disponibilidadesData = medicoData.disponibilidades || [];
+    const disponibilidadesInstanciadas = disponibilidadesData.map(d => {
+      return new DisponibilidadHoraria({
+        numero: d.numero,
+        mes: d.mes,
+        anio: d.anio,
+        horaInicio: d.horaInicio,
+        horaFin: d.horaFin,
+        sede: d.sede
+      });
+    });
+
+    // 2. 🌟 HIDRATAMOS SERVICIOS PASANDO LOS PARAMETROS POR COMA (Como pide tu clase):
+    const serviciosData = medicoData.servicios || [];
+    const serviciosInstanciados = serviciosData.map(s => {
+      return new Servicio(
+        s.id,
+        s.nombre,
+        s.tipo,
+        s.duracionEnMins,
+        s.costoServicio
+      );
+    });
+
+    // 3. Devolvemos el Médico completo
+    return new Medico({
+      id: medicoData.id,
+      nombre: medicoData.nombre,
+      apellido: medicoData.apellido,
+      email: medicoData.email,
+      disponibilidades: disponibilidadesInstanciadas, 
+      servicios: serviciosInstanciados,
+      espaciosAgenda: medicoData.espaciosAgenda || []
+    });
+  }
+/*
   async guardarMedico(medicoActualizado){
     await this.medicosCollection.updateOne(
-      { id: medicoActualizado.id },
+      { id: parseInt(medicoActualizado.id) }, 
       {
         $set: {
-          disponibilidades: medicoActualizado.disponibilidades,
-          servicios: medicoActualizado.servicios,
-          espaciosAgenda: medicoActualizado.espaciosAgenda
+          disponibilidades: medicoActualizado.disponibilidades || [],
+          servicios: medicoActualizado.servicios || [],
+          espaciosAgenda: medicoActualizado.espaciosAgenda || []
+        }
+      }
+    );
+    return medicoActualizado;
+  }*/
+  async guardarMedico(medicoActualizado){
+    // 🕵️‍♂️ NUESTROS ESPÍAS:
+    console.log("=== ESPÍA MONGO: ENTRANDO A GUARDAR MEDICO ===");
+    console.log("Servicios que entran desde el dominio:", medicoActualizado.obtenerServicios ? medicoActualizado.obtenerServicios() : medicoActualizado.servicios);
+
+    const listaDisponibilidades = medicoActualizado.disponibilidades || [];
+    const disponibilidadesPlanas = listaDisponibilidades.map(d => ({
+      numero: d.numero,
+      mes: d.mes,
+      anio: d.anio,
+      horaInicio: d.horaInicio,
+      horaFin: d.horaFin,
+      sede: d.sede
+    }));
+
+    const listaServicios = medicoActualizado.obtenerServicios 
+      ? medicoActualizado.obtenerServicios() 
+      : (medicoActualizado.servicios || []);
+
+    const serviciosPlanos = listaServicios.map(s => ({
+      nombre: s.nombre,
+      tipo: s.tipo,
+      duracionEnMins: s.duracionEnMins,
+      costoServicio: s.costoServicio
+    }));
+
+    // 🕵️‍♂️ MÁS ESPÍAS: Ver cómo quedaron transformados a objetos planos
+    console.log("Servicios Planos listos para Mongo:", serviciosPlanos);
+    console.log("==============================================");
+
+    const espaciosPlanos = (medicoActualizado.espaciosAgenda || []).map(e => ({
+      id: e.id,
+      fecha: e.fecha,
+      hora: e.hora,
+      sede: e.sede,
+      estadoActual: e.estadoActual || "DISPONIBLE"
+    }));
+
+    await this.medicosCollection.updateOne(
+      { id: parseInt(medicoActualizado.id) },
+      {
+        $set: {
+          disponibilidades: disponibilidadesPlanas,
+          servicios: serviciosPlanos,
+          espaciosAgenda: espaciosPlanos
         }
       }
     );
@@ -295,7 +380,7 @@ export class MedicosRepository{
     }
     
     // Filtro por Especialidad / Práctica
-    if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
+    /*if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
         const busqueda = (filtros.especialidad ?? filtros.practica).trim().toLowerCase()
         const medicosConServicio = this.listarMedicos()
             .filter(m => m.obtenerServicios()
@@ -303,6 +388,11 @@ export class MedicosRepository{
             )
             .map(m => m.id)
         turnosSimulados = turnosSimulados.filter(t => medicosConServicio.includes(t.medico?.id))
+    }*/
+    if (filtros.especialidad !== undefined || filtros.practica !== undefined) {
+        const busqueda = (filtros.especialidad ?? filtros.practica).trim().toLowerCase()
+        // Filtramos directamente sobre los turnos usando la especialidad que ya calculamos arriba
+        turnosSimulados = turnosSimulados.filter(t => t.especialidad.toLowerCase() === busqueda)
     }
 
     // Filtro por Médico ID

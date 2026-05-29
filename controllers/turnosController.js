@@ -159,7 +159,35 @@ export class TurnosController {
       }
     }
   }
-  
+  //no se si iria aca
+  async registrarMedico(req, res) {
+    try {
+      const { id, nombre, apellido, email } = req.body;
+      const medicosActivos = await this.medicoRepository.listarMedicos();
+      const yaExiste = medicosActivos.some(m => m.id === parseInt(id));
+
+      if (yaExiste) {
+        return res.status(400).json({ error: `El Médico con id: ${id} ya existe en la base de datos.` });
+      }
+      const nuevoMedico = {
+        id: parseInt(id),
+        nombre,
+        apellido,
+        email,
+        disponibilidades: [],
+        servicios: [],
+        espaciosAgenda: []
+      };
+
+      const medicoCreado = await this.medicoRepository.agregarMedico(nuevoMedico);
+      return res.status(201).json(medicoCreado);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "No se pudo registrar el médico" });
+    }
+  }
+
+
   async reservarTurno(req, res) {
     try {
       const espacioId = parseInt(req.params.turnoId);

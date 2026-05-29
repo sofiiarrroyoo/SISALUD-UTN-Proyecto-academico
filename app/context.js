@@ -1,5 +1,8 @@
 import { TurnosController } from "../controllers/turnosController.js";
 import { MedicosRepository } from "../repositories/medicosRepository.js";
+import { DisponibilidadesController } from "../controllers/disponibilidadesController.js";
+import { ServiciosController } from "../controllers/serviciosController.js";
+
 
 const DB_NAME = "sweetmedical"
 
@@ -8,9 +11,11 @@ export const buildAppContext = (DB_CLIENT) => {
   const medicosRepository = new MedicosRepository(db);
   const turnosController = new TurnosController(medicosRepository);
   const disponibilidadesController = new DisponibilidadesController(medicosRepository);
+  const serviciosController = new ServiciosController(medicosRepository);
   return {
+    medicosRepository,
     turnosController,
     disponibilidadesController,
-    medicosRepository
+    serviciosController
   };
 };
