@@ -24,6 +24,7 @@ export class Medico {
         this.turnosReservados.push(turno);  
     }
 
+    /*
     generarTurnosMensuales() { 
         const disponibilidades = this.obtenerDisponibilidades();
         const servicios = this.obtenerServicios();
@@ -61,6 +62,74 @@ export class Medico {
 
                 const fechaFormateada = disponibilidad.numero 
                     ? `${disponibilidad.numero} de ${disponibilidad.mes} de ${disponibilidad.anio || 2026}`
+                    : disponibilidad.dia;
+
+                const nuevoEspacio = new EspacioEnAgenda(
+                    idContador++,
+                    fechaFormateada, 
+                    hora,
+                    disponibilidad.sede
+                );
+
+                espaciosCalculados.push(nuevoEspacio);
+                minutosActuales += duracionMins;
+            }
+        }
+        return espaciosCalculados;
+    }*/
+
+    generarTurnosMensuales() { 
+        const disponibilidades = this.obtenerDisponibilidades();
+        const servicios = this.obtenerServicios();
+        
+        const espaciosCalculados = []; 
+
+        if (!disponibilidades || disponibilidades.length === 0) return espaciosCalculados;
+        
+        const mapaMeses = {
+            1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril", 
+            5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto", 
+            9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+        };
+
+        let duracionMins = 30;
+        if (servicios && servicios.length > 0) {
+            const primeraDuracion = servicios[0].duracionEnMins ?? servicios[0].duracion;
+            if (primeraDuracion && !isNaN(primeraDuracion) && Number(primeraDuracion) > 0) {
+                duracionMins = Number(primeraDuracion);
+            }
+        }
+
+        let idContador = 1;
+
+        for (const disponibilidad of disponibilidades) {
+            if (!disponibilidad || !disponibilidad.horaInicio || !disponibilidad.horaFin) {
+                continue; 
+            }
+
+            const horaInicioStr = String(disponibilidad.horaInicio);
+            const horaFinStr = String(disponibilidad.horaFin);
+
+            if (!horaInicioStr.includes(":") || !horaFinStr.includes(":")) {
+                continue;
+            }
+
+            const [horaInicioH, horaInicioM] = horaInicioStr.split(":").map(Number);
+            const [horaFinH, horaFinM] = horaFinStr.split(":").map(Number);
+
+            let minutosActuales = horaInicioH * 60 + horaInicioM;
+            const minutosFin = horaFinH * 60 + horaFinM;
+
+            while (minutosActuales + duracionMins <= minutosFin) {
+                const horas = Math.floor(minutosActuales / 60).toString().padStart(2, "0");
+                const minutos = (minutosActuales % 60).toString().padStart(2, "0");
+                const hora = `${horas}:${minutos}`;
+
+                const mesClave = disponibilidad.mes;
+                const nombreMes = mapaMeses[mesClave] || mesClave; 
+
+                const fechaFormateada = disponibilidad.numero 
+                    ? `${disponibilidad.numero} de ${nombreMes} de ${disponibilidad.anio || 2026}`
                     : disponibilidad.dia;
 
                 const nuevoEspacio = new EspacioEnAgenda(

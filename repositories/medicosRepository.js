@@ -394,7 +394,7 @@ export class MedicosRepository{
     return historialCompleto;
   }
 
-    
+  
   async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
     let turnosSimulados = []
     const medicosPlanos = await this.listarMedicos()
@@ -402,14 +402,12 @@ export class MedicosRepository{
     const medicosDelSistema = medicosPlanos.map(medicoData => {
       if (typeof medicoData.obtenerServicios === 'function') return medicoData;
 
-      const disponibilidadesData = medicoData.disponibilidades || [];
-      
       const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map(d => ({
         numero: d.numero,
         mes: d.mes,
         anio: d.anio || 2026,
-        horaInicio: d.horaInicio, // Garantizamos que viaje como el string "09:00"
-        horaFin: d.horaFin,       // Garantizamos que viaje como el string "12:00"
+        horaInicio: d.horaInicio, 
+        horaFin: d.horaFin,      
         sede: d.sede
       }));
 
@@ -433,7 +431,7 @@ export class MedicosRepository{
         serviciosInstanciados,
         medicoData.sedes || [],
         medicoData.espaciosAgenda || [],
-        disponibilidadesInstanciadas // Llegan limpias con sus strings originales
+        disponibilidadesInstanciadas 
       );
     });
 
@@ -448,8 +446,17 @@ export class MedicosRepository{
 
             let fechaHoraDate;
             try {
-              if (espacio.fecha.includes(" de ")) {
-                fechaHoraDate = new Date(); // Fallback seguro para que no rompa el new Date() si viene string formateado
+              if (espacio.fecha && espacio.fecha.includes(" de ")) {
+                const partes = espacio.fecha.split(" de ");
+                const dia = parseInt(partes[0]) || 1;
+                const mesNombre = partes[1]?.toLowerCase().trim();
+                
+                const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                const anio = parseInt(partes[2]) || 2026;
+
+                const [horas, minutos] = (espacio.hora || "00:00").split(":").map(Number);
+                
+                fechaHoraDate = new Date(anio, mesIndex, dia, horas, minutos);
               } else {
                 fechaHoraDate = new Date(`${espacio.fecha}T${espacio.hora}:00`);
               }
@@ -464,7 +471,7 @@ export class MedicosRepository{
                 fechaHora: fechaHoraDate, 
                 sedeId: espacio.sede,    
                 sede: espacio.sede,
-                medico: medico,           
+                medico: medico,          
                 estadoActual: "DISPONIBLE",
                 monto: servicio?.costoServicio ?? 0,
                 especialidad: filtros.especialidad ?? filtros.practica ?? servicio?.nombre ?? "Consulta"
@@ -506,6 +513,7 @@ export class MedicosRepository{
             console.log("⚠️ Advertencia: ordenarTurnos no devolvió un array. Se conserva el orden actual.");
         }
     } catch (error) {
+        console.error("⚠️ Error al ordenar turnos, se omite el ordenamiento:", error.message);
     }
 
     const inicio = (numeroPagina - 1) * limitePorPagina
@@ -516,9 +524,11 @@ export class MedicosRepository{
         totalTurnos: turnosSimulados.length
     }
   }
-  
-  async ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
-      const factor = orden === "desc" ? -1 : 1
+  /*
+  ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+      const factor = orden === "desc" ? -1 : 1;
+      
+      const campoOrden = (ordenarPor === "monto" || ordenarPor === "costo") ? "costo" : "fecha";
 
       const criterios = {
           costo: (a, b) => {
@@ -529,34 +539,87 @@ export class MedicosRepository{
                       const servicio = servicios.find(s => s.nombre.trim().toLowerCase() === normalizada)
                       return servicio?.costoServicio ?? 0
                   }
-                  return Math.min(...servicios.map(s => s.costoServicio), 0)
+                  return servicios.length > 0 ? Math.min(...servicios.map(s => s.costoServicio)) : 0
               }
-              return (getCosto(a) - getCosto(b)) * factor
+              return (getCosto(a) - getCosto(b)) * factor;
           },
           fecha: (a, b) => {
-              const parsearFechaString = (stringFecha, stringHora) => {
-                  if (!stringFecha || typeof stringFecha !== 'string') return new Date(0);
-                  
-                  const partes = stringFecha.split(" de ");
-                  const dia = parseInt(partes[0]) || 1;
-                  const mesNombre = partes[1]?.toLowerCase().trim();
-                  const mesIndex = MESES_MAPA[mesNombre] ?? 0;
-                  const anio = parseInt(partes[2]) || 2026;
+              const obtenerMilisegundos = (turno) => {
+                  if (turno.fechaHora instanceof Date && !isNaN(turno.fechaHora.getTime())) {
+                      return turno.fechaHora.getTime();
+                  }
 
-                  const [horaH, horaM] = (stringHora || "00:00").split(":").map(Number);
-
-                  return new Date(anio, mesIndex, dia, horaH, horaM);
+                  try {
+                      if (turno.fecha && typeof turno.fecha === 'string' && turno.fecha.includes(" de ")) {
+                          const partes = turno.fecha.split(" de ");
+                          const dia = parseInt(partes[0]) || 1;
+                          const mesNombre = partes[1]?.toLowerCase().trim();
+                          const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                          const anio = parseInt(partes[2]) || 2026;
+                          const [horas, minutos] = (turno.hora || "00:00").split(":").map(Number);
+                          
+                          return new Date(anio, mesIndex, dia, horas, minutos).getTime();
+                      }
+                  } catch (e) {
+                  }
+                  return 0;
               };
 
-              const dateA = parsearFechaString(a.fecha, a.hora);
-              const dateB = parsearFechaString(b.fecha, b.hora);
+              const tiempoA = obtenerMilisegundos(a);
+              const tiempoB = obtenerMilisegundos(b);
 
-              return (dateA - dateB) * factor;
+              return (tiempoA - tiempoB) * factor;
           }
-      }
+      };
 
-      const comparar = criterios[ordenarPor] ?? criterios.fecha
-      return [...turnos].sort(comparar)
+      const comparar = criterios[campoOrden];
+      return [...turnos].sort(comparar);
+  }*/
+ ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
+      const factor = orden === "desc" ? -1 : 1;
+      
+      const campoOrden = (ordenarPor === "monto" || ordenarPor === "costo") ? "costo" : "fecha";
+
+      const criterios = {
+          // 🌟 CRITERIO DE MONTO REFACTORIZADO Y SEGURO:
+          // Usamos directamente la propiedad .monto que ya mapeaste en obtenerPaginados
+          costo: (a, b) => {
+              const montoA = Number(a.monto) || 0;
+              const montoB = Number(b.monto) || 0;
+              return (montoA - montoB) * factor;
+          },
+          fecha: (a, b) => {
+              const obtenerMilisegundos = (turno) => {
+                  if (turno.fechaHora instanceof Date && !isNaN(turno.fechaHora.getTime())) {
+                      return turno.fechaHora.getTime();
+                  }
+
+                  try {
+                      if (turno.fecha && typeof turno.fecha === 'string' && turno.fecha.includes(" de ")) {
+                          const partes = turno.fecha.split(" de ");
+                          const dia = parseInt(partes[0]) || 1;
+                          const mesNombre = partes[1]?.toLowerCase().trim();
+                          const mesIndex = MESES_MAPA[mesNombre] ?? 0;
+                          const anio = parseInt(partes[2]) || 2026;
+                          const [horas, minutos] = (turno.hora || "00:00").split(":").map(Number);
+                          
+                          return new Date(anio, mesIndex, dia, horas, minutos).getTime();
+                      }
+                  } catch (e) {
+                      // Paracaídas silencioso
+                  }
+                  return 0;
+              };
+
+              const tiempoA = obtenerMilisegundos(a);
+              const tiempoB = obtenerMilisegundos(b);
+
+              return (tiempoA - tiempoB) * factor;
+          }
+      };
+
+      const comparar = criterios[campoOrden];
+      return [...turnos].sort(comparar);
   }
 
   async ordenarTurnosPorMonto(turnos, filtros, paciente) {

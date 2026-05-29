@@ -228,6 +228,20 @@ paths:
                   $ref: "#/components/schemas/TurnoConCobertura"
 
   # --- SECCIÓN: MÉDICOS ---
+  /medicos:
+    post:
+      summary: Crear/Registrar un nuevo médico en el sistema
+      tags: [Médicos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoMedico"
+      responses:
+        "201":
+          description: Médico creado exitosamente.
+
   /medicos/{medicoId}/disponibilidades:
     get:
       summary: Listar todas las disponibilidades configuradas de un médico
@@ -447,11 +461,20 @@ components:
         nombre: { type: string }
         apellido: { type: string }
 
+    NuevoMedico:
+      type: object
+      required: [nombre, apellido, email]
+      properties:
+        nombre: { type: string, example: "Juan" }
+        apellido: { type: string, example: "Castro" }
+        email: { type: string, example: "juan.castro@sweetmedical.com" }
+        sedes: { type: array, items: { type: string }, example: ["Sede Central"] }
+
     Turno:
       type: object
       properties:
         id: { type: integer, example: 1 }
-        fecha: { type: string, example: "1 de Mayo de 2026" } # 🌟 ACTUALIZADO
+        fecha: { type: string, example: "1 de Mayo de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, nullable: true, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
@@ -475,7 +498,7 @@ components:
       type: object
       properties:
         id: { type: integer, example: 1 }
-        fecha: { type: string, example: "1 de Mayo de 2026" } # 🌟 ACTUALIZADO
+        fecha: { type: string, example: "1 de Mayo de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
