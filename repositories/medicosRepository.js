@@ -46,7 +46,6 @@ export class MedicosRepository{
     const medico = turnoDB.medicoId ? await this.obtenerMedicoPorId(turnoDB.medicoId) : null;
     
     const paciente = turnoDB.pacienteId ? await PacientesRepository.obtenerPacientePorId(turnoDB.pacienteId) : null;
-    // Cuando este el repo de pacientes listo DESCOMENTAR ESO!!!!!!!!!!!!!!!!!!!!!!!
     
     const turno = new Turno({
       id: turnoDB._id.toString(), // Convertimos el ObjectId de Mongo a string
@@ -60,7 +59,6 @@ export class MedicosRepository{
       estadoActual: turnoDB.estadoActual
     });
 
-    // Restauramos propiedades que no entran por el constructor
     turno.posibleFecha = turnoDB.posibleFecha;
     turno.historialEstados = turnoDB.historialEstados || [];
 
@@ -115,7 +113,7 @@ export class MedicosRepository{
 
     const espaciosInstanciados = (medicoData.espaciosAgenda || []).map(e => {
       const espacio = new EspacioEnAgenda(e.id, e.fecha, e.hora, e.sede);
-      espacio.ocupado = e.ocupado || false; // CRÍTICO: recuperar el estado
+      espacio.ocupado = e.ocupado || false; 
       return espacio;
     });
 
@@ -186,17 +184,75 @@ export class MedicosRepository{
     await this.medicosCollection.deleteOne({ id: medico.id });
   }
 
-  async obtenerSiguienteIdMedico() { //TODO en una DB real no es necesario
+  async obtenerSiguienteIdMedico() { 
     return (this.medicos[this.medicos.length - 1]?.id || 0) + 1;
   }
 
   // Disponibilidades
-  async agregarDisponibilidad(medicoId, disponibilidad) {
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    medico.agregarDisponibilidad(disponibilidad);
-    medico.recalcularAgenda(); 
-    await this.guardarMedico(medico, medicoId); 
-    return medico;
+  
+ async agregarDisponibilidad(medicoId, disponibilidad) {
+    const idBuscado = Number(medicoId);
+    
+    const medicoData = await this.medicosCollection.findOne({ id: idBuscado });
+    if (!medicoData) {
+      throw new MedicoInexistente(idBuscado);
+    }
+
+    const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map((d, index) => {
+      return new DisponibilidadHoraria(
+        d.id || d.numero || (index + 1),
+        d.numero,
+        d.mes,
+        d.anio,
+        d.horaInicio,
+        d.horaFin,
+        d.sede
+      );
+    });
+
+    const medicoInstancia = new Medico(
+      medicoData.id,
+      medicoData.nombre,
+      medicoData.apellido,
+      medicoData.email,
+      medicoData.servicios || [], 
+      medicoData.sedes || [],
+      medicoData.espaciosAgenda || [], 
+      disponibilidadesInstanciadas     
+    );
+
+    medicoInstancia.agregarDisponibilidad(disponibilidad);
+    medicoInstancia.recalcularAgenda(); 
+
+    const disponibilidadesPlanos = medicoInstancia.disponibilidades.map(d => ({
+      id: d.id,
+      numero: d.numero,
+      mes: d.mes,
+      anio: d.anio,
+      horaInicio: d.horaInicio,
+      horaFin: d.horaFin,
+      sede: d.sede
+    }));
+
+    const agendaPlanos = medicoInstancia.espaciosAgenda.map(e => ({
+      id: e.id,
+      fecha: e.fecha,
+      hora: e.hora,
+      sede: e.sede,
+      ocupado: e.ocupado
+    }));
+
+    await this.medicosCollection.updateOne(
+      { id: idBuscado },
+      { 
+        $set: { 
+          disponibilidades: disponibilidadesPlanos,
+          espaciosAgenda: agendaPlanos
+        } 
+      }
+    );
+
+    return medicoInstancia;
   }
 
   async obtenerDisponibilidades(medicoId) {
@@ -223,10 +279,69 @@ export class MedicosRepository{
   }
 
   async eliminarDisponibilidad(medicoId, idDisponibilidad) {
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    const disponibilidadEliminada = medico.eliminarDisponibilidad(idDisponibilidad);
-    await this.guardarMedico(medico);
-    return disponibilidadEliminada;
+
+    const idBuscado = Number(medicoId);
+    
+    const medicoData = await this.medicosCollection.findOne({ id: idBuscado });
+    
+    if (!medicoData) {
+      throw new MedicoInexistente(idBuscado); 
+    }
+
+    const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map((d, index) => ({
+      id: d.id || (index + 1), 
+      numero: d.numero,
+      mes: d.mes,
+      anio: d.anio,
+      horaInicio: d.horaInicio,
+      horaFin: d.horaFin,
+      sede: d.sede
+    }));
+
+    const serviciosInstanciados = (medicoData.servicios || []).map(s => 
+      new Servicio(s.id, s.nombre, s.tipo, s.duracionEnMins, s.costoServicio)
+    );
+
+    const medicoInstancia = new Medico(
+      medicoData.id,
+      medicoData.nombre,
+      medicoData.apellido,
+      medicoData.email,
+      serviciosInstanciados,
+      medicoData.sedes || [],
+      medicoData.espaciosAgenda || [], 
+      disponibilidadesInstanciadas
+    );
+
+    medicoInstancia.eliminarDisponibilidad(idDisponibilidad);
+
+    const disponibilidadesPlanos = medicoInstancia.disponibilidades.map(d => ({
+      id: d.id, 
+      numero: d.numero,
+      mes: d.mes,
+      anio: d.anio,
+      horaInicio: d.horaInicio,
+      horaFin: d.horaFin,
+      sede: d.sede
+    }));
+
+    const agendaPlanos = medicoInstancia.espaciosAgenda.map(e => ({
+      id: e.id,
+      fecha: e.fecha,
+      hora: e.hora,
+      sede: e.sede,
+      ocupado: e.ocupado 
+    }));
+
+    await this.medicosCollection.updateOne(
+      { id: idBuscado },
+      { 
+        $set: { 
+          disponibilidades: disponibilidadesPlanos,
+          espaciosAgenda: agendaPlanos
+        } 
+      }
+    );
   }
 
   //Servicios
@@ -524,65 +639,13 @@ export class MedicosRepository{
         totalTurnos: turnosSimulados.length
     }
   }
-  /*
-  ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
-      const factor = orden === "desc" ? -1 : 1;
-      
-      const campoOrden = (ordenarPor === "monto" || ordenarPor === "costo") ? "costo" : "fecha";
-
-      const criterios = {
-          costo: (a, b) => {
-              const getCosto = (turno) => {
-                  const servicios = turno.medico?.obtenerServicios() ?? []
-                  if (especialidadFiltro) {
-                      const normalizada = especialidadFiltro.trim().toLowerCase()
-                      const servicio = servicios.find(s => s.nombre.trim().toLowerCase() === normalizada)
-                      return servicio?.costoServicio ?? 0
-                  }
-                  return servicios.length > 0 ? Math.min(...servicios.map(s => s.costoServicio)) : 0
-              }
-              return (getCosto(a) - getCosto(b)) * factor;
-          },
-          fecha: (a, b) => {
-              const obtenerMilisegundos = (turno) => {
-                  if (turno.fechaHora instanceof Date && !isNaN(turno.fechaHora.getTime())) {
-                      return turno.fechaHora.getTime();
-                  }
-
-                  try {
-                      if (turno.fecha && typeof turno.fecha === 'string' && turno.fecha.includes(" de ")) {
-                          const partes = turno.fecha.split(" de ");
-                          const dia = parseInt(partes[0]) || 1;
-                          const mesNombre = partes[1]?.toLowerCase().trim();
-                          const mesIndex = MESES_MAPA[mesNombre] ?? 0;
-                          const anio = parseInt(partes[2]) || 2026;
-                          const [horas, minutos] = (turno.hora || "00:00").split(":").map(Number);
-                          
-                          return new Date(anio, mesIndex, dia, horas, minutos).getTime();
-                      }
-                  } catch (e) {
-                  }
-                  return 0;
-              };
-
-              const tiempoA = obtenerMilisegundos(a);
-              const tiempoB = obtenerMilisegundos(b);
-
-              return (tiempoA - tiempoB) * factor;
-          }
-      };
-
-      const comparar = criterios[campoOrden];
-      return [...turnos].sort(comparar);
-  }*/
+  
  ordenarTurnos(turnos, ordenarPor = "fecha", orden = "asc", especialidadFiltro = null) {
       const factor = orden === "desc" ? -1 : 1;
       
       const campoOrden = (ordenarPor === "monto" || ordenarPor === "costo") ? "costo" : "fecha";
 
       const criterios = {
-          // 🌟 CRITERIO DE MONTO REFACTORIZADO Y SEGURO:
-          // Usamos directamente la propiedad .monto que ya mapeaste en obtenerPaginados
           costo: (a, b) => {
               const montoA = Number(a.monto) || 0;
               const montoB = Number(b.monto) || 0;
@@ -606,7 +669,6 @@ export class MedicosRepository{
                           return new Date(anio, mesIndex, dia, horas, minutos).getTime();
                       }
                   } catch (e) {
-                      // Paracaídas silencioso
                   }
                   return 0;
               };
