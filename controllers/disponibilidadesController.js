@@ -65,7 +65,7 @@ export class DisponibilidadesController {
 
   async crearDisponibilidad(req, res) {
     try {
-      const mesesATexto = {
+      /*const mesesATexto = {
         "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
         "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
       };
@@ -75,7 +75,8 @@ export class DisponibilidadesController {
         if (mesesATexto[mesLower]) {
           req.body.mes = mesesATexto[mesLower]; // Transforma "Julio" en 7 dentro del req.body original
         }
-      }
+      }*/
+      req.body.mes = DisponibilidadHoraria.convertirMesANumero(req.body.mes)
 
       const medicoId = parseInt(req.params.medicoId);
       const medico = await this.medicosRepository.obtenerMedicoPorId(medicoId);
@@ -113,7 +114,7 @@ export class DisponibilidadesController {
 
   async actualizarDisponibilidad(req, res) {
     try {
-      const mesesATexto = {
+      /*const mesesATexto = {
         "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
         "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
       };
@@ -123,7 +124,8 @@ export class DisponibilidadesController {
         if (mesesATexto[mesLower]) {
           req.body.mes = mesesATexto[mesLower]; // Transforma "Junio" en 6 antes de que entre a deDisponibilidadRest
         }
-      }
+      }*/
+      req.body.mes = DisponibilidadHoraria.convertirMesANumero(req.body.mes)
 
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
