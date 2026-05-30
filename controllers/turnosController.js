@@ -139,12 +139,17 @@ export class TurnosController {
   async registrarMedico(req, res) {
     try {
       const { id, nombre, apellido, email } = req.body;
-      const medicosActivos = await this.medicoRepository.listarMedicos();
+      /*const medicosActivos = await this.medicoRepository.listarMedicos();
       const yaExiste = medicosActivos.some(m => m.id === parseInt(id));
 
       if (yaExiste) {
         return res.status(400).json({ error: `El Médico con id: ${id} ya existe en la base de datos.` });
+      }*/
+      const yaExiste = await this.medicoRepository.existeMedico(id)
+      if (yaExiste) {
+        return res.status(400).json({ error: `El Médico con id: ${id} ya existe en la base de datos.` })
       }
+
       const nuevoMedico = {
         id: parseInt(id),
         nombre,

@@ -78,6 +78,11 @@ export class MedicosRepository{
     return medico;
   }
 
+  async existeMedico(id) {
+    const medicoData = await this.medicosCollection.findOne({ id: parseInt(id) })
+    return medicoData !== null
+  }
+
   async listarMedicos(){
     
     const medicosData = await this.medicosCollection.find({}).toArray();
