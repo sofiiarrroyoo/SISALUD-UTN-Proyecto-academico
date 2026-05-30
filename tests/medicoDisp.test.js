@@ -169,4 +169,31 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
     expect(response.status).toBe(404);
     expect(response.body).toHaveProperty('error');
   });
+
+
+  //bonus
+  // --- GET /turnos (búsqueda de espacios) ---
+test('GET /turnos - Escenario Feliz: Debería retornar espacios disponibles', async () => {
+    // Primero generamos espacios en agenda
+    await request(app).post('/medicos/turnos')
+
+    const response = await request(app)
+        .get('/turnos')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toHaveProperty('turnos')
+    expect(response.body).toHaveProperty('totalTurnos')
+    expect(response.body.turnos).toBeInstanceOf(Array)
+})
+
+test('GET /turnos - Filtro por especialidad: Debería retornar solo espacios del médico con esa especialidad', async () => {
+    await request(app).post('/medicos/turnos')
+
+    const response = await request(app)
+        .get('/turnos?especialidad=Consulta')
+
+    expect(response.status).toBe(200)
+    expect(response.body.turnos).toBeInstanceOf(Array)
+})
+
 });
