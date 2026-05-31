@@ -282,9 +282,9 @@ paths:
         "201":
           description: Disponibilidad agendada con éxito.
 
-  /medicos/{medicoId}/disponibilidades/dia/{dia}:
+  /medicos/{medicoId}/disponibilidades/mes/{mes}:
     get:
-      summary: Listar las disponibilidades de un médico para un día específico de la semana
+      summary: Listar las disponibilidades de un médico para un mes específico
       tags: [Disponibilidades]
       parameters:
         - in: path
@@ -292,13 +292,13 @@ paths:
           required: true
           schema: { type: integer }
         - in: path
-          name: dia
+          name: mes
           required: true
           schema: { type: string }
           example: "lunes"
       responses:
         "200":
-          description: Cronograma horario para el día seleccionado.
+          description: Cronograma horario para el mes seleccionado.
 
   /medicos/{medicoId}/disponibilidades/{idDisponibilidad}:
     put:

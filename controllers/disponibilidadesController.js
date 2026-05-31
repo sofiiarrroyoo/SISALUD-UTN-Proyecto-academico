@@ -47,11 +47,11 @@ export class DisponibilidadesController {
     }
   }
 
-  async obtenerDisponibilidadPorDia(req, res) {
+  async obtenerDisponibilidadPorMes(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
-      const dia = req.params.dia;
-      const disponibilidades = await this.medicosRepository.obtenerDisponibilidadPorDia(medicoId, dia);
+      const mes = req.params.mes;
+      const disponibilidades = await this.medicosRepository.obtenerDisponibilidadPorMes(medicoId, mes);
       res.status(200).json(disponibilidades.map(aDisponibilidadRest));
     } catch (error) {
       if (error instanceof MedicoInexistente) {

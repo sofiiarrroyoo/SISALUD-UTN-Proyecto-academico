@@ -313,9 +313,9 @@ export class MedicosRepository{
     return medico.obtenerDisponibilidadPorId(idDisponibilidad);
   }
 
-  async obtenerDisponibilidadPorDia(medicoId, dia) {
+  async obtenerDisponibilidadPorMes(medicoId, mes) {
     const medico = await this.obtenerMedicoPorId(medicoId);
-    return medico.obtenerDisponibilidadPorDia(dia);
+    return medico.obtenerDisponibilidadPorMes(mes);
   }
 
   
