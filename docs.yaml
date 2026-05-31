@@ -82,7 +82,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string } # CORREGIDO: Ahora es String (ObjectId Mongo)
       requestBody:
         required: true
         content:
@@ -108,7 +108,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string } # CORREGIDO: Ahora es String (ObjectId Mongo)
       requestBody:
         required: true
         content:
@@ -127,6 +127,8 @@ paths:
           description: Error en las reglas de negocio de la reserva.
         "404":
           description: Turno o paciente inexistente.
+        "409":
+          description: Condición de carrera, turno ya tomado.
     put:
       summary: Solicitar modificación de fecha o confirmar propuesta
       description: 'Si se envía `nuevaFecha`, se registra la solicitud. Si se envía `estado: "CONFIRMADO"`, se acepta el cambio.'
@@ -135,7 +137,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string } # CORREGIDO: Ahora es String (ObjectId Mongo)
       requestBody:
         required: true
         content:
@@ -163,7 +165,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string } # CORREGIDO: Ahora es String (ObjectId Mongo)
       requestBody:
         required: true
         content:
@@ -183,7 +185,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string } # CORREGIDO: Ahora es String (ObjectId Mongo)
       requestBody:
         required: true
         content:
@@ -241,6 +243,14 @@ paths:
       responses:
         "201":
           description: Médico creado exitosamente.
+
+  /medicos/turnos:
+    post:
+      summary: Generar turnos mensuales en base a la disponibilidad (Espacios en Agenda)
+      tags: [Médicos]
+      responses:
+        "201":
+          description: Espacios en agenda generados para todos los médicos.
 
   /medicos/{medicoId}/disponibilidades:
     get:
@@ -463,8 +473,9 @@ components:
 
     NuevoMedico:
       type: object
-      required: [nombre, apellido, email]
+      required: [id, nombre, apellido, email]
       properties:
+        id: { type: integer, example: 1 }
         nombre: { type: string, example: "Juan" }
         apellido: { type: string, example: "Castro" }
         email: { type: string, example: "juan.castro@sweetmedical.com" }
@@ -473,7 +484,7 @@ components:
     Turno:
       type: object
       properties:
-        id: { type: integer, example: 1 }
+        id: { type: string, example: "6a19fa16d1dd795efdf923d3" } # CORREGIDO a string
         fecha: { type: string, example: "1 de Mayo de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, nullable: true, example: "Cardiología" }
@@ -497,7 +508,7 @@ components:
     TurnoConCobertura:
       type: object
       properties:
-        id: { type: integer, example: 1 }
+        id: { type: string, example: "6a19fa16d1dd795efdf923d3" } # CORREGIDO a string
         fecha: { type: string, example: "1 de Mayo de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, example: "Cardiología" }
