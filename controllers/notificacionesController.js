@@ -1,5 +1,5 @@
-import { NotificacionesRepository } from "../repositories/notificacionesRepository.js";
 import { NotificacionInexistente } from "../excepciones/excepcionesNotificaciones.js";
+
 
 const aNotificacionRest = (datosNotificacion) => {
   return {
@@ -12,49 +12,55 @@ const aNotificacionRest = (datosNotificacion) => {
   };
 };
 
-export const NotificacionesController = {
+export class NotificacionesController {
 
-obtenerNotificaciones(req, res) {
+  constructor(notificacionesRepository) {
+    this.notificacionesRepository = notificacionesRepository;
+  }
+
+  obtenerNotificaciones = async (req, res) => {
     try {
       const idUsuario = req.params.idUsuario;
       const leidasQuery = req.query.leidas;
 
       if (leidasQuery !== 'true' && leidasQuery !== 'false') {
-        return res.status(400).json({ 
-          error: "Debe especificar el parámetro '?leidas=true' o '?leidas=false' en la URL" 
+        return res.status(400).json({
+          error: "Debe especificar el parámetro '?leidas=true' o '?leidas=false' en la URL"
         });
       }
       const quiereLeidas = leidasQuery === 'true';
-      const notificaciones = NotificacionesRepository.obtenerPorDestinatarioYEstado(idUsuario, quiereLeidas);
-      
-      res.status(200).json(notificaciones.map(aNotificacionRest));
-      
+
+      const notificaciones = await this.notificacionesRepository.obtenerPorDestinatarioYEstado(idUsuario, quiereLeidas);
+
+      return res.status(200).json(notificaciones.map(aNotificacionRest));
+
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Error interno del servidor" });
+      return res.status(500).json({ error: "Error interno del servidor" });
     }
-  },
+  }
 
-  marcarComoLeida(req, res) {
+  marcarComoLeida = async (req, res) => {
     try {
       const idNotificacion = parseInt(req.params.idNotificacion);
-      const notificacion = NotificacionesRepository.obtenerNotificacionPorId(idNotificacion);
-      
+
+      const notificacion = await this.notificacionesRepository.obtenerNotificacionPorId(idNotificacion);
+
       notificacion.marcarComoLeida();
-      
-      NotificacionesRepository.guardarNotificacion(notificacion);
-      
-      res.status(200).json({ 
-        mensaje: "Notificación marcada como leida", 
+
+      await this.notificacionesRepository.guardarNotificacion(notificacion);
+
+      return res.status(200).json({
+        mensaje: "Notificación marcada como leida",
         notificacion: aNotificacionRest(notificacion)
       });
-      
+
     } catch (error) {
       if (error instanceof NotificacionInexistente) {
         return res.status(404).json({ error: error.message });
       }
       console.error(error);
-      res.status(500).json({ error: "Error interno del servidor" });
+      return res.status(500).json({ error: "Error interno del servidor" });
     }
   }
-};
+}
