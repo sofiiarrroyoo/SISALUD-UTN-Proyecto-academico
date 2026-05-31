@@ -6,7 +6,8 @@ import { ServiciosController } from "../controllers/serviciosController.js";
 import { NotificacionesRepository } from "../repositories/notificacionesRepository.js";
 import { NotificacionesController } from "../controllers/notificacionesController.js";
 
-const DB_NAME = "sweetmedical"
+//const DB_NAME = "sweetmedical"
+const DB_NAME = process.env.NODE_ENV === 'test' ? "sweetmedical_test" : "sweetmedical";
 
 export const buildAppContext = (DB_CLIENT) => {
   const db = DB_CLIENT.db(DB_NAME);

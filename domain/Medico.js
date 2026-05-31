@@ -167,7 +167,7 @@ export class Medico {
         return disponibilidad
     }
 
-    obtenerDisponibilidadPorDia(mes) {
+    obtenerDisponibilidadPorMes(mes) {
         return this.disponibilidades.filter(d => d.mes === parseInt(mes))
     }
 

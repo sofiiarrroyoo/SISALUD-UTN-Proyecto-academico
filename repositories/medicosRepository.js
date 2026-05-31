@@ -20,13 +20,17 @@ const MESES_MAPA = {
 
 export class MedicosRepository{
   medicos = [medicoPrueba, medicoPrueba2]
-  collection;
-  pacientesRepository;
+  turnosCollection;
 
   constructor(db, pacientesRepository) {
     this.medicosCollection = db.collection("medicos");
-    this.collection = db.collection("turnos"); //REVISAR!!! NO SE SI EL NOMBRE CORRECTO ES ESTE!!
-    this.pacientesRepository = pacientesRepository;
+    this.turnosCollection = db.collection("turnos");
+
+    //para el lock optimista: creo indice unico para evitar condiciones de carrera en mismo turno
+    this.turnosCollection.createIndex(
+      { medicoId: 1, fecha: 1, hora: 1 }, 
+      { unique: true }
+    ).catch(err => console.log("Indice ya existe o error:", err));
   }
   
   aTurnoDB(turno) {
@@ -309,9 +313,9 @@ export class MedicosRepository{
     return medico.obtenerDisponibilidadPorId(idDisponibilidad);
   }
 
-  async obtenerDisponibilidadPorDia(medicoId, dia) {
+  async obtenerDisponibilidadPorMes(medicoId, mes) {
     const medico = await this.obtenerMedicoPorId(medicoId);
-    return medico.obtenerDisponibilidadPorDia(dia);
+    return medico.obtenerDisponibilidadPorMes(mes);
   }
 
   
@@ -513,7 +517,7 @@ export class MedicosRepository{
 
   async agregarTurno(turno) {
     const turnoDB = this.aTurnoDB(turno);
-    const resultado = await this.collection.insertOne(turnoDB);
+    const resultado = await this.turnosCollection.insertOne(turnoDB);
     
     turno.id = resultado.insertedId.toString(); 
     return turno;
@@ -534,7 +538,7 @@ export class MedicosRepository{
   }
 
   async obtenerTurnoPorId(idTurno, idMedico) {
-    const turnoDB = await this.collection.findOne({ _id: new ObjectId(idTurno) });
+    const turnoDB = await this.turnosCollection.findOne({ _id: new ObjectId(idTurno) });
     
     if (!turnoDB) {
         throw new TurnoInexistente(idTurno);
@@ -549,7 +553,7 @@ export class MedicosRepository{
   }
 
  async guardarTurno(turnoActualizado) {
-    await this.collection.updateOne(
+    await this.turnosCollection.updateOne(
       { _id: new ObjectId(turnoActualizado.id) },
       { $set: this.aTurnoDB(turnoActualizado) }
     );
@@ -557,7 +561,7 @@ export class MedicosRepository{
   }
 
   async borrarTurno(turno){
-    remove(this.turnos, p => p.nombre === turno.nombre);
+    await this.turnosCollection.deleteOne({ _id: new ObjectId(turno.id) })
   }
 
   async obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario

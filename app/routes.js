@@ -30,7 +30,7 @@ export const configureRoutes = (app, {turnosController, disponibilidadesControll
   // Disponibilidades
   
   app.get('/medicos/:medicoId/disponibilidades', disponibilidadesController.obtenerDisponibilidades.bind(disponibilidadesController));
-  app.get('/medicos/:medicoId/disponibilidades/dia/:dia', disponibilidadesController.obtenerDisponibilidadPorDia.bind(disponibilidadesController));
+  app.get('/medicos/:medicoId/disponibilidades/mes/:mes', disponibilidadesController.obtenerDisponibilidadPorMes.bind(disponibilidadesController));
   app.post('/medicos/:medicoId/disponibilidades', disponibilidadesController.crearDisponibilidad.bind(disponibilidadesController));
   app.put('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.actualizarDisponibilidad.bind(disponibilidadesController));
   app.delete('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.eliminarDisponibilidad.bind(disponibilidadesController));
