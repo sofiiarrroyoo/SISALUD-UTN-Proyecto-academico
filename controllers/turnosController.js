@@ -93,6 +93,7 @@ export class TurnosController {
     this.medicoRepository = medicoRepository;
     this.notificacionesRepository = notificacionesRepository;
     this.pacientesRepository = pacientesRepository;
+  }
 
   async generarTurnos(req, res) {
     try {
