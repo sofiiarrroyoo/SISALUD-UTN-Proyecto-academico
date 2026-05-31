@@ -1,7 +1,6 @@
 import { TurnoInexistente, TurnoInvalido } from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 
-import { PacientesRepository } from "../repositories/pacientesRepository.js";
 import { MedicosRepository } from "../repositories/medicosRepository.js";
 import { Estado } from "../domain/EstadoTurno.js";
 
@@ -89,9 +88,11 @@ const aTurnoRestConCobertura = (turno, paciente, filtros = {}, esHistorial = fal
 
 export class TurnosController {
   medicoRepository;
+  pacientesRepository;
 
-  constructor(medicoRepository) {
-    this.medicoRepository = medicoRepository
+  constructor(medicoRepository, pacientesRepository) {
+    this.medicoRepository = medicoRepository;
+    this.pacientesRepository = pacientesRepository;
   }
   
   async generarTurnos(req, res) {
@@ -176,7 +177,7 @@ export class TurnosController {
       const medicoId = parseInt(req.body.medicoId);
 
       const medico = await this.medicoRepository.obtenerMedicoPorId(medicoId);
-      const paciente = await PacientesRepository.obtenerPacientePorId(pacienteId);
+      const paciente = await this.pacientesRepository.obtenerPacientePorId(pacienteId);
 
       const espacio = medico.espaciosAgenda.find(e => String(e.id) === String(espacioId));
       if (!espacio) {
@@ -228,7 +229,7 @@ export class TurnosController {
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       
       const actor = rol === 'PACIENTE' 
-        ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
       // Lógica de dominio: cambia estado y libera espacio en la agenda del médico
@@ -286,7 +287,7 @@ export class TurnosController {
       
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       const actor = rol === 'PACIENTE' 
-        ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));    
 
       // Ejecutamos comportamiento
@@ -319,7 +320,7 @@ export class TurnosController {
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
 
       const actor = rol === 'PACIENTE' 
-        ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
         
       // Llamamos a la lógica que te faltaba
@@ -348,7 +349,7 @@ export class TurnosController {
       const pacienteId = parseInt(req.params.pacienteId);
       
       const historial = await this.medicoRepository.consultarHistorialPaciente(pacienteId)
-      const paciente = await PacientesRepository.obtenerPacientePorId(pacienteId)
+      const paciente = await this.pacientesRepository.obtenerPacientePorId(pacienteId)
 
       const historialConCobertura = historial.map(t => aTurnoRestConCobertura(t, paciente, {}, true))
 
@@ -378,7 +379,7 @@ export class TurnosController {
 
       let paciente = null
       if (pacienteId) {
-        paciente = await PacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
+        paciente = await this.pacientesRepository.obtenerPacientePorId(parseInt(pacienteId))
       }
 
       const resultado = await this.medicoRepository.obtenerPaginados(numeroPagina, limitePorPagina, filtros, paciente)

@@ -1,51 +1,103 @@
-import {remove} from "lodash-es";
-import {PacienteInexistente} from "../excepciones/excepcionesPacientes.js";
-import { Paciente} from "../domain/paciente.js";
-import { Plan, TipoCobertura, Cobertura} from "../domain/Plan.js";
+import { Paciente } from "../domain/paciente.js";
+import { Plan, Cobertura, TipoCobertura } from "../domain/Plan.js";
+import { PacienteInexistente } from "../excepciones/excepcionesPacientes.js";
 
-let total = new TipoCobertura(100)
-let parcial50 = new TipoCobertura(50)
-let ninguna = new TipoCobertura(0)
+export class PacientesRepository {
+  pacientesCollection;
 
-let coberturasPremium = [new Cobertura("Cardiología", total), new Cobertura("Pediatría", parcial50), new Cobertura("Odontología", ninguna)]
+  constructor(db) {
+    this.pacientesCollection = db.collection("pacientes");
+  }
 
-let osdePremium = new Plan(coberturasPremium)
+  pacienteDB(paciente) {
+    return {
+      id: paciente.id,
+      nombre: paciente.nombre,
+      apellido: paciente.apellido,
+      email: paciente.email,
+      obraSocial: paciente.obraSocial || null,
+      plan: paciente.plan ? {
+        coberturas: paciente.plan.coberturas?.map(c => ({
+          especialidad: c.especialidad,
+          tipoCobertura: {
+            totalCubierto: c.tipoCobertura?.totalCubierto ?? 0
+          }
+        })) || []
+      } : null
+    };
+  }
 
-let pacientePrueba = new Paciente(1, "Pepe", "Perez", "pepe@example.com", osdePremium)
-let pacientePrueba2 = new Paciente(2, "Pepa", "Perez", "pepa@example.com", osdePremium)
+  instanciarPlan(planData) {
+    if (!planData) return null;
 
-export const PacientesRepository = {
-  pacientes: [pacientePrueba, pacientePrueba2],
+    const coberturas = (planData.coberturas || []).map(c =>
+      new Cobertura(
+        c.especialidad,
+        new TipoCobertura(c.tipoCobertura?.totalCubierto ?? 0)
+      )
+    );
 
-  agregarPaciente(paciente){
-    paciente.id = this.obtenerSiguienteId()
-    this.pacientes.push(paciente);
-    return paciente
-  },
+    return new Plan(coberturas);
+  }
 
-  listar(){
-    return this.pacientes;
-  },
+  instanciarPaciente(data) {
+    return new Paciente(
+      data.id,
+      data.nombre,
+      data.apellido,
+      data.email,
+      this.instanciarPlan(data.plan),
+      data.obraSocial || null
+    );
+  }
 
-  obtenerPacientePorId(id){
-    const paciente = this.pacientes.find(p => p.id === id);
-    if(!paciente){
-      throw new PacienteInexistente(id)
+  async obtenerSiguienteId() {
+    const ultimoPaciente = await this.pacientesCollection
+      .find({})
+      .sort({ id: -1 })
+      .limit(1)
+      .next();
+
+    return (ultimoPaciente?.id || 0) + 1;
+  }
+
+  async agregarPaciente(paciente) {
+    if (!paciente.id) {
+      paciente.id = await this.obtenerSiguienteId();
     }
+
+    await this.pacientesCollection.insertOne(this.pacienteDB(paciente));
     return paciente;
-  },
+  }
 
-  guardarPaciente(pacienteActualizado){
-    remove(this.pacientes, p => p.id === pacienteActualizado.id)
-    this.pacientes.push(pacienteActualizado);
-    return pacienteActualizado
-  },
+  async listar() {
+    const pacientesData = await this.pacientesCollection.find({}).toArray();
+    return pacientesData.map(data => this.instanciarPaciente(data));
+  }
 
-  borrar(paciente){
-    remove(this.pacientes, p => p.nombre === paciente.nombre);
-  },
+  async obtenerPacientePorId(id) {
+    const pacienteData = await this.pacientesCollection.findOne({ id: parseInt(id) });
+    if (!pacienteData) {
+      throw new PacienteInexistente(id);
+    }
 
-  obtenerSiguienteId() { //TODO en una DB real no es necesario
-    return (this.pacientes[this.pacientes.length - 1]?.id || 0) + 1;
+    return this.instanciarPaciente(pacienteData);
+  }
+
+  async guardarPaciente(pacienteActualizado) {
+    const resultado = await this.pacientesCollection.updateOne(
+      { id: pacienteActualizado.id },
+      { $set: this.pacienteDB(pacienteActualizado) }
+    );
+
+    if (resultado.matchedCount === 0) {
+      throw new PacienteInexistente(pacienteActualizado.id);
+    }
+
+    return pacienteActualizado;
+  }
+
+  async borrar(paciente) {
+    await this.pacientesCollection.deleteOne({ id: paciente.id });
   }
 }
