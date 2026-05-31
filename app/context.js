@@ -4,7 +4,8 @@ import { DisponibilidadesController } from "../controllers/disponibilidadesContr
 import { ServiciosController } from "../controllers/serviciosController.js";
 
 
-const DB_NAME = "sweetmedical"
+//const DB_NAME = "sweetmedical"
+const DB_NAME = process.env.NODE_ENV === 'test' ? "sweetmedical_test" : "sweetmedical";
 
 export const buildAppContext = (DB_CLIENT) => {
   const db = DB_CLIENT.db(DB_NAME)

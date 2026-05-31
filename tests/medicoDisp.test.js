@@ -10,7 +10,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
   beforeAll(async () => {
     const mongoUri = 'mongodb://localhost:27017'; 
     connection = await MongoClient.connect(mongoUri);
-    db = connection.db('sweetmedical'); 
+    db = connection.db('sweetmedical_test'); 
     medicosCollection = db.collection('medicos');
   });
 
