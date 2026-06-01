@@ -15,15 +15,7 @@ export class PacientesRepository {
       nombre: paciente.nombre,
       apellido: paciente.apellido,
       email: paciente.email,
-      obraSocial: paciente.obraSocial || null,
-      plan: paciente.plan ? {
-        coberturas: paciente.plan.coberturas?.map(c => ({
-          especialidad: c.especialidad,
-          tipoCobertura: {
-            totalCubierto: c.tipoCobertura?.totalCubierto ?? 0
-          }
-        })) || []
-      } : null
+      planId: paciente.planId
     };
   }
 
@@ -46,8 +38,7 @@ export class PacientesRepository {
       data.nombre,
       data.apellido,
       data.email,
-      this.instanciarPlan(data.plan),
-      data.obraSocial || null
+      this.instanciarPlan(data.plan)
     );
   }
 

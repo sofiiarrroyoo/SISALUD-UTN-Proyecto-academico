@@ -1,12 +1,11 @@
 import { Plan, Cobertura, TipoCobertura } from "./plan.js"
 export class Paciente{
-    constructor(id, nombre, apellido, email, plan, obraSocial = null){
+    constructor(id, nombre, apellido, email, planId){
         this.id = id;
         this.nombre = nombre;
         this.apellido = apellido;
         this.email = email;
-        this.plan = plan;
-        this.obraSocial = obraSocial;
+        this.planId = planId;
         this.turnos = [];
     }
 }

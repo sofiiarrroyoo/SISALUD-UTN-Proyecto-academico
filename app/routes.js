@@ -1,4 +1,4 @@
-export const configureRoutes = (app, {turnosController, disponibilidadesController, serviciosController}) => {
+export const configureRoutes = (app, {turnosController, pacientesController, disponibilidadesController, serviciosController}) => {
 
   // --- TURNOS ---
   app.get('/turnos', turnosController.buscarTurnos.bind(turnosController));
@@ -22,6 +22,10 @@ export const configureRoutes = (app, {turnosController, disponibilidadesControll
 
   // --- PACIENTES ---
   app.get('/pacientes/:pacienteId/turnos', turnosController.consultarHistorialPaciente.bind(turnosController));
+  app.get('/pacientes', pacientesController.listarPacientes.bind(pacientesController));
+  app.post('/pacientes', pacientesController.registrarPaciente.bind(pacientesController));
+  app.put('/pacientes/:pacienteId', pacientesController.modificarPaciente.bind(pacientesController));
+  app.delete('/pacientes/:pacienteId', pacientesController.eliminarPaciente.bind(pacientesController));
 
   // --- MÉDICOS ---
   app.post('/medicos', turnosController.registrarMedico.bind(turnosController));
