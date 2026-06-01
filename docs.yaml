@@ -421,10 +421,11 @@ paths:
         "200":
           description: Servicio desvinculado con éxito.
 
-  # --- SECCIÓN: NOTIFICACIONES ---
-  /notificaciones/no-leidas/{idUsuario}:
+ # --- SECCIÓN: NOTIFICACIONES ---
+  /notificaciones/{idUsuario}:
     get:
-      summary: Listar las alertas y notificaciones pendientes de leer por un usuario
+      summary: Obtener las notificaciones de un usuario
+      description: Filtra las notificaciones leídas o no leídas mediante el parámetro query 'leidas'.
       tags: [Notificaciones]
       parameters:
         - in: path
@@ -432,22 +433,22 @@ paths:
           required: true
           schema: { type: string }
           example: "MEDICO1"
-      responses:
-        "200":
-          description: Array de notificaciones activas.
-
-  /notificaciones/leidas/{idUsuario}:
-    get:
-      summary: Consultar el historial de alertas ya leídas del usuario
-      tags: [Notificaciones]
-      parameters:
-        - in: path
-          name: idUsuario
+        - in: query
+          name: leidas
           required: true
-          schema: { type: string }
+          schema: { type: string, enum: ['true', 'false'] }
+          description: "Debe ser 'true' o 'false'"
       responses:
         "200":
-          description: Historial de notificaciones pasadas.
+          description: Array de notificaciones devuelto con éxito.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notificacion"
+        "400":
+          description: Falta especificar el parámetro '?leidas=true' o '?leidas=false'.
 
   /notificaciones/{idNotificacion}/leer:
     patch:
@@ -457,10 +458,20 @@ paths:
         - in: path
           name: idNotificacion
           required: true
-          schema: { type: string }
+          schema: { type: integer }
       responses:
         "200":
           description: Estado cambiado a leído de forma exitosa.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje: { type: string, example: "Notificación marcada como leida" }
+                  notificacion:
+                    $ref: "#/components/schemas/Notificacion"
+        "404":
+          description: La notificación no existe.
 
 components:
   schemas:
@@ -576,3 +587,13 @@ components:
         horaInicio: { type: string, example: "08:30" }
         horaFin: { type: string, example: "12:30" }
         sede: { type: string, example: "Sede Central" }
+
+    Notificacion:
+      type: object
+      properties:
+        id: { type: integer, example: 999 }
+        destinatario: { type: string, example: "MEDICO1" }
+        remitente: { type: string, example: "Sistema" }
+        mensaje: { type: string, example: "Se ha cancelado su turno del día martes." }
+        fechaHoraCreacion: { type: string, format: date-time, example: "2026-05-31T20:00:00.000Z" }
+        leida: { type: boolean, example: false }

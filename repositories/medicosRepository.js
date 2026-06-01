@@ -5,7 +5,7 @@ import { Servicio } from "../domain/Servicio.js";
 import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
-import { PacientesRepository } from "./pacientesRepository.js";
+
 import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
 import { ObjectId } from "mongodb";
 import { EspacioEnAgenda } from "../domain/EspacioAgenda.js";
@@ -22,7 +22,7 @@ export class MedicosRepository{
   medicos = [medicoPrueba, medicoPrueba2]
   turnosCollection;
 
-  constructor(db) {
+  constructor(db, pacientesRepository) {
     this.medicosCollection = db.collection("medicos");
     this.turnosCollection = db.collection("turnos");
 
@@ -51,7 +51,7 @@ export class MedicosRepository{
   async deTurnoDB(turnoDB) {
     const medico = turnoDB.medicoId ? await this.obtenerMedicoPorId(turnoDB.medicoId) : null;
     
-    const paciente = turnoDB.pacienteId ? await PacientesRepository.obtenerPacientePorId(turnoDB.pacienteId) : null;
+    const paciente = turnoDB.pacienteId ? await this.pacientesRepository.obtenerPacientePorId(turnoDB.pacienteId) : null;
     
     const turno = new Turno({
       id: turnoDB._id.toString(), // Convertimos el ObjectId de Mongo a string
