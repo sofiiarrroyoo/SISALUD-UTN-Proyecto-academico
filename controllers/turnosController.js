@@ -124,8 +124,7 @@ export class TurnosController {
   async verTurno(req, res) {
     try {
       const medicoId = parseInt(req.body.medicoId);
-      // Mongo ID: ya no usamos parseInt para turnoId
-      const turnoId = req.params.turnoId;
+      const turnoId = req.params.turnoId; //El Mongo ID es un string asi que no hay que parsear esto
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       res.status(200).json(aTurnoRest(turno));
     } catch (error) {
@@ -171,9 +170,9 @@ export class TurnosController {
 
   async reservarTurno(req, res) {
     try {
-      const espacioId = parseInt(req.params.turnoId);
+      const espacioId = parseInt(req.body.espacioId);
       const pacienteId = parseInt(req.body.pacienteId);
-      const servicioId = parseInt(req.body.servicioId); // Aseguramos que sea int
+      const servicioId = parseInt(req.body.servicioId);
       const medicoId = parseInt(req.body.medicoId);
 
       const medico = await this.medicoRepository.obtenerMedicoPorId(medicoId);
@@ -211,7 +210,7 @@ export class TurnosController {
         res.status(400).json({ error: error.message });
       } else if (error instanceof PacienteInexistente) {
         res.status(400).json({ error: error.message });
-      } else if(error.code === 11000){ //11000 es el codigo de MongoDB para "Duplicate Key"
+      } else if(error.code === 11000 || error.message === "CONCURRENCIA_MEDICO"){ //11000 es el codigo de MongoDB para "Duplicate Key" (para indice)
         res.status(409).json({ error: "Lo sentimos, este turno acaba de ser reservado por otra persona." });
       }else {
         console.error(error);
@@ -224,7 +223,7 @@ export class TurnosController {
     try {
       const { rol, usuarioId, motivo } = req.body;
       const medicoId = parseInt(req.body.medicoId);
-      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
+      const turnoId = req.params.turnoId; //El Mongo ID es un string asi que no hay que parsear esto
 
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       
@@ -232,7 +231,6 @@ export class TurnosController {
         ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
-      //Lógica de dominio: cambia estado y libera espacio en la agenda del médico
       turno.validarYCancelar(rol, actor, motivo);
       
       //Persistimos cambios
@@ -259,7 +257,7 @@ export class TurnosController {
   }
 
   async marcarComoRealizado(req, res) {
-    const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
+    const turnoId = req.params.turnoId;
     const medicoId = parseInt(req.body.medicoId);
 
     const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
@@ -273,7 +271,7 @@ export class TurnosController {
 
   async solicitarModificacionFecha(req, res) {
     try {
-      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
+      const turnoId = req.params.turnoId;
       const usuarioId = parseInt(req.body.usuarioId)
       const medicoId = parseInt(req.body.medicoId);
       const rol = req.body.rol;
@@ -285,7 +283,7 @@ export class TurnosController {
 
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
       const actor = rol === 'PACIENTE'
-        ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId));
 
       turno.validarYSolicitar(rol, actor, nuevaFecha) 
@@ -308,7 +306,7 @@ export class TurnosController {
 
   async aceptarModificacionFecha(req, res) {
     try {
-      const turnoId = req.params.turnoId; // Mongo ObjectId, sin parseInt
+      const turnoId = req.params.turnoId;
       const usuarioId = parseInt(req.body.usuarioId)
       const rol = req.body.rol;
       const medicoId = parseInt(req.body.medicoId);
@@ -316,7 +314,7 @@ export class TurnosController {
       const turno = await this.medicoRepository.obtenerTurnoPorId(turnoId, medicoId);
 
       const actor = rol === 'PACIENTE'
-        ? await PacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
+        ? await this.pacientesRepository.obtenerPacientePorId(parseInt(usuarioId))
         : await this.medicoRepository.obtenerMedicoPorId(parseInt(usuarioId)); 
         
       turno.validarYModificarFecha(actor, rol);

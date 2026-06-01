@@ -12,10 +12,11 @@ const DB_NAME = process.env.NODE_ENV === 'test' ? "sweetmedical_test" : "sweetme
 export const buildAppContext = (DB_CLIENT) => {
   const db = DB_CLIENT.db(DB_NAME);
   const pacientesRepository = new PacientesRepository(db);
+
   const medicosRepository = new MedicosRepository(db, pacientesRepository);
   const notificacionesRepository = new NotificacionesRepository(db);
   const notificacionesController = new NotificacionesController(notificacionesRepository);
-  const turnosController = new TurnosController(medicosRepository, pacientesRepository);
+  const turnosController = new TurnosController(medicosRepository, notificacionesRepository, pacientesRepository);
   const disponibilidadesController = new DisponibilidadesController(medicosRepository);
   const serviciosController = new ServiciosController(medicosRepository);
   return {

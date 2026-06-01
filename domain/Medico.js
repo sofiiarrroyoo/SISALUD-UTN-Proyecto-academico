@@ -17,7 +17,6 @@ export class Medico {
         this.sedes = sedes || [];
         this.espaciosAgenda = espaciosAgenda || [];
         this.disponibilidades = disponibilidades || [];
-        
     }
 
     agregarTurno(turno){

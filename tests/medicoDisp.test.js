@@ -34,7 +34,8 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
           sede: "Sede Medrano"
         }
       ],
-      espaciosAgenda: []
+      espaciosAgenda: [],
+      version: 0
     });
   });
 

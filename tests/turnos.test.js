@@ -17,14 +17,18 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     db = connection.db('sweetmedical_test'); 
     medicosCollection = db.collection('medicos');
     turnosCollection = db.collection('turnos');
+    pacientesCollection = db.collection('pacientes');
   });
 
   beforeEach(async () => {
-    // 1. Limpiamos las colecciones
+    //Limpiamos collectiosn
     await medicosCollection.deleteMany({});
     await turnosCollection.deleteMany({});
+    await pacientesCollection.deleteMany({});
 
-    // 2. Insertamos un Médico de prueba con un espacio libre y uno ocupado
+    await pacientesCollection.insertOne({ id: 1, nombre: "Armando", apellido: "Broja" });
+
+    //Medico de prueba con un espacio libre y uno ocupado
     await medicosCollection.insertOne({
       id: 3,
       nombre: "Juan",
@@ -34,10 +38,11 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
       espaciosAgenda: [
         { id: 1, fecha: "14 de 6 de 2026", hora: "09:30", sede: "Sede Central", ocupado: false }, // Libre para reservar
         { id: 2, fecha: "15 de 6 de 2026", hora: "10:00", sede: "Sede Central", ocupado: true }   // Ocupado para simular turno existente
-      ]
+      ],
+      version: 0
     });
 
-    // 3. Insertamos un Turno de prueba ya reservado en la colección de turnos
+    //Turno de prueba ya reservado en la colección de turnos
     await turnosCollection.insertOne({
       _id: turnoPruebaId,
       pacienteId: 1,
@@ -57,19 +62,20 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     await new Promise(resolve => server.close(resolve));
   });
 
-  // ==========================================
+  // ==============================================
   // TESTS RESERVA DE TURNO (POST /turnos/:turnoId)
-  // ==========================================
+  // ==============================================
   describe('Reserva de Turnos', () => {
     test('POST - Escenario Feliz: Debería reservar un espacio libre y crear el turno', async () => {
       const payloadReserva = {
         pacienteId: 1,
         servicioId: 1,
-        medicoId: 3
+        medicoId: 3,
+        espacioId: 1
       };
 
       const response = await request(app)
-        .post('/turnos/1') // turnoId en la URL en realidad es el ID del espacio libre (1)
+        .post('/turnos')
         .send(payloadReserva);
 
       expect(response.status).toBe(200);
@@ -83,10 +89,10 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     });
 
     test('POST - Escenario Error: Debería dar 404 si el espacio no existe en la agenda', async () => {
-      const payloadReserva = { pacienteId: 1, servicioId: 1, medicoId: 3 };
+      const payloadReserva = { pacienteId: 1, servicioId: 1, medicoId: 3, espacioId:1810 };
 
       const response = await request(app)
-        .post('/turnos/999') // Espacio que no existe
+        .post('/turnos')
         .send(payloadReserva);
 
       expect(response.status).toBe(404);
@@ -94,10 +100,10 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     });
 
     test('POST - Escenario Error: Debería dar 400 si se intenta reservar un espacio ya ocupado', async () => {
-      const payloadReserva = { pacienteId: 1, servicioId: 1, medicoId: 3 };
+      const payloadReserva = { pacienteId: 1, servicioId: 1, medicoId: 3, espacioId:2 };
 
       const response = await request(app)
-        .post('/turnos/2') // El espacio 2 lo insertamos como ocupado: true
+        .post('/turnos') // El espacio 2 lo insertamos como ocupado: true
         .send(payloadReserva);
 
       expect(response.status).toBe(400);
@@ -105,9 +111,9 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     });
   });
 
-  // ==========================================
+  // ====================================================
   // TESTS CANCELACIÓN DE TURNO (DELETE /turnos/:turnoId)
-  // ==========================================
+  // ====================================================
   describe('Cancelación de Turnos', () => {
     test('DELETE - Escenario Feliz: Debería cancelar el turno y borrarlo de MongoDB', async () => {
       const payloadCancelacion = {
@@ -146,9 +152,9 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
     });
   });
 
-  // ==========================================
+  // ==================================================
   // TESTS MODIFICACIÓN DE FECHA (PUT /turnos/:turnoId)
-  // ==========================================
+  // ==================================================
   describe('Modificación de Fechas', () => {
     test('PUT - Escenario Feliz: Debería solicitar una nueva fecha correctamente', async () => {
       const payloadSolicitud = {
@@ -192,6 +198,35 @@ describe('🧪 Tests de Integración - Módulo Turnos', () => {
       // Verificamos que la fecha principal cambió y posibleFecha se limpió
       const turnoConfirmado = await turnosCollection.findOne({ _id: turnoPruebaId });
       expect(turnoConfirmado.fecha).toBe("14 de 6 de 2026");
+    });
+  });
+
+  //TEST DE CONCURRENCIA
+  describe('Prueba de Concurrencia Extrema', () => {
+    test('Debería procesar 15 solicitudes simultáneas: 1 exitosa (200) y 14 rechazadas (409)', async () => {
+      const payloadReserva = {
+        pacienteId: 1,
+        servicioId: 1,
+        medicoId: 3,
+        espacioId:1
+      };
+      
+      //Armo 18 solicitudes :o
+      const promesas = Array.from({ length: 18 }, () => {
+        return request(app)
+          .post('/turnos') 
+          .send(payloadReserva);
+      });
+
+      const respuestas = await Promise.all(promesas);
+
+      const exitosos = respuestas.filter(r => r.status === 200);
+      const enConflicto = respuestas.filter(r => r.status === 409);
+
+      console.log(`Resultados del test de condicion carrera: ${exitosos.length} exitos, ${enConflicto.length} rechazados por carrera.`);
+      
+      expect(exitosos.length).toBe(1);      // Estrictamente UN paciente debió ganar el turno
+      expect(enConflicto.length).toBe(17);   // Los otros 17 debieron recibir el error 409
     });
   });
 });
