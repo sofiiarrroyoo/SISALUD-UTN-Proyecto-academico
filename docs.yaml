@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   title: Sweet Medical API
   version: 1.0.0
-  description: API para la gestión de turnos médicos, servicios, disponibilidades y notificaciones.
+  description: API para la gestión de turnos médicos, servicios y disponibilidades.
 
 servers:
   - url: http://localhost:3000
@@ -56,9 +56,29 @@ paths:
                   turnos:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Turno"
+                      $ref: "#/components/schemas/TurnoConCobertura"
                   totalTurnos:
                     type: integer
+
+    post:
+      summary: Reservar un turno para un paciente
+      description: Toma un espacio libre de la agenda del médico y lo convierte en una reserva efectiva.
+      tags: [Turnos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservaRequest"
+      responses:
+        "200":
+          description: Turno reservado exitosamente.
+        "400":
+          description: Error en las reglas de negocio de la reserva.
+        "404":
+          description: Espacio en agenda o paciente inexistente.
+        "409":
+          description: Condición de carrera, turno ya tomado por otro usuario.
 
   /turnos/debug:
     get:
@@ -82,7 +102,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -101,32 +121,7 @@ paths:
                 $ref: "#/components/schemas/Turno"
         "404":
           description: Turno no encontrado.
-    post:
-      summary: Reservar un turno para un paciente
-      tags: [Turnos]
-      parameters:
-        - in: path
-          name: turnoId
-          required: true
-          schema: { type: integer }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [pacienteId, medicoId]
-              properties:
-                pacienteId: { type: integer, example: 12 }
-                servicioId: { type: integer, example: 1 }
-                medicoId: { type: integer, example: 1 }
-      responses:
-        "200":
-          description: Turno reservado exitosamente.
-        "400":
-          description: Error en las reglas de negocio de la reserva.
-        "404":
-          description: Turno o paciente inexistente.
+          
     put:
       summary: Solicitar modificación de fecha o confirmar propuesta
       description: 'Si se envía `nuevaFecha`, se registra la solicitud. Si se envía `estado: "CONFIRMADO"`, se acepta el cambio.'
@@ -135,27 +130,19 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string }
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [usuarioId, rol, medicoId]
-              properties:
-                usuarioId: { type: integer, example: 1 }
-                medicoId: { type: integer, example: 1 }
-                rol:
-                  { type: string, enum: [PACIENTE, MEDICO], example: "MEDICO" }
-                nuevaFecha: { type: string, example: "martes" }
-                estado:
-                  { type: string, enum: [CONFIRMADO], example: "CONFIRMADO" }
+              $ref: "#/components/schemas/ModificacionRequest"
       responses:
         "200":
           description: Solicitud o aceptación procesada con éxito.
         "400":
           description: Estructura de body incorrecta o estado inválido.
+          
     patch:
       summary: Marcar un turno como realizado (Médico)
       tags: [Turnos]
@@ -163,7 +150,7 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -175,7 +162,8 @@ paths:
                 medicoId: { type: integer, example: 1 }
       responses:
         "204":
-          description: Turno closed como realizado correctamente.
+          description: Turno cerrado como realizado correctamente.
+          
     delete:
       summary: Cancelar un turno reservado
       tags: [Turnos]
@@ -183,24 +171,13 @@ paths:
         - in: path
           name: turnoId
           required: true
-          schema: { type: integer }
+          schema: { type: string }
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [rol, usuarioId, medicoId]
-              properties:
-                rol:
-                  {
-                    type: string,
-                    enum: [PACIENTE, MEDICO],
-                    example: "PACIENTE",
-                  }
-                usuarioId: { type: integer, example: 1 }
-                medicoId: { type: integer, example: 1 }
-                motivo: { type: string, example: "Superposición de horarios" }
+              $ref: "#/components/schemas/CancelacionRequest"
       responses:
         "200":
           description: Turno cancelado de forma exitosa.
@@ -319,6 +296,14 @@ paths:
         "201":
           description: Médico creado exitosamente.
 
+  /medicos/turnos:
+    post:
+      summary: Generar turnos mensuales en base a la disponibilidad (Espacios en Agenda)
+      tags: [Médicos]
+      responses:
+        "201":
+          description: Espacios en agenda generados para todos los médicos.
+
   /medicos/{medicoId}/disponibilidades:
     get:
       summary: Listar todas las disponibilidades configuradas de un médico
@@ -331,6 +316,7 @@ paths:
       responses:
         "200":
           description: Lista de disponibilidades devuelta.
+          
     post:
       summary: Agregar una nueva regla de disponibilidad horaria a un médico
       tags: [Disponibilidades]
@@ -349,9 +335,9 @@ paths:
         "201":
           description: Disponibilidad agendada con éxito.
 
-  /medicos/{medicoId}/disponibilidades/dia/{dia}:
+  /medicos/{medicoId}/disponibilidades/mes/{mes}:
     get:
-      summary: Listar las disponibilidades de un médico para un día específico de la semana
+      summary: Listar las disponibilidades de un médico para un mes específico
       tags: [Disponibilidades]
       parameters:
         - in: path
@@ -359,13 +345,13 @@ paths:
           required: true
           schema: { type: integer }
         - in: path
-          name: dia
+          name: mes
           required: true
           schema: { type: string }
-          example: "lunes"
+          example: "6"
       responses:
         "200":
-          description: Cronograma horario para el día seleccionado.
+          description: Cronograma horario para el mes seleccionado.
 
   /medicos/{medicoId}/disponibilidades/{idDisponibilidad}:
     put:
@@ -389,6 +375,7 @@ paths:
       responses:
         "200":
           description: Disponibilidad actualizada con éxito.
+          
     delete:
       summary: Dar de baja una disponibilidad horaria
       tags: [Disponibilidades]
@@ -406,17 +393,6 @@ paths:
           description: Registro eliminado correctamente.
 
   /medicos/{medicoId}/servicios:
-    get:
-      summary: Listar la cartera de servicios (Especialidades/Prácticas) que ofrece un médico
-      tags: [Servicios]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Catálogo de servicios del profesional.
     post:
       summary: Darle de alta un nuevo servicio/especialidad a un médico con su precio base
       tags: [Servicios]
@@ -435,100 +411,6 @@ paths:
         "201":
           description: Servicio asociado exitosamente.
 
-  /medicos/{medicoId}/servicios/{servicioId}:
-    get:
-      summary: Obtener el detalle de un servicio médico específico
-      tags: [Servicios]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: servicioId
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Datos del servicio médico.
-    put:
-      summary: Actualizar el costo base o duración de un servicio médico
-      tags: [Servicios]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: servicioId
-          required: true
-          schema: { type: integer }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NuevoServicio"
-      responses:
-        "200":
-          description: Cambios aplicados con éxito.
-    delete:
-      summary: Remover un servicio/especialidad de la cartilla del médico
-      tags: [Servicios]
-      parameters:
-        - in: path
-          name: medicoId
-          required: true
-          schema: { type: integer }
-        - in: path
-          name: servicioId
-          required: true
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Servicio desvinculado con éxito.
-
-  # --- SECCIÓN: NOTIFICACIONES ---
-  /notificaciones/no-leidas/{idUsuario}:
-    get:
-      summary: Listar las alertas y notificaciones pendientes de leer por un usuario
-      tags: [Notificaciones]
-      parameters:
-        - in: path
-          name: idUsuario
-          required: true
-          schema: { type: string }
-          example: "MEDICO1"
-      responses:
-        "200":
-          description: Array de notificaciones activas.
-
-  /notificaciones/leidas/{idUsuario}:
-    get:
-      summary: Consultar el historial de alertas ya leídas del usuario
-      tags: [Notificaciones]
-      parameters:
-        - in: path
-          name: idUsuario
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Historial de notificaciones pasadas.
-
-  /notificaciones/{idNotificacion}/leer:
-    patch:
-      summary: Marcar una notificación específica como leída
-      tags: [Notificaciones]
-      parameters:
-        - in: path
-          name: idNotificacion
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Estado cambiado a leído de forma exitosa.
-
 components:
   schemas:
     MedicoBase:
@@ -540,18 +422,20 @@ components:
 
     NuevoMedico:
       type: object
-      required: [nombre, apellido, email]
+      required: [id, nombre, apellido, email]
       properties:
+        id: { type: integer, example: 1 }
         nombre: { type: string, example: "Juan" }
         apellido: { type: string, example: "Castro" }
         email: { type: string, example: "juan.castro@sweetmedical.com" }
         sedes: { type: array, items: { type: string }, example: ["Sede Central"] }
+        version: { type: integer, example: 0, description: "Campo utilizado para control de concurrencia optimista (Optimistic Locking)" }
 
     Turno:
       type: object
       properties:
-        id: { type: integer, example: 1 }
-        fecha: { type: string, example: "1 de Mayo de 2026" }
+        id: { type: string, example: "6a19fa16d1dd795efdf923d3" }
+        fecha: { type: string, example: "14 de 6 de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, nullable: true, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
@@ -574,8 +458,8 @@ components:
     TurnoConCobertura:
       type: object
       properties:
-        id: { type: integer, example: 1 }
-        fecha: { type: string, example: "1 de Mayo de 2026" }
+        id: { type: string, example: "6a19fa16d1dd795efdf923d3" }
+        fecha: { type: string, example: "14 de 6 de 2026" }
         hora: { type: string, example: "09:00" }
         especialidad: { type: string, example: "Cardiología" }
         sede: { type: string, nullable: true, example: "Sede Central" }
@@ -593,9 +477,10 @@ components:
 
     ReservaRequest:
       type: object
-      required: [pacienteId, medicoId]
+      required: [espacioId, pacienteId, medicoId]
       properties:
-        pacienteId: { type: integer, example: 12 }
+        espacioId: { type: integer, example: 1, description: "El ID del espacio libre en la agenda del médico" }
+        pacienteId: { type: integer, example: 1 }
         servicioId: { type: integer, example: 1 }
         medicoId: { type: integer, example: 1 }
 

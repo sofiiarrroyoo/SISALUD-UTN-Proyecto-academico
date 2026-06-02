@@ -17,7 +17,6 @@ export class Medico {
         this.sedes = sedes || [];
         this.espaciosAgenda = espaciosAgenda || [];
         this.disponibilidades = disponibilidades || [];
-        
     }
 
     agregarTurno(turno){
@@ -167,7 +166,7 @@ export class Medico {
         return disponibilidad
     }
 
-    obtenerDisponibilidadPorDia(mes) {
+    obtenerDisponibilidadPorMes(mes) {
         return this.disponibilidades.filter(d => d.mes === parseInt(mes))
     }
 

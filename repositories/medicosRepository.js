@@ -20,13 +20,25 @@ const MESES_MAPA = {
 
 export class MedicosRepository{
   medicos = [medicoPrueba, medicoPrueba2]
-  collection;
-  pacientesRepository;
+  turnosCollection;
 
   constructor(db, pacientesRepository) {
     this.medicosCollection = db.collection("medicos");
-    this.collection = db.collection("turnos"); //REVISAR!!! NO SE SI EL NOMBRE CORRECTO ES ESTE!!
-    this.pacientesRepository = pacientesRepository;
+    this.turnosCollection = db.collection("turnos");
+    
+    this.pacientesRepository = pacientesRepository; 
+  }
+
+  async asegurarIndices() {
+    try {
+      await this.turnosCollection.createIndex(
+        { medicoId: 1, fecha: 1, hora: 1 }, 
+        { unique: true }
+      );
+      console.log("Indice de unicidad de turnos asegurado con éxito.");
+    } catch (error) {
+      console.log("Indice ya existe o error:", error);
+    }
   }
   
   aTurnoDB(turno) {
@@ -75,7 +87,8 @@ export class MedicosRepository{
       email: medico.email,
       disponibilidades: medico.disponibilidades || [],
       servicios: medico.servicios || [],
-      espaciosAgenda: medico.espaciosAgenda || []
+      espaciosAgenda: medico.espaciosAgenda || [],
+      version: 0
     });
     return medico;
   }
@@ -105,7 +118,7 @@ export class MedicosRepository{
           return espacio
       })
 
-      return new Medico(
+      const medico = new Medico(
           medicoData.id,
           medicoData.nombre,
           medicoData.apellido,
@@ -115,6 +128,8 @@ export class MedicosRepository{
           espaciosInstanciados,
           disponibilidadesInstanciadas
       )
+      medico.version = medicoData.version || 0;
+      return medico
   }
 
   async obtenerMedicoPorId(id) {
@@ -203,24 +218,36 @@ export class MedicosRepository{
       sede: e.sede,
       ocupado: e.ocupado
     }));
-    let idFinal = medicoActualizado.id ?? medicoActualizado._id ?? idReal;
 
+
+    let idFinal = medicoActualizado.id ?? medicoActualizado._id ?? idReal;
     if (typeof idFinal === 'object' && idFinal !== null) {
       idFinal = idFinal.id ?? idFinal.medicoId ?? Object.values(idFinal)[0];
     }
-
+    
+    //-- LOCK OPTIMISTA :) --
+    const versionActual = medicoActualizado.version || 0;
+    //busca un medico que coincida el id y la version
+    const queryLock = { id: parseInt(idFinal), version: versionActual};
+ 
     const resultado = await this.medicosCollection.updateOne(
-      { id: parseInt(idFinal) }, 
+      queryLock, 
       {
         $set: {
           disponibilidades: disponibilidadesPlanas,
           servicios: serviciosPlanos,
           espaciosAgenda: espaciosPlanos
-        }
+        },
+        $inc: { version: 1 } 
       }
     );
 
+    if (resultado.matchedCount === 0) { //si el numero de version es distinto no va a matchear
+      throw new Error("CONCURRENCIA_MEDICO");
+    }
 
+    // Si todo salió bien, actualizamos la memoria local
+    medicoActualizado.version = versionActual + 1;
     return medicoActualizado;
   }
 
@@ -232,8 +259,7 @@ export class MedicosRepository{
     return (this.medicos[this.medicos.length - 1]?.id || 0) + 1;
   }
 
-  // Disponibilidades
-  
+  // --------- Disponibilidades ---------
  async agregarDisponibilidad(medicoId, disponibilidad) {
     const idBuscado = Number(medicoId);
     
@@ -309,9 +335,9 @@ export class MedicosRepository{
     return medico.obtenerDisponibilidadPorId(idDisponibilidad);
   }
 
-  async obtenerDisponibilidadPorDia(medicoId, dia) {
+  async obtenerDisponibilidadPorMes(medicoId, mes) {
     const medico = await this.obtenerMedicoPorId(medicoId);
-    return medico.obtenerDisponibilidadPorDia(dia);
+    return medico.obtenerDisponibilidadPorMes(mes);
   }
 
   
@@ -450,7 +476,7 @@ export class MedicosRepository{
     );
   }
 
-  //Servicios
+  // --------- Servicios ---------
 
   async agregarServicio(medicoId, servicio){
     try {
@@ -507,13 +533,13 @@ export class MedicosRepository{
   }
   
 
-  //Turnos
+  // --------- Turnos ---------
 
   turnos = []
 
   async agregarTurno(turno) {
     const turnoDB = this.aTurnoDB(turno);
-    const resultado = await this.collection.insertOne(turnoDB);
+    const resultado = await this.turnosCollection.insertOne(turnoDB);
     
     turno.id = resultado.insertedId.toString(); 
     return turno;
@@ -534,7 +560,7 @@ export class MedicosRepository{
   }
 
   async obtenerTurnoPorId(idTurno, idMedico) {
-    const turnoDB = await this.collection.findOne({ _id: new ObjectId(idTurno) });
+    const turnoDB = await this.turnosCollection.findOne({ _id: new ObjectId(idTurno) });
     
     if (!turnoDB) {
         throw new TurnoInexistente(idTurno);
@@ -549,7 +575,7 @@ export class MedicosRepository{
   }
 
  async guardarTurno(turnoActualizado) {
-    await this.collection.updateOne(
+    await this.turnosCollection.updateOne(
       { _id: new ObjectId(turnoActualizado.id) },
       { $set: this.aTurnoDB(turnoActualizado) }
     );
@@ -557,40 +583,13 @@ export class MedicosRepository{
   }
 
   async borrarTurno(turno){
-    remove(this.turnos, p => p.nombre === turno.nombre);
-  }
-
-  async obtenerSiguienteIdTurno() { //TODO en una DB real no es necesario
-    return (this.turnos[this.turnos.length - 1]?.id || 0) + 1;
+    await this.turnosCollection.deleteOne({ _id: new ObjectId(turno.id) })
   }
 
   //busqueda turnos
   async obtenerTodos() {
     return this.turnos.filter(turno => turno.estadoActual === Estado.DISPONIBLE)
   }
-  
-
- /* consultarHistorialPaciente(pacienteId) {
-    let historialCompleto = [];
-    const medicosDelSistema = this.listarMedicos();
-
-    for (const medico of medicosDelSistema) {
-        if (!medico.turnosReservados || medico.turnosReservados.length === 0) continue;
-
-        const turnosDelPaciente = medico.turnosReservados.filter(
-            turno => turno.paciente && turno.paciente.id === pacienteId
-        );
-
-        historialCompleto.push(...turnosDelPaciente);
-    }
-
-    historialCompleto.sort((a, b) => {
-        if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora);
-        return a.fecha.localeCompare(b.fecha);
-    });
-
-    return historialCompleto;
-  },*/
 
   async consultarHistorialPaciente(pacienteId) {
     const pacienteIdInt = parseInt(pacienteId);

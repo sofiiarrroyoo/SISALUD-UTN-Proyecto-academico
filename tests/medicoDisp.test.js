@@ -10,7 +10,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
   beforeAll(async () => {
     const mongoUri = 'mongodb://localhost:27017'; 
     connection = await MongoClient.connect(mongoUri);
-    db = connection.db('sweetmedical'); 
+    db = connection.db('sweetmedical_test'); 
     medicosCollection = db.collection('medicos');
   });
 
@@ -27,14 +27,15 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
         {
           id: 1, 
           numero: 10, 
-          mes: 6,
+          mes: 5,
           anio: 2026,
           horaInicio: "08:00",
           horaFin: "12:00",
           sede: "Sede Medrano"
         }
       ],
-      espaciosAgenda: []
+      espaciosAgenda: [],
+      version: 0
     });
   });
 
@@ -61,19 +62,19 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
       expect(response.body).toHaveProperty('error')
   })
   
-  test('GET por día - Escenario Feliz: Debería retornar las disponibilidades del mes 6', async () => {
+  test('GET por mes - Escenario Feliz: Debería retornar las disponibilidades del mes 5', async () => {
     const response = await request(app)
-        .get('/medicos/1/disponibilidades/dia/6')
+        .get('/medicos/1/disponibilidades/mes/5')
 
     expect(response.status).toBe(200)
     expect(response.body).toBeInstanceOf(Array)
     expect(response.body.length).toBeGreaterThan(0)
-    expect(response.body[0].mes).toBe(6)
+    expect(response.body[0].mes).toBe(5)
   })
 
-  test('GET por día - Escenario Error: Debería dar 404 si el médico no existe', async () => {
+  test('GET por mes - Escenario Error: Debería dar 404 si el médico no existe', async () => {
       const response = await request(app)
-          .get('/medicos/999/disponibilidades/dia/6')
+          .get('/medicos/999/disponibilidades/mes/5')
 
       expect(response.status).toBe(404)
       expect(response.body).toHaveProperty('error')
@@ -83,7 +84,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
   test('POST - Escenario Feliz: Debería crear una disponibilidad limpia y retornar 201', async () => {
     const nuevaDisp = {
       numero: 20,
-      mes: "Junio",
+      mes: "Mayo",
       anio: 2026,
       horaInicio: "14:00",
       horaFin: "17:00",
@@ -102,7 +103,7 @@ describe('🧪 Tests de Integración - Módulo Disponibilidades (Sofi)', () => {
   test('POST - Escenario Error: Debería rebotar con 409 si la disponibilidad se solapa', async () => {
     const dispSolapada = {
       numero: 10,
-      mes: "Junio",
+      mes: "Mayo",
       anio: 2026,
       horaInicio: "09:00",
       horaFin: "11:00",

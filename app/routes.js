@@ -4,8 +4,7 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.get('/turnos', turnosController.buscarTurnos.bind(turnosController));
   app.get('/turnos/debug', turnosController.verTurnos.bind(turnosController));
   app.get('/turnos/:turnoId', turnosController.verTurno.bind(turnosController));
-  //app.post('/turnos', turnosController.crearTurno.bind(turnosController));
-  app.post('/turnos/:turnoId', turnosController.reservarTurno.bind(turnosController));
+  app.post('/turnos', turnosController.reservarTurno.bind(turnosController));
   app.patch('/turnos/:turnoId', turnosController.marcarComoRealizado.bind(turnosController));
   app.delete('/turnos/:turnoId', turnosController.cancelarTurno.bind(turnosController));
 
@@ -35,7 +34,7 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   // Disponibilidades
   
   app.get('/medicos/:medicoId/disponibilidades', disponibilidadesController.obtenerDisponibilidades.bind(disponibilidadesController));
-  app.get('/medicos/:medicoId/disponibilidades/dia/:dia', disponibilidadesController.obtenerDisponibilidadPorDia.bind(disponibilidadesController));
+  app.get('/medicos/:medicoId/disponibilidades/mes/:mes', disponibilidadesController.obtenerDisponibilidadPorMes.bind(disponibilidadesController));
   app.post('/medicos/:medicoId/disponibilidades', disponibilidadesController.crearDisponibilidad.bind(disponibilidadesController));
   app.put('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.actualizarDisponibilidad.bind(disponibilidadesController));
   app.delete('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.eliminarDisponibilidad.bind(disponibilidadesController));
