@@ -57,7 +57,7 @@ export class Turno {
                 throw new TurnoInvalido("El turno no pertenece a este paciente");
             }
         } else if (rol === 'MEDICO') {
-            if (!actor.turnos.some(t => t.id === this.id)) {
+            if (this.medico?.id !== actor.id) {
                 throw new TurnoInvalido("El turno no pertenece a este médico");
             }
         } else {
@@ -78,7 +78,7 @@ export class Turno {
                 throw new TurnoInvalido("El turno no pertenece a este paciente");
             }
         } else if (rol === 'MEDICO') {
-            if (!actor.turnos.some(t => t.id === this.id)) {
+            if (this.medico?.id !== actor.id) {
                 throw new TurnoInvalido("El turno no pertenece a este médico");
             }
         } else {
@@ -89,7 +89,7 @@ export class Turno {
     }
 
     validarYModificarFecha(actor, rol){
-        if (turno.estadoActual !== Estado.RESERVADO) {
+        if (this.estadoActual !== Estado.RESERVADO) {
             throw new TurnoInvalido("El turno no se encuentra reservado");
         }
         if (rol === 'PACIENTE') {
@@ -97,7 +97,7 @@ export class Turno {
                 throw new TurnoInvalido("El turno no pertenece a este paciente");
             }
         } else if (rol === 'MEDICO') {
-            if (!actor.turnos.some(t => t.id === this.id)) {
+            if (this.medico?.id !== actor.id) {
                 throw new TurnoInvalido("El turno no pertenece a este médico");
             }
         } else {
