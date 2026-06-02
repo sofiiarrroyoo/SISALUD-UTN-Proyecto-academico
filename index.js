@@ -1,6 +1,6 @@
 import express from "express"
 import bodyParser from "body-parser"
-import router from "./routes/router.js"
+//import router from "./routes/router.js"
 import { configureRoutes } from "./app/routes.js"
 import swaggerUi from 'swagger-ui-express'
 import { readFileSync } from 'fs'

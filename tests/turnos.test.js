@@ -1,6 +1,10 @@
-import request from 'supertest';
-import { app, server } from '../index.js'; // Asegurate de que la ruta sea correcta
+//import request from 'supertest';
+import { app, server } from '../index.js';
 import { MongoClient, ObjectId } from 'mongodb';
+import express from 'express';
+import request from 'supertest';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+
 
 describe('🧪 Tests de Integración - Módulo Turnos', () => {
   let connection;

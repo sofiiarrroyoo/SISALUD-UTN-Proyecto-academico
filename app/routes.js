@@ -1,5 +1,4 @@
 export const configureRoutes = (app, {turnosController, pacientesController, disponibilidadesController, serviciosController, notificacionesController}) => {
-
   // --- TURNOS ---
   app.get('/turnos', turnosController.buscarTurnos.bind(turnosController));
   app.get('/turnos/debug', turnosController.verTurnos.bind(turnosController));
@@ -38,20 +37,10 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.post('/medicos/:medicoId/disponibilidades', disponibilidadesController.crearDisponibilidad.bind(disponibilidadesController));
   app.put('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.actualizarDisponibilidad.bind(disponibilidadesController));
   app.delete('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.eliminarDisponibilidad.bind(disponibilidadesController));
-*/
+
+
+
   // Servicios
-  app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
+ app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
 
- /* app.get('/medicos/:medicoId/servicios', serviciosController.listarServicios.bind(serviciosController));
-  app.get('/medicos/:medicoId/servicios/:servicioId', serviciosController.obtenerServicio.bind(serviciosController));
-  app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
-  app.put('/medicos/:medicoId/servicios/:servicioId', serviciosController.actualizarServicio.bind(serviciosController));
-
-  app.delete('/medicos/:medicoId/servicios/:servicioId', serviciosController.eliminarServicio.bind(serviciosController));
-    
-
-  // --- NOTIFICACIONES ---
-  app.get('/notificaciones/:idUsuario', notificacionesController.obtenerNotificaciones.bind(notificacionesController));
-  app.patch('/notificaciones/:idNotificacion', notificacionesController.marcarComoLeida.bind(notificacionesController));
-  
 };
