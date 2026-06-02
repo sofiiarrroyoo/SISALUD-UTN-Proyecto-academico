@@ -4,9 +4,11 @@ import { PacienteInexistente } from "../excepciones/excepcionesPacientes.js";
 
 export class PacientesRepository {
   pacientesCollection;
+  planesCollection;
 
   constructor(db) {
     this.pacientesCollection = db.collection("pacientes");
+    this.planesCollection = db.collection("planes");
   }
 
   pacienteDB(paciente) {
@@ -15,39 +17,19 @@ export class PacientesRepository {
       nombre: paciente.nombre,
       apellido: paciente.apellido,
       email: paciente.email,
-      obraSocial: paciente.obraSocial || null,
-      plan: paciente.plan ? {
-        coberturas: paciente.plan.coberturas?.map(c => ({
-          especialidad: c.especialidad,
-          tipoCobertura: {
-            totalCubierto: c.tipoCobertura?.totalCubierto ?? 0
-          }
-        })) || []
-      } : null
+      planId: paciente.planId
     };
   }
 
-  instanciarPlan(planData) {
-    if (!planData) return null;
-
-    const coberturas = (planData.coberturas || []).map(c =>
-      new Cobertura(
-        c.especialidad,
-        new TipoCobertura(c.tipoCobertura?.totalCubierto ?? 0)
-      )
-    );
-
-    return new Plan(coberturas);
-  }
-
-  instanciarPaciente(data) {
+  async instanciarPaciente(data) {
+    const plan = await this.obtenerPlanPorId(data.planId);
     return new Paciente(
       data.id,
       data.nombre,
       data.apellido,
       data.email,
-      this.instanciarPlan(data.plan),
-      data.obraSocial || null
+      data.planId,
+      plan
     );
   }
 
@@ -67,12 +49,13 @@ export class PacientesRepository {
     }
 
     await this.pacientesCollection.insertOne(this.pacienteDB(paciente));
+    paciente.plan = await this.obtenerPlanPorId(paciente.planId);
     return paciente;
   }
 
   async listar() {
     const pacientesData = await this.pacientesCollection.find({}).toArray();
-    return pacientesData.map(data => this.instanciarPaciente(data));
+    return await Promise.all(pacientesData.map(data => this.instanciarPaciente(data)));
   }
 
   async obtenerPacientePorId(id) {
@@ -81,7 +64,7 @@ export class PacientesRepository {
       throw new PacienteInexistente(id);
     }
 
-    return this.instanciarPaciente(pacienteData);
+    return await this.instanciarPaciente(pacienteData);
   }
 
   async guardarPaciente(pacienteActualizado) {
@@ -94,10 +77,30 @@ export class PacientesRepository {
       throw new PacienteInexistente(pacienteActualizado.id);
     }
 
+    pacienteActualizado.plan = await this.obtenerPlanPorId(pacienteActualizado.planId);
     return pacienteActualizado;
   }
 
   async borrar(paciente) {
     await this.pacientesCollection.deleteOne({ id: paciente.id });
+  }
+
+  async instanciarPlan(planData) {
+    if (!planData) return null;
+  
+    const coberturas = (planData.coberturas || []).map(c =>
+      new Cobertura(
+        c.especialidad,
+        new TipoCobertura(c.tipoCobertura?.totalCubierto ?? 0)
+      )
+    );
+  
+    return new Plan(coberturas);
+  }
+  
+  async obtenerPlanPorId(planId) {
+    if (planId === undefined || planId === null) return null;
+    const planData = await this.planesCollection.findOne({ id: parseInt(planId) });
+    return this.instanciarPlan(planData);
   }
 }

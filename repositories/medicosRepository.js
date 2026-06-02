@@ -592,23 +592,15 @@ export class MedicosRepository{
   }
 
   async consultarHistorialPaciente(pacienteId) {
-    let historialCompleto = [];
-    const medicosDelSistema = this.listarMedicos();
+    const pacienteIdInt = parseInt(pacienteId);
+    const turnosDB = await this.collection
+      .find({ pacienteId: pacienteIdInt })
+      .sort({ fecha: 1, hora: 1 })
+      .toArray();
 
-    for (const medico of medicosDelSistema) {
-        if (!medico.turnosReservados || medico.turnosReservados.length === 0) continue;
-
-        const turnosDelPaciente = medico.turnosReservados.filter(
-            turno => turno.paciente && turno.paciente.id === pacienteId
-        );
-
-        historialCompleto.push(...turnosDelPaciente);
-    }
-
-    historialCompleto.sort((a, b) => {
-        if (a.fecha === b.fecha) return a.hora.localeCompare(b.hora);
-        return a.fecha.localeCompare(b.fecha);
-    });
+    const historialCompleto = await Promise.all(
+      turnosDB.map((turnoDB) => this.deTurnoDB(turnoDB))
+    );
 
     return historialCompleto;
   }

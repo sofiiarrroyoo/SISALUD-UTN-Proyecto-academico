@@ -1,4 +1,5 @@
 import { TurnosController } from "../controllers/turnosController.js";
+import { PacientesController } from "../controllers/pacientesController.js";
 import { MedicosRepository } from "../repositories/medicosRepository.js";
 import { PacientesRepository } from "../repositories/pacientesRepository.js";
 import { DisponibilidadesController } from "../controllers/disponibilidadesController.js";
@@ -14,9 +15,15 @@ export const buildAppContext = (DB_CLIENT) => {
   const pacientesRepository = new PacientesRepository(db);
 
   const medicosRepository = new MedicosRepository(db, pacientesRepository);
+
+  
+  
+
   const notificacionesRepository = new NotificacionesRepository(db);
   const notificacionesController = new NotificacionesController(notificacionesRepository);
   const turnosController = new TurnosController(medicosRepository, notificacionesRepository, pacientesRepository);
+  const pacientesController = new PacientesController(pacientesRepository);
+
   const disponibilidadesController = new DisponibilidadesController(medicosRepository);
   const serviciosController = new ServiciosController(medicosRepository);
   return {
@@ -24,8 +31,12 @@ export const buildAppContext = (DB_CLIENT) => {
     turnosController,
     disponibilidadesController,
     serviciosController,
+
+
     notificacionesRepository,
     notificacionesController,
-    pacientesRepository
+    pacientesRepository,
+    pacientesController
+
   };
 };

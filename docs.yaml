@@ -204,6 +204,83 @@ paths:
                 items:
                   $ref: "#/components/schemas/TurnoConCobertura"
 
+  /pacientes:
+    get:
+      summary: Listar todos los pacientes
+      tags: [Pacientes]
+      responses:
+        "200":
+          description: Lista de pacientes registrada en el sistema.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Paciente"
+    post:
+      summary: Registrar un nuevo paciente
+      tags: [Pacientes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoPaciente"
+      responses:
+        "201":
+          description: Paciente creado exitosamente.
+
+  /pacientes/{pacienteId}:
+    get:
+      summary: Obtener detalle de un paciente por ID
+      tags: [Pacientes]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Datos del paciente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paciente"
+        "404":
+          description: No se pudo obtener el paciente.
+    put:
+      summary: Modificar un paciente existente
+      tags: [Pacientes]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoPaciente"
+      responses:
+        "200":
+          description: Paciente actualizado correctamente.
+        "404":
+          description: Paciente no encontrado.
+    delete:
+      summary: Eliminar un paciente por ID
+      tags: [Pacientes]
+      parameters:
+        - in: path
+          name: pacienteId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Paciente eliminado correctamente.
+        "404":
+          description: Paciente no encontrado.
+
   # --- SECCIÓN: MÉDICOS ---
   /medicos:
     post:
@@ -450,3 +527,49 @@ components:
         horaInicio: { type: string, example: "08:30" }
         horaFin: { type: string, example: "12:30" }
         sede: { type: string, example: "Sede Central" }
+
+    NuevoPaciente:
+      type: object
+      required: [nombre, apellido, email]
+      properties:
+        nombre: { type: string, example: "Mariana" }
+        apellido: { type: string, example: "Lopez" }
+        email: { type: string, example: "mariana@ejemplo.com" }
+        obraSocial: { type: string, example: "OSDE" }
+        plan:
+          type: object
+          nullable: true
+          properties:
+            coberturas:
+              type: array
+              items:
+                type: object
+                properties:
+                  especialidad: { type: string, example: "Consulta" }
+                  tipoCobertura:
+                    type: object
+                    properties:
+                      totalCubierto: { type: number, example: 50 }
+
+    Paciente:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: "Mariana" }
+        apellido: { type: string, example: "Lopez" }
+        email: { type: string, example: "mariana@ejemplo.com" }
+        obraSocial: { type: string, example: "OSDE" }
+        plan:
+          type: object
+          nullable: true
+          properties:
+            coberturas:
+              type: array
+              items:
+                type: object
+                properties:
+                  especialidad: { type: string, example: "Consulta" }
+                  tipoCobertura:
+                    type: object
+                    properties:
+                      totalCubierto: { type: number, example: 50 }
