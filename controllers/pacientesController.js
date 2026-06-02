@@ -6,7 +6,8 @@ const aPacienteRest = (paciente) => ({
     nombre: paciente.nombre,
     apellido: paciente.apellido,
     email: paciente.email,
-    plan: paciente.planId
+    planId: paciente.planId,
+    plan: paciente.plan
 });
 
 const dePacienteRest = (pacienteRest) => ({
@@ -14,7 +15,7 @@ const dePacienteRest = (pacienteRest) => ({
     nombre: pacienteRest.nombre,
     apellido: pacienteRest.apellido,
     email: pacienteRest.email,
-    plan: pacienteRest.planId
+    planId: pacienteRest.planId,
 });
 
 export class PacientesController {
@@ -28,8 +29,8 @@ export class PacientesController {
     try {
       const pacienteRest = dePacienteRest(req.body);
 
-      if (!pacienteRest.nombre || !pacienteRest.apellido || !pacienteRest.email || !pacienteRest.plan) {
-        return res.status(400).json({ error: "Los campos nombre, apellido, email y plan son obligatorios." });
+      if (!pacienteRest.nombre || !pacienteRest.apellido || !pacienteRest.email || !pacienteRest.planId) {
+        return res.status(400).json({ error: "Los campos nombre, apellido, email y planId son obligatorios." });
       }
 
       if (pacienteRest.id) {
@@ -44,7 +45,8 @@ export class PacientesController {
         pacienteRest.nombre,
         pacienteRest.apellido,
         pacienteRest.email,
-        pacienteRest.planId
+        pacienteRest.planId,
+        null
       );
 
       const pacienteCreado = await this.pacientesRepository.agregarPaciente(nuevoPaciente);
@@ -67,7 +69,8 @@ export class PacientesController {
         cambios.nombre ?? pacienteExistente.nombre,
         cambios.apellido ?? pacienteExistente.apellido,
         cambios.email ?? pacienteExistente.email,
-        cambios.planId ?? pacienteExistente.planId
+        cambios.planId ?? pacienteExistente.planId,
+        null
       );
 
       const guardado = await this.pacientesRepository.guardarPaciente(pacienteActualizado);

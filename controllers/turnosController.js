@@ -347,22 +347,17 @@ export class TurnosController {
   async consultarHistorialPaciente(req, res) {
     try {
       const pacienteId = parseInt(req.params.pacienteId);
-      
-      const historial = await this.medicoRepository.consultarHistorialPaciente(pacienteId)
-      const paciente = await this.pacientesRepository.obtenerPacientePorId(pacienteId)
+      const historial = await this.medicoRepository.consultarHistorialPaciente(pacienteId);
+      const paciente = await this.pacientesRepository.obtenerPacientePorId(pacienteId);
+      const historialConCobertura = historial.map(turno => aTurnoRestConCobertura(turno, paciente, {}, true));
 
-      const historialConCobertura = historial.map(t => aTurnoRestConCobertura(t, paciente, {}, true))
-
-      return res.status(200).json(historialConCobertura); 
-    }
-    catch (error) {
+      return res.status(200).json(historialConCobertura);
+    } catch (error) {
       if (error instanceof PacienteInexistente) {
-        res.status(400).json({ error: error.message });
-      } 
-      else {
-        console.error(error);
-        res.status(500).json({ error: "Error interno del servidor" });
+        return res.status(404).json({ error: error.message });
       }
+      console.error(error);
+      return res.status(500).json({ error: "Error interno del servidor" });
     }
   }
   
