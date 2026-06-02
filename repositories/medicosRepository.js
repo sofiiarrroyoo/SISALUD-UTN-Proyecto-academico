@@ -592,12 +592,16 @@ export class MedicosRepository{
   }
 
   async consultarHistorialPaciente(pacienteId) {
-    const pacienteIdInt = parseInt(pacienteId);
-    const turnosDB = await this.collection
-      .find({ pacienteId: pacienteIdInt })
+    //const pacienteIdInt = parseInt(pacienteId);
+    /*const turnosDB = await this.collection
+      .find({ pacienteId: pacienteId })
       .sort({ fecha: 1, hora: 1 })
       .toArray();
-
+    */
+    const turnosDB = await this.turnosCollection
+      .find({ pacienteId: pacienteId })
+      .sort({ fecha: 1, hora: 1 })
+      .toArray();
     const historialCompleto = await Promise.all(
       turnosDB.map((turnoDB) => this.deTurnoDB(turnoDB))
     );
