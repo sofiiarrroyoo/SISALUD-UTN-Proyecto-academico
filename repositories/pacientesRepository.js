@@ -87,11 +87,11 @@ export class PacientesRepository {
 
   async instanciarPlan(planData) {
     if (!planData) return null;
-  
+    
     const coberturas = (planData.coberturas || []).map(c =>
       new Cobertura(
         c.especialidad,
-        new TipoCobertura(c.tipoCobertura?.totalCubierto ?? 0)
+        c.porcentaje ?? 0 
       )
     );
   
@@ -100,7 +100,9 @@ export class PacientesRepository {
   
   async obtenerPlanPorId(planId) {
     if (planId === undefined || planId === null) return null;
+    const idABuscar = parseInt(planId);
     const planData = await this.planesCollection.findOne({ id: parseInt(planId) });
+  
     return this.instanciarPlan(planData);
   }
 }

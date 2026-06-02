@@ -31,7 +31,7 @@ describe('🧪 Tests de Pacientes', () => {
       nombre: 'Plan 1',
       obraSocial: 'OSDE',
       coberturas: [
-        { especialidad: 'Cardiologia', tipoCobertura: { totalCubierto: 50 } }
+        { especialidad: 'Cardiologia', porcentaje: 50  }
       ]
     });
 

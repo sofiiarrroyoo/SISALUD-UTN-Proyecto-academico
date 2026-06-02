@@ -5,7 +5,7 @@ export const crearRutasNotificaciones = (notificacionesController) => {
     // GET
     router.route('/:idUsuario').get((req, res) => { notificacionesController.obtenerNotificaciones(req, res) })
     // PATCH
-    router.route('/:idNotificacion/leer').patch((req, res) => { notificacionesController.marcarComoLeida(req, res) })
+    router.route('/:idNotificacion').patch((req, res) => { notificacionesController.marcarComoLeida(req, res) })
 
     return router
 }

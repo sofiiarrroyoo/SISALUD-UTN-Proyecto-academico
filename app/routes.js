@@ -1,4 +1,4 @@
-export const configureRoutes = (app, {turnosController, pacientesController, disponibilidadesController, serviciosController}) => {
+export const configureRoutes = (app, {turnosController, pacientesController, disponibilidadesController, serviciosController, notificacionesController}) => {
 
   // --- TURNOS ---
   app.get('/turnos', turnosController.buscarTurnos.bind(turnosController));
@@ -50,6 +50,6 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
 
   // --- NOTIFICACIONES ---
   app.get('/notificaciones/:idUsuario', notificacionesController.obtenerNotificaciones.bind(notificacionesController));
-  app.patch('/notificaciones/:idNotificacion/leer', notificacionesController.marcarComoLeida.bind(notificacionesController));
+  app.patch('/notificaciones/:idNotificacion', notificacionesController.marcarComoLeida.bind(notificacionesController));
   
 };

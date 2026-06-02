@@ -114,7 +114,7 @@ describe('🧪 Tests de Integración - Módulo Notificaciones', () => {
     });
   });
 
-  describe('PATCH /notificaciones/:idNotificacion/leer', () => {
+  describe('PATCH /notificaciones/:idNotificacion', () => {
     test('Escenario Feliz: Debería marcar como leída la notificación, retornar 200 y validar el cambio en BD vía Repositorio', async () => {
       // Se crea e inserta una notificación no leída usando el repositorio
       const notiPendiente = new Notificacion(10, 'PACIENTE123', 'Sistema', 'Actualización de agenda.');
@@ -123,7 +123,7 @@ describe('🧪 Tests de Integración - Módulo Notificaciones', () => {
 
       // Realizar la petición HTTP PATCH para marcar como leída
       const response = await request(app)
-        .patch('/notificaciones/10/leer');
+        .patch('/notificaciones/10');
 
       // Aserciones sobre la respuesta HTTP
       expect(response.status).toBe(200);
@@ -140,7 +140,7 @@ describe('🧪 Tests de Integración - Módulo Notificaciones', () => {
     test('Escenario de Error: Debería retornar 404 si se envía un ID de notificación que no existe', async () => {
       // Realizar la petición HTTP PATCH con un ID inexistente
       const response = await request(app)
-        .patch('/notificaciones/9999/leer');
+        .patch('/notificaciones/9999');
 
       expect(response.status).toBe(404);
       expect(response.body).toHaveProperty('error');

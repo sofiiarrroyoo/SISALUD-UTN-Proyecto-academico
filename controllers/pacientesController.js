@@ -50,6 +50,7 @@ export class PacientesController {
       );
 
       const pacienteCreado = await this.pacientesRepository.agregarPaciente(nuevoPaciente);
+      console.log(`Paciente registrado con planId: ${pacienteCreado.planId}`);
       return res.status(201).json(aPacienteRest(pacienteCreado));
     } catch (error) {
       console.error(error);

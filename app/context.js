@@ -16,9 +16,6 @@ export const buildAppContext = (DB_CLIENT) => {
 
   const medicosRepository = new MedicosRepository(db, pacientesRepository);
 
-  
-  
-
   const notificacionesRepository = new NotificacionesRepository(db);
   const notificacionesController = new NotificacionesController(notificacionesRepository);
   const turnosController = new TurnosController(medicosRepository, notificacionesRepository, pacientesRepository);
@@ -31,8 +28,6 @@ export const buildAppContext = (DB_CLIENT) => {
     turnosController,
     disponibilidadesController,
     serviciosController,
-
-
     notificacionesRepository,
     notificacionesController,
     pacientesRepository,

@@ -411,6 +411,47 @@ paths:
         "201":
           description: Servicio asociado exitosamente.
 
+# --- SECCIÓN: NOTIFICACIONES ---
+  /notificaciones/{idUsuario}:
+    get:
+      summary: Obtener las notificaciones de un usuario
+      description: Filtra las notificaciones leídas o no leídas mediante el parámetro query 'leidas'.
+      tags: [Notificaciones]
+      parameters:
+        - in: path
+          name: idUsuario
+          required: true
+          schema: { type: string }
+          example: "MEDICO1"
+        - in: query
+          name: leidas
+          required: true
+          schema: { type: string, enum: ['true', 'false'] }
+          description: "Debe ser 'true' o 'false'"
+      responses:
+        "200":
+          description: Array de notificaciones devuelto con éxito.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notificacion"
+
+  /notificaciones/{idNotificacion}:
+    patch:
+      summary: Marcar una notificación específica como leída
+      description: Cambia el estado de la notificación a "leída" automáticamente.
+      tags: [Notificaciones]
+      parameters:
+        - in: path
+          name: idNotificacion
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Estado cambiado a leído de forma exitosa.
+
 components:
   schemas:
     MedicoBase:
@@ -573,3 +614,12 @@ components:
                     type: object
                     properties:
                       totalCubierto: { type: number, example: 50 }
+    Notificacion:
+      type: object
+      properties:
+        id: { type: integer, example: 999 }
+        destinatario: { type: string, example: "MEDICO1" }
+        remitente: { type: string, example: "Sistema" }
+        mensaje: { type: string, example: "Se ha cancelado su turno del día martes." }
+        fechaHoraCreacion: { type: string, format: date-time, example: "2026-06-02T10:30:00.000Z" }
+        leida: { type: boolean, example: false }
