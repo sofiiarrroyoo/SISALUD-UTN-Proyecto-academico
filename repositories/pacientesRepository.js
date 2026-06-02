@@ -1,51 +1,108 @@
-import {remove} from "lodash-es";
-import {PacienteInexistente} from "../excepciones/excepcionesPacientes.js";
-import { Paciente} from "../domain/paciente.js";
-import { Plan, TipoCobertura, Cobertura} from "../domain/Plan.js";
+import { Paciente } from "../domain/paciente.js";
+import { Plan, Cobertura, TipoCobertura } from "../domain/Plan.js";
+import { PacienteInexistente } from "../excepciones/excepcionesPacientes.js";
 
-let total = new TipoCobertura(100)
-let parcial50 = new TipoCobertura(50)
-let ninguna = new TipoCobertura(0)
+export class PacientesRepository {
+  pacientesCollection;
+  planesCollection;
 
-let coberturasPremium = [new Cobertura("Cardiología", total), new Cobertura("Pediatría", parcial50), new Cobertura("Odontología", ninguna)]
+  constructor(db) {
+    this.pacientesCollection = db.collection("pacientes");
+    this.planesCollection = db.collection("planes");
+  }
 
-let osdePremium = new Plan(coberturasPremium)
+  pacienteDB(paciente) {
+    return {
+      id: paciente.id,
+      nombre: paciente.nombre,
+      apellido: paciente.apellido,
+      email: paciente.email,
+      planId: paciente.planId
+    };
+  }
 
-let pacientePrueba = new Paciente(1, "Pepe", "Perez", "pepe@example.com", osdePremium)
-let pacientePrueba2 = new Paciente(2, "Pepa", "Perez", "pepa@example.com", osdePremium)
+  async instanciarPaciente(data) {
+    const plan = await this.obtenerPlanPorId(data.planId);
+    return new Paciente(
+      data.id,
+      data.nombre,
+      data.apellido,
+      data.email,
+      data.planId,
+      plan
+    );
+  }
 
-export const PacientesRepository = {
-  pacientes: [pacientePrueba, pacientePrueba2],
+  async obtenerSiguienteId() {
+    const ultimoPaciente = await this.pacientesCollection
+      .find({})
+      .sort({ id: -1 })
+      .limit(1)
+      .next();
 
-  agregarPaciente(paciente){
-    paciente.id = this.obtenerSiguienteId()
-    this.pacientes.push(paciente);
-    return paciente
-  },
+    return (ultimoPaciente?.id || 0) + 1;
+  }
 
-  listar(){
-    return this.pacientes;
-  },
-
-  obtenerPacientePorId(id){
-    const paciente = this.pacientes.find(p => p.id === id);
-    if(!paciente){
-      throw new PacienteInexistente(id)
+  async agregarPaciente(paciente) {
+    if (!paciente.id) {
+      paciente.id = await this.obtenerSiguienteId();
     }
+
+    await this.pacientesCollection.insertOne(this.pacienteDB(paciente));
+    paciente.plan = await this.obtenerPlanPorId(paciente.planId);
     return paciente;
-  },
+  }
 
-  guardarPaciente(pacienteActualizado){
-    remove(this.pacientes, p => p.id === pacienteActualizado.id)
-    this.pacientes.push(pacienteActualizado);
-    return pacienteActualizado
-  },
+  async listar() {
+    const pacientesData = await this.pacientesCollection.find({}).toArray();
+    return await Promise.all(pacientesData.map(data => this.instanciarPaciente(data)));
+  }
 
-  borrar(paciente){
-    remove(this.pacientes, p => p.nombre === paciente.nombre);
-  },
+  async obtenerPacientePorId(id) {
+    const pacienteData = await this.pacientesCollection.findOne({ id: parseInt(id) });
+    if (!pacienteData) {
+      throw new PacienteInexistente(id);
+    }
 
-  obtenerSiguienteId() { //TODO en una DB real no es necesario
-    return (this.pacientes[this.pacientes.length - 1]?.id || 0) + 1;
+    return await this.instanciarPaciente(pacienteData);
+  }
+
+  async guardarPaciente(pacienteActualizado) {
+    const resultado = await this.pacientesCollection.updateOne(
+      { id: pacienteActualizado.id },
+      { $set: this.pacienteDB(pacienteActualizado) }
+    );
+
+    if (resultado.matchedCount === 0) {
+      throw new PacienteInexistente(pacienteActualizado.id);
+    }
+
+    pacienteActualizado.plan = await this.obtenerPlanPorId(pacienteActualizado.planId);
+    return pacienteActualizado;
+  }
+
+  async borrar(paciente) {
+    await this.pacientesCollection.deleteOne({ id: paciente.id });
+  }
+
+  async instanciarPlan(planData) {
+    if (!planData) return null;
+    
+    const coberturas = (planData.coberturas || []).map(c =>
+      new Cobertura(
+        c.especialidad,
+        c.porcentaje ?? 0 
+      )
+    );
+  
+    return new Plan(coberturas);
+  }
+  
+  async obtenerPlanPorId(planId) {
+    if (planId === undefined || planId === null) return null;
+    const idABuscar = parseInt(planId);
+    const planData = await this.planesCollection.findOne({ id: parseInt(planId) });
+  
+    return this.instanciarPlan(planData);
   }
 }

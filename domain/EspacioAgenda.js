@@ -20,20 +20,19 @@ export class EspacioEnAgenda {
         this.ocupado = false;
     }
 
-    
-    convertirEnTurnoReal(idTurno, paciente, servicio, medico) {
-    this.ocupar(); 
+    convertirEnTurnoReal(paciente, servicio, medico) {
+        this.ocupar(); 
 
-    return new Turno({
-        id: idTurno,
-        paciente: paciente,
-        medico: medico, 
-        especialidad: servicio.nombre,
-        monto: servicio.costoServicio,
-        fecha: this.fecha,
-        hora: this.hora,
-        sede: this.sede,
-        estadoActual: "RESERVADO"
-    });
+        return new Turno({
+            id: null, // Dejamos que Mongo lo asigne automáticamente al insertarlo
+            paciente: paciente,
+            medico: medico, 
+            especialidad: servicio.nombre,
+            monto: servicio.costoServicio,
+            fecha: this.fecha,
+            hora: this.hora,
+            sede: this.sede,
+            estadoActual: "RESERVADO"
+        });
     }
 }

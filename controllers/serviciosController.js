@@ -21,13 +21,15 @@ const aServicioRest = (servicio) => {
   }
 }
 
-export class ServiciosController {
 
-   constructor(medicosRepository) {
-    this.medicosRepository = medicosRepository
+export class ServiciosController  {
+  medicosRepository;
+
+  constructor(medicosRepository) {
+    this.medicosRepository = medicosRepository;
   }
+  async listarServicios(req, res) {
 
-  async  listarServicios(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
       const servicios = await this.medicosRepository.obtenerServicios(medicoId)
@@ -59,12 +61,25 @@ export class ServiciosController {
   async crearServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)
+
       const { nombre, tipo, duracionEnMins, costoServicio } = req.body
 
       const servicios = await this.medicosRepository.obtenerServicios(medicoId)
       const idServicio = (servicios.length > 0 ? Math.max(...servicios.map(s => s.id)) : 0) + 1
 
       const nuevoServicio = new Servicio(idServicio, nombre, tipo, duracionEnMins, costoServicio)
+/*
+      const medico = await this.medicosRepository.obtenerMedicoPorId(medicoId)
+      const idServicio = medico.servicios.length + 1
+      const nuevoServicio = new Servicio(
+        idServicio,
+        req.body.nombre,
+        req.body.tipo,
+        req.body.duracionEnMins,
+        req.body.costoServicio
+      )
+      //const nuevoServicio = new Servicio(idServicio, req.body.nombre, req.body.tipo)
+*/
       await this.medicosRepository.agregarServicio(medicoId, nuevoServicio)
       res.status(201).json(aServicioRest(nuevoServicio))
     } catch (error) {
@@ -99,7 +114,9 @@ export class ServiciosController {
     try {
       const medicoId = parseInt(req.params.medicoId)
       const servicioId = parseInt(req.params.servicioId)
+
        await this.medicosRepository.eliminarServicio(medicoId, servicioId)
+
       res.status(200).json({ mensaje: "Servicio eliminado exitosamente" })
     } catch (error) {
       if (error instanceof MedicoInexistente || error instanceof ServicioInexistente) {

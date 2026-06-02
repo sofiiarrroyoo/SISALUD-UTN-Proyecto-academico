@@ -17,20 +17,25 @@ const aDisponibilidadRest = (disponibilidad) => {
 const deDisponibilidadRest = (disponibilidadRest) => {
   return {
     numero: parseInt(disponibilidadRest.numero),
-    mes: parseInt(disponibilidadRest.mes),                // NUEVO
-    anio: parseInt(disponibilidadRest.anio),     // NUEVO
+    mes: parseInt(disponibilidadRest.mes),                
+    anio: parseInt(disponibilidadRest.anio),     
     horaInicio: disponibilidadRest.horaInicio,
     horaFin: disponibilidadRest.horaFin,
     sede: disponibilidadRest.sede  
   }
 };
 
-export const DisponibilidadesController = {
+export class DisponibilidadesController {
+  medicosRepository;
 
-  obtenerDisponibilidades(req, res) {
+  constructor(medicosRepository) {
+    this.medicosRepository = medicosRepository;
+  }
+
+  async obtenerDisponibilidades(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
-      const disponibilidades = MedicosRepository.obtenerDisponibilidades(medicoId);
+      const disponibilidades = await this.medicosRepository.obtenerDisponibilidades(medicoId);
       res.status(200).json(disponibilidades.map(aDisponibilidadRest));
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -40,13 +45,13 @@ export const DisponibilidadesController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  obtenerDisponibilidadPorDia(req, res) {
+  async obtenerDisponibilidadPorMes(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
-      const dia = req.params.dia;
-      const disponibilidades = MedicosRepository.obtenerDisponibilidadPorDia(medicoId, dia);
+      const mes = req.params.mes;
+      const disponibilidades = await this.medicosRepository.obtenerDisponibilidadPorMes(medicoId, mes);
       res.status(200).json(disponibilidades.map(aDisponibilidadRest));
     } catch (error) {
       if (error instanceof MedicoInexistente) {
@@ -56,12 +61,25 @@ export const DisponibilidadesController = {
         res.status(500).json({ error: "Error interno del servidor" });
       }
     }
-  },
+  }
 
-  crearDisponibilidad(req, res) {
+  async crearDisponibilidad(req, res) {
     try {
+      /*const mesesATexto = {
+        "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+        "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
+      };
+
+      if (req.body && typeof req.body.mes === 'string') {
+        const mesLower = req.body.mes.trim().toLowerCase();
+        if (mesesATexto[mesLower]) {
+          req.body.mes = mesesATexto[mesLower]; // Transforma "Julio" en 7 dentro del req.body original
+        }
+      }*/
+      req.body.mes = DisponibilidadHoraria.convertirMesANumero(req.body.mes)
+
       const medicoId = parseInt(req.params.medicoId);
-      const medico = MedicosRepository.obtenerMedicoPorId(medicoId);
+      const medico = await this.medicosRepository.obtenerMedicoPorId(medicoId);
       
       const datosDisponibilidad = deDisponibilidadRest(req.body);
       const idDisponibilidad = medico.disponibilidades.length + 1;
@@ -69,14 +87,14 @@ export const DisponibilidadesController = {
       const nuevaDisponibilidad = new DisponibilidadHoraria(
         idDisponibilidad,
         datosDisponibilidad.numero,
-        datosDisponibilidad.mes,
+        datosDisponibilidad.mes, 
         datosDisponibilidad.anio,
         datosDisponibilidad.horaInicio,
         datosDisponibilidad.horaFin,
         datosDisponibilidad.sede
       );
 
-      MedicosRepository.agregarDisponibilidad(medicoId, nuevaDisponibilidad);
+      await this.medicosRepository.agregarDisponibilidad(medicoId, nuevaDisponibilidad);
       
       res.status(201).json(aDisponibilidadRest(nuevaDisponibilidad));
     } catch (error) {
@@ -91,15 +109,29 @@ export const DisponibilidadesController = {
         res.status(400).json({ error: error.message });
       }
     }
-  },
+  }
+  
 
-  actualizarDisponibilidad(req, res) {
+  async actualizarDisponibilidad(req, res) {
     try {
+      /*const mesesATexto = {
+        "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+        "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
+      };
+
+      if (req.body && typeof req.body.mes === 'string') {
+        const mesLower = req.body.mes.trim().toLowerCase();
+        if (mesesATexto[mesLower]) {
+          req.body.mes = mesesATexto[mesLower]; // Transforma "Junio" en 6 antes de que entre a deDisponibilidadRest
+        }
+      }*/
+      req.body.mes = DisponibilidadHoraria.convertirMesANumero(req.body.mes)
+
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
-      const nuevosDatos = deDisponibilidadRest(req.body);
+      const nuevosDatos = deDisponibilidadRest(req.body); // Ahora parseInt(6) va a dar 6 perfecto
 
-      const disponibilidadActualizada = MedicosRepository.actualizarDisponibilidad(
+      const disponibilidadActualizada = await this.medicosRepository.actualizarDisponibilidad(
         medicoId,
         idDisponibilidad,
         nuevosDatos
@@ -111,21 +143,18 @@ export const DisponibilidadesController = {
         res.status(404).json({ error: error.message });
       } else if (error instanceof SolapamientoDeDisponibilidades) {
         res.status(409).json({ error: error.message });
-      } else if (error instanceof DisponibilidadInvalida) {
-        res.status(400).json({ error: error.message });
       } else {
-        console.error(error);
         res.status(400).json({ error: error.message });
       }
     }
-  },
+  }
 
-  eliminarDisponibilidad(req, res) {
+  async eliminarDisponibilidad(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId);
       const idDisponibilidad = parseInt(req.params.idDisponibilidad);
 
-      MedicosRepository.eliminarDisponibilidad(medicoId, idDisponibilidad);
+      await this.medicosRepository.eliminarDisponibilidad(medicoId, idDisponibilidad);
 
       res.status(200).json({ mensaje: "Disponibilidad eliminada exitosamente" });
     } catch (error) {
