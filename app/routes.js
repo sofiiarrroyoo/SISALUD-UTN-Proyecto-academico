@@ -38,7 +38,7 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.post('/medicos/:medicoId/disponibilidades', disponibilidadesController.crearDisponibilidad.bind(disponibilidadesController));
   app.put('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.actualizarDisponibilidad.bind(disponibilidadesController));
   app.delete('/medicos/:medicoId/disponibilidades/:idDisponibilidad', disponibilidadesController.eliminarDisponibilidad.bind(disponibilidadesController));
-
+*/
   // Servicios
   app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
 
@@ -46,7 +46,9 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.get('/medicos/:medicoId/servicios/:servicioId', serviciosController.obtenerServicio.bind(serviciosController));
   app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
   app.put('/medicos/:medicoId/servicios/:servicioId', serviciosController.actualizarServicio.bind(serviciosController));
-  app.delete('/medicos/:medicoId/servicios/:servicioId', serviciosController.eliminarServicio.bind(serviciosController));*/
+
+  app.delete('/medicos/:medicoId/servicios/:servicioId', serviciosController.eliminarServicio.bind(serviciosController));
+    
 
   // --- NOTIFICACIONES ---
   app.get('/notificaciones/:idUsuario', notificacionesController.obtenerNotificaciones.bind(notificacionesController));

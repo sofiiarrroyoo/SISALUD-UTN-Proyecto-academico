@@ -5,7 +5,10 @@ import { Servicio } from "../domain/Servicio.js";
 import {TurnoInexistente} from "../excepciones/excepcionesTurnos.js";
 import { Turno } from "../domain/Turno.js";
 import { Estado } from "../domain/EstadoTurno.js"
-
+import { PacientesRepository } from "./pacientesRepository.js";
+import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
+import { EspacioEnAgenda } from "../domain/EspacioAgenda.js";
+import { ServicioInexistente, ServicioYaExistente } from "../excepciones/excepcionesServicios.js";
 import { DisponibilidadHoraria } from "../domain/DisponibilidadHoraria.js";
 import { ObjectId } from "mongodb";
 import { EspacioEnAgenda } from "../domain/EspacioAgenda.js";
@@ -25,10 +28,31 @@ export class MedicosRepository{
   constructor(db, pacientesRepository) {
     this.medicosCollection = db.collection("medicos");
     this.turnosCollection = db.collection("turnos");
-    
     this.pacientesRepository = pacientesRepository; 
+    this.inicializarMedicos();
   }
 
+  async inicializarMedicos() {
+    const cantidad = await this.medicosCollection.countDocuments()
+    if (cantidad === 0) {
+        const docs = this.medicos.map(m => ({
+            id: m.id,
+            nombre: m.nombre,
+            apellido: m.apellido,
+            email: m.email,
+            servicios: m.servicios ?? []
+        }))
+        await this.medicosCollection.insertMany(docs)
+        console.log("Médicos de prueba insertados en MongoDB")
+    }
+}
+
+  async agregarMedico(medico){
+    medico.id = this.obtenerSiguienteIdMedico()
+    this.medicos.push(medico);
+    return medico
+  }
+  
   async asegurarIndices() {
     try {
       await this.turnosCollection.createIndex(
@@ -476,62 +500,64 @@ export class MedicosRepository{
     );
   }
 
-  // --------- Servicios ---------
 
-  async agregarServicio(medicoId, servicio){
-    try {
-      const medico = await this.obtenerMedicoPorId(medicoId);
-      
-      const serviciosActuales = medico.obtenerServicios() || [];
-      const proximoId = serviciosActuales.length > 0 
-        ? Math.max(...serviciosActuales.map(s => s.id || 0)) + 1 
-        : 1;
+  //Servicios
+ 
+  async agregarServicio(medicoId, servicio) {
+    const doc = await this.medicosCollection.findOne({ id: medicoId })
+    if (!doc) throw new MedicoInexistente(medicoId)
 
-      const servicioInstanciado = new Servicio(
-        proximoId,
-        servicio.nombre,
-        servicio.tipo,
-        parseInt(servicio.duracionEnMins) || 30,
-        parseFloat(servicio.costoServicio) || 0
-      );
+    // Validación: no puede haber dos servicios con mismo nombre y tipo
+    const yaExiste = (doc.servicios ?? []).some(s => s.nombre === servicio.nombre && s.tipo === servicio.tipo)
+    if (yaExiste) throw new ServicioYaExistente(servicio.nombre, servicio.tipo)
 
-      medico.agregarServicio(servicioInstanciado);
-      medico.recalcularAgenda(); 
-      
-      await this.guardarMedico(medico, medicoId); 
-      return medico;
-
-    } catch (error) {
-    
-      throw error;
-    }
+    await this.medicosCollection.updateOne(
+        { id: medicoId },
+        { $push: { servicios: { id: servicio.id, nombre: servicio.nombre, tipo: servicio.tipo, duracionEnMins: servicio.duracionEnMins, costoServicio: servicio.costoServicio } } }
+    )
+    return servicio
   }
 
-
-  async obtenerServicios(medicoId){
-    const medico= await this.obtenerMedicoPorId(medicoId);
-    return medico.obtenerServicios();
+  async obtenerServicios(medicoId) {
+    const doc = await this.medicosCollection.findOne({ id: medicoId })
+    if (!doc) throw new MedicoInexistente(medicoId)
+    return doc.servicios ?? []
   }
 
-  async obtenerServicioPorId(medicoId,servicioId){
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    return medico.obtenerServicioPorId(servicioId);
+  async obtenerServicioPorId(medicoId, servicioId) {
+    const doc = await this.medicosCollection.findOne({ id: medicoId })
+    if (!doc) throw new MedicoInexistente(medicoId)
+    const servicio = doc.servicios?.find(s => s.id === servicioId)
+    if (!servicio) throw new ServicioInexistente(servicioId)
+    return servicio
   }
 
-  async actualizarServicio(medicoId, servicioId, datos){
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    const servicio = medico.actualizarServicio(servicioId, datos);
-    await this.guardarMedico(medico);
-    return servicio;
+  async actualizarServicio(medicoId, servicioId, datos) {
+    await this.obtenerServicioPorId(medicoId, servicioId) // valida que existan
+
+    const campos = {}
+    if (datos.nombre !== undefined) campos["servicios.$.nombre"] = datos.nombre
+    if (datos.tipo !== undefined) campos["servicios.$.tipo"] = datos.tipo
+    if (datos.duracionEnMins !== undefined) campos["servicios.$.duracionEnMins"] = datos.duracionEnMins
+    if (datos.costoServicio !== undefined) campos["servicios.$.costoServicio"] = datos.costoServicio
+
+    await this.medicosCollection.updateOne( //
+        { id: medicoId, "servicios.id": servicioId },
+        { $set: campos }
+    )
+    return await this.obtenerServicioPorId(medicoId, servicioId)
   }
 
   async eliminarServicio(medicoId, servicioId) {
-    const medico = await this.obtenerMedicoPorId(medicoId);
-    const servicioEliminado = medico.eliminarServicio(servicioId);
-    await this.guardarMedico(medico);
-    return servicioEliminado;  
+    const servicio = await this.obtenerServicioPorId(medicoId, servicioId) // valida que exista
+    await this.medicosCollection.updateOne(
+        { id: medicoId },
+        { $pull: { servicios: { id: servicioId } } }
+    )
+    return servicio
+
+
   }
-  
 
   // --------- Turnos ---------
 
