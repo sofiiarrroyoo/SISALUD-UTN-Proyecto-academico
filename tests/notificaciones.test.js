@@ -3,10 +3,10 @@ import request from 'supertest';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-import { NotificacionesRepository } from '../repositories/notificacionesRepository.js';
-import { NotificacionesController } from '../controllers/notificacionesController.js';
-import { crearRutasNotificaciones } from '../routes/notificacionesRoutes.js';
-import { Notificacion } from '../domain/Notificacion.js';
+import { NotificacionesRepository } from '../server/repositories/notificacionesRepository.js';
+import { NotificacionesController } from '../server/controllers/notificacionesController.js';
+import { crearRutasNotificaciones } from '../server/routes/notificacionesRoutes.js';
+import { Notificacion } from '../server/domain/Notificacion.js';
 
 describe('🧪 Tests de Integración - Módulo Notificaciones', () => {
   let mongoServer;

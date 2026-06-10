@@ -1,12 +1,12 @@
 import express from "express"
 import bodyParser from "body-parser"
 //import router from "./routes/router.js"
-import { configureRoutes } from "./app/routes.js"
+import { configureRoutes } from "./server/app/routes.js"
 import swaggerUi from 'swagger-ui-express'
 import { readFileSync } from 'fs'
 import { parse } from 'yaml' // Importamos parse de yaml
-import { conectarDB } from "./config/database.js"
-import { buildAppContext } from "./app/context.js"
+import { conectarDB } from "./server/config/database.js"
+import { buildAppContext } from "./server/app/context.js"
 
 const spec = parse(readFileSync('./docs.yaml', 'utf-8'))
 const app = express()
