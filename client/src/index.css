@@ -1,0 +1,29 @@
+
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* client/src/index.css */
+:root {
+  /* Paleta Sweet Medical (Azules y Celestes) */
+  --color-primary: #1E3A8A;       /* Azul Oscuro para headers y elementos de confianza */
+  --color-secondary: #3B82F6;     /* Celeste Vivo para botones de acción y destaques */
+  --color-bg-light: #F0F9FF;      /* Celeste ultra claro para fondos de secciones y tarjetas */
+  --color-text-dark: #1F2937;     /* Gris oscuro para textos principales (buen contraste) */
+  --color-text-muted: #4B5563;    /* Gris medio para textos secundarios */
+  --color-white: #FFFFFF;
+  
+  /* Utilidades visuales */
+  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --radius-md: 8px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--color-white);
+  color: var(--color-text-dark);
+  -webkit-font-smoothing: antialiased;
+}
