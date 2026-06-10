@@ -44,3 +44,9 @@
   color: var(--color-primary);
   font-weight: 700;
 }
+
+.brand-logo-img {
+  height: 45px; /* Ajusta el tamaño para que quede armónico con el texto */
+  width: auto;
+  object-fit: contain;
+}

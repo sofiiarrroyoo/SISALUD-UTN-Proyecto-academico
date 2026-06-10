@@ -1,21 +1,27 @@
 /* client/src/components/headers/Navbar.css */
+/* client/src/components/headers/Navbar.css */
 .site-navbar {
-  background-color: var(--color-primary); /* Tu azul oscuro institucional */
+  /* 🚀 Seteamos el azul marino oscuro idéntico al inicio del degradado */
+  background-color: #0a2240; 
   padding: 0.85rem 2rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  
+  /* Un reaseguro para que se pegue e integre visualmente sin líneas grises */
+  border-top: 1px solid #0a2240; 
 }
 
 .navbar-links {
-  list-style: none; /* Chau puntitos negros molestos */
+  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex; /* Alinea los links en horizontal de forma mágica */
-  gap: 2.5rem;   /* Espaciado generoso entre botones */
+  display: flex;
+  gap: 2.5rem;
 }
 
 .nav-item {
-  color: #DBEAFE; /* Un celeste pastel muy fino que contrasta hermoso */
-  text-decoration: none; /* Le saca la línea subrayada de link viejo */
+  /* Un celeste pastel nítido que contrasta hermoso sobre el azul marino */
+  color: #DBEAFE; 
+  text-decoration: none;
   font-weight: 600;
   font-size: 1rem;
   letter-spacing: 0.03em;
@@ -24,8 +30,8 @@
   border-radius: var(--radius-md);
 }
 
-/* El efecto cuando pasás el mouse por arriba */
+/* El efecto al pasar el mouse */
 .nav-item:hover {
-  color: var(--color-white);
-  background-color: rgba(255, 255, 255, 0.1); /* Sombreado sutil al flotar */
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08); /* Brillo sutil */
 }

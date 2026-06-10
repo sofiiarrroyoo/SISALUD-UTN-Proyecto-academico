@@ -3,6 +3,7 @@ import React from 'react';
 import { Outlet } from "react-router-dom";
 import Header from "../../components/headers/Header.jsx";
 import Navbar from "../../components/headers/Navbar.jsx";
+import Footer from "../../components/footers/Footer.jsx"; // 🚀 1. Importamos el Footer
 
 const Layout = () => {
   return (
@@ -15,6 +16,8 @@ const Layout = () => {
       
       {/* El comodín donde React Router va a meter la Home */}
       <Outlet />
+
+      <Footer /> {/* 🚀 2. Lo estampamos abajo de todo */}
     </>
   );
 };

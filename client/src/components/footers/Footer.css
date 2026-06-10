@@ -1,0 +1,146 @@
+/* client/src/components/footers/Footer.css */
+.site-footer {
+  background-color: #0a2240; /* El azul marino idéntico al degradado y Navbar */
+  color: #CBD5E1; /* Texto claro y limpio para las listas */
+  padding: 3rem 4rem 1.5rem 4rem;
+  margin-top: auto;
+  border-top: 4px solid #008BEA; /* Tu celeste premium marcando la división */
+  font-family: inherit;
+}
+
+/* Fila Superior: Logo a la izquierda, Redes a la derecha */
+.footer-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.footer-logo-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-logo-img {
+  height: 45px;
+  width: auto;
+  object-fit: contain;
+}
+
+.footer-logo-title {
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 🚀 CONTENEDOR DE ICONOS DE REDES */
+.footer-social-icons {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.social-icon-link {
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* El círculo o contenedor de cada icono */
+.icon-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.05); /* Fondo redondo sutil */
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  cursor: pointer;
+  overflow: hidden; /* Evita que la foto se salga del círculo si es muy grande */
+  transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out; 
+}
+
+/* 🚀 NUEVA CLASE: Controla el tamaño de las fotos de los logos */
+.social-icon-img {
+  width: 24px;  /* Ajusta el tamaño de la foto para que no sature el círculo */
+  height: 24px;
+  object-fit: contain; /* Mantiene la proporción original de tu logo sin estirarlo */
+}
+
+/* 🚀 ANIMACIÓN AL PASAR EL MOUSE (HOVER) */
+.social-icon-link:hover .icon-wrapper {
+  transform: scale(1.22); /* Se agranda un 22% como pediste */
+  background-color: #008BEA; /* Cambia al celeste premium al flotar */
+}
+
+/* Línea divisoria fina */
+.footer-divider {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 0 0 2.5rem 0;
+}
+
+/* Distribución en 4 columnas como el Hospital Alemán */
+.footer-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.5rem;
+  margin-bottom: 3rem;
+}
+
+.footer-nav-column h5 {
+  color: #ffffff; /* Títulos de columna en blanco nítido */
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.03em;
+}
+
+.footer-nav-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-nav-column ul li {
+  font-size: 1.05rem;
+  color: #94A3B8; /* Gris suave para que no compita visualmente */
+  margin-bottom: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+/* Efecto hover sobre los links de las columnas */
+.footer-nav-column ul li:hover {
+  color: #008BEA; /* Se iluminan en celeste al pasar el mouse */
+}
+
+/* Barra inferior del copyright */
+.footer-bottom-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.footer-bottom-bar p {
+  font-size: 0.85rem;
+  color: #64748B;
+  margin: 0;
+}
+
+/* Ajuste responsivo para pantallas más chicas */
+@media (max-width: 768px) {
+  .site-footer {
+    padding: 2rem 1.5rem 1.5rem 1.5rem;
+  }
+  .footer-top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .footer-social-icons {
+    align-self: flex-start;
+  }
+}

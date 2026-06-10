@@ -4,121 +4,125 @@
   width: 100%;
 }
 
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg, 
+    rgb(10, 34, 64) 0%,   
+    rgba(10, 34, 64, 0.824) 50%,  
+    rgba(10, 34, 64, 0.128) 100%   
+  );
+  z-index: 1;
+}
+
 .hero-section {
-  background: linear-gradient(135deg, var(--color-bg-light) 0%, #E0F2FE 100%);
-  padding: 5rem 2rem;
+  position: relative;
+  background-image: url('../../../public/img/medicos.jpg');
+  background-size: cover;
+  background-position: right top;
+  padding: 8rem 2rem;
   text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  min-height: 450px;
+  margin-top: -1px; 
 }
 
 .hero-content {
-  max-width: 800px;
+  position: relative;
+  max-width: 900px;
   margin: 0 auto;
+  z-index: 2; /* Por encima del degradado */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 4rem;
+  
+  text-align: center;      
+  align-items: center;     
+  justify-content: center; 
 }
 
 .hero-title {
-  color: var(--color-primary);
-  font-size: 2.5rem;
+  color: var(--color-white);
+  font-size: 3.2rem;
   font-weight: 800;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
   letter-spacing: -0.025em;
 }
 
 .hero-subtitle {
-  color: var(--color-text-muted);
-  font-size: 1.2rem;
-  line-height: 1.6;
-  margin-bottom: 2rem;
+  color: #E2E8F0; 
+  font-size: 1.35rem;
+  font-weight: 400;
+  margin-bottom: 2.5rem;
 }
 
 .hero-cta-button {
-  background-color: var(--color-secondary);
+  background-color: #008BEA; 
   color: var(--color-white);
   border: none;
-  padding: 0.85rem 2rem;
-  font-size: 1.1rem;
+  padding: 1rem 2.5rem;
+  font-size: 1.15rem;
   font-weight: 600;
   border-radius: var(--radius-md);
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 139, 234, 0.4);
   transition: transform 0.2s, background-color 0.2s;
 }
 
 .hero-cta-button:hover {
-  background-color: #2563EB; 
+  background-color: #0077ca;
   transform: translateY(-2px);
 }
 
 .features-section {
-  padding: 4rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 5rem 2rem;
+  background-color: var(--color-white);
   text-align: center;
 }
 
 .section-title {
   color: var(--color-primary);
-  font-size: 1.8rem;
-  margin-bottom: 3rem;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 3.5rem;
 }
 
 .features-grid {
   display: flex;
   justify-content: center;
-  gap: 2rem;
+  gap: 2.5rem;
   flex-wrap: wrap;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .feature-card {
   background-color: var(--color-white);
-  border: 1px solid #E5E7EB;
+  border: 1px solid #E2E8F0;
   border-radius: var(--radius-md);
-  padding: 2.5rem 1.5rem;
-  width: 300px;
+  padding: 3rem 2rem;
+  width: 320px;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .feature-card:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.05);
 }
 
 .feature-icon {
   font-size: 2.5rem;
   display: block;
-  margin-bottom: 1rem;
-}
-
-.feature-card h4 {
-  color: var(--color-primary);
-  font-size: 1.25rem;
-  margin-bottom: 0.75rem;
-}
-
-.feature-card p {
-  color: var(--color-text-muted);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.info-section {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  padding: 4rem 2rem;
-  text-align: center;
-}
-
-.info-box {
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.info-box h3 {
-  font-size: 1.75rem;
-  margin-bottom: 1rem;
-}
-
-.info-box p {
-  font-size: 1.05rem;
-  line-height: 1.6;
-  opacity: 0.9;
+  margin-bottom: 1.5rem;
 }
