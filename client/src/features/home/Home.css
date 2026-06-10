@@ -126,3 +126,186 @@
   display: block;
   margin-bottom: 1.5rem;
 }
+
+.testimonials-section {
+  background-color: #f3f4f6; /* Gris claro sofisticado para cortar con el blanco */
+  padding: 5rem 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+/* La tarjeta contenedora blanca */
+.testimonial-card {
+  background-color: var(--color-white);
+  max-width: 1000px;
+  width: 100%;
+  display: flex;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  overflow: hidden; /* Mantiene la foto alineada al borde */
+}
+
+/* Área de la Foto (Izquierda) */
+.testimonial-image-area {
+  flex: 1;
+  min-width: 300px;
+  max-width: 400px;
+}
+
+.testimonial-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Hace que la foto llene el alto perfecto sin deformarse */
+  display: block;
+}
+
+/* Área del Texto (Derecha) */
+.testimonial-content-area {
+  flex: 1.5;
+  padding: 3rem 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  text-align: left; /* Alineación a la izquierda como tu referencia */
+}
+
+/* Las comillas gigantes azules */
+.testimonial-quote-icon {
+  color: #008BEA; /* El celeste/azul de tu paleta */
+  font-size: 6rem;
+  font-family: serif;
+  line-height: 1;
+  position: absolute;
+  top: 1rem;
+  left: 3.5rem;
+  opacity: 0.25;
+}
+
+.testimonial-tagline {
+  color: #0a2240; /* Tu azul marino oscuro */
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 1.5rem;
+}
+
+.testimonial-quote-text {
+  color: #008BEA; /* El texto principal destacado en azul/celeste */
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 2rem;
+}
+
+.testimonial-author {
+  color: #334155;
+  font-size: 1.1rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Botón contorneado estilo Hospital Alemán */
+.testimonial-btn {
+  background-color: transparent;
+  color: #0a2240; /* Texto en tu azul corporativo */
+  border: 2px solid #0a2240;
+  padding: 0.75rem 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 30px; /* Bordes redondeados tipo píldora */
+  cursor: pointer;
+  width: fit-content;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Efecto hover del botón */
+.testimonial-btn:hover {
+  background-color: #0a2240;
+  color: var(--color-white);
+}
+
+/* Ajuste responsivo por si se achica la pantalla */
+@media (max-width: 768px) {
+  .testimonial-card {
+    flex-direction: column;
+  }
+  .testimonial-image-area {
+    max-width: 100%;
+    height: 300px;
+  }
+  .testimonial-content-area {
+    padding: 2.5rem 2rem;
+  }
+  .testimonial-quote-icon {
+    left: 1.5rem;
+  }
+}
+
+.carousel-wrapper {
+  position: relative;
+  max-width: 1100px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2.5rem; /* Espacio de seguridad para las flechas flotantes */
+}
+
+/* Estilo base para las flechas circulares (Estilo Alemán) */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--color-white);
+  color: #0a2240; /* Tu azul marino oscuro */
+  border: 1px solid #E2E8F0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  line-height: 42px; /* Centrado vertical del caracter de la flecha */
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Posicionamiento de cada lado */
+.arrow-left {
+  left: 0;
+}
+
+.arrow-right {
+  right: 0;
+}
+
+/* Efecto hover interactivo para las flechas */
+.carousel-arrow:hover {
+  background-color: #008BEA; /* Se pinta de tu celeste premium */
+  color: var(--color-white);
+  border-color: #008BEA;
+  transform: translateY(-50%) scale(1.08); /* Se agranda un cachito */
+}
+
+/* Ajuste responsivo para que en celulares las flechas no pisen el texto */
+@media (max-width: 768px) {
+  .carousel-wrapper {
+    padding: 0;
+  }
+  .carousel-arrow {
+    position: static;
+    transform: none;
+    margin: 1rem 0.5rem;
+  }
+  .carousel-arrow:hover {
+    transform: scale(1.08);
+  }
+  .testimonials-section {
+    flex-direction: column;
+  }
+}
