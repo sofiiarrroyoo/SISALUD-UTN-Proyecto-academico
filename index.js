@@ -7,6 +7,7 @@ import { readFileSync } from 'fs'
 import { parse } from 'yaml' // Importamos parse de yaml
 import { conectarDB } from "./server/config/database.js"
 import { buildAppContext } from "./server/app/context.js"
+import cors from "cors" 
 
 const spec = parse(readFileSync('./docs.yaml', 'utf-8'))
 const app = express()
@@ -16,6 +17,7 @@ const DB_CLIENT = await conectarDB(DB_URI)
 const appContext = buildAppContext(DB_CLIENT)
 
 await appContext.medicosRepository.asegurarIndices();
+app.use(cors());
 app.use(bodyParser.json())
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec))
