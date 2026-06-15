@@ -12,6 +12,7 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
   const [seleccionado, setSeleccionado] = useState(null);
   
   const [servicioDelMedico, setServicioDelMedico] = useState(null);
+  const [especialidadSeleccionada, setEspecialidadSeleccionada] = useState(null);
 
   const [medicosReal, setMedicosReal] = useState([]);
   const [cargando, setCargando] = useState(false);
@@ -41,17 +42,44 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
     return () => clearTimeout(timeoutId);
   }, [busqueda, esPorMedico]);
 
+
+  useEffect(() => {
+    if (esPorMedico) return;
+
+    const obtenerTodosLosMedicos = async () => {
+      try {
+        setCargando(true);
+        const response = await fetch(`http://localhost:3000/medicos`);
+        if (!response.ok) throw new Error('Error al buscar médicos');
+        const data = await response.json();
+        setMedicosReal(data);
+      } catch (err) {
+        console.error("Error en la integración:", err);
+      } finally {
+        setCargando(false);
+      }
+    };
+
+    obtenerTodosLosMedicos();
+  }, [esPorMedico]);
+
+  // Extraemos dinámicamente las especialidades únicas de los médicos traídos
+  const especialidadesDisponibles = Array.from(
+    new Set(medicosReal.flatMap(medico => medico.servicios?.map(s => s.nombre) || []))
+  ).sort();
+
+  // Filtramos a los médicos que ofrecen la especialidad seleccionada
+  const medicosConEspecialidad = medicosReal.filter(m => 
+    m.servicios?.some(s => s.nombre === especialidadSeleccionada)
+  );
+
   const handleAvanzar = () => {
-    if (esPorMedico) {
-      if (!seleccionado || !servicioDelMedico) return;
-      onAvanzar({ medico: seleccionado, servicio: servicioDelMedico });
-    } else {
-      if (!seleccionado) return;
-      onAvanzar({ servicio: seleccionado });
-    }
+    // Ambos flujos ahora garantizan tener un médico y un servicio seleccionados
+    if (!seleccionado || !servicioDelMedico) return;
+    onAvanzar({ medico: seleccionado, servicio: servicioDelMedico });
   };
 
-  return (
+return (
     <div className="step-busqueda-container">
       <h2 className="step-titulo">
         {esPorMedico ? '¿Qué médico buscás?' : '¿Qué servicio necesitás?'}
@@ -61,6 +89,7 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
       </p>
 
       {esPorMedico ? (
+        //VISTA DE BUSCAR POR MEDICO
         <div className="step-busqueda-medico">
           <input
             type="text"
@@ -133,16 +162,62 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
 
         </div>
       ) : (
-        <div className="step-busqueda-servicios">
-          {SERVICIOS_MOCK.map(servicio => (
-            <button
-              key={servicio}
-              className={`step-servicio-chip ${seleccionado === servicio ? 'seleccionado' : ''}`}
-              onClick={() => setSeleccionado(servicio)}
-            >
-              {servicio}
-            </button>
-          ))}
+        //BUSQUEDA POR ESPECIALIDAD
+        <div className="step-busqueda-servicios-wrapper">
+          {cargando ? (
+             <p style={{ color: '#1a73e8', textAlign: 'center' }}>Cargando especialidades...</p>
+          ) : (
+            <>
+              <div className="step-busqueda-servicios">
+                {especialidadesDisponibles.map(servicio => (
+                  <button
+                    key={servicio}
+                    className={`step-servicio-chip ${especialidadSeleccionada === servicio ? 'seleccionado' : ''}`}
+                    onClick={() => {
+                      setEspecialidadSeleccionada(servicio);
+                      setSeleccionado(null); // Resetea el médico si cambia de especialidad
+                      setServicioDelMedico(null);
+                    }}
+                  >
+                    {servicio}
+                  </button>
+                ))}
+                {especialidadesDisponibles.length === 0 && (
+                  <p style={{ color: '#665' }}>No hay servicios cargados en el sistema.</p>
+                )}
+              </div>
+
+              {especialidadSeleccionada && (
+                <div style={{ marginTop: '2rem', textAlign: 'left' }}>
+                  <h4 style={{ marginBottom: '1rem', color: '#1e293b' }}>
+                    Profesionales disponibles para {especialidadSeleccionada}:
+                  </h4>
+                  <div className="step-busqueda-resultados">
+                    {medicosConEspecialidad.map(medico => (
+                      <div
+                        key={medico.id}
+                        className={`step-busqueda-item ${seleccionado?.id === medico.id ? 'seleccionado' : ''}`}
+                        onClick={() => {
+                          setSeleccionado(medico);
+                          // Asignamos automáticamente el servicio correspondiente de este médico
+                          const servElegido = medico.servicios.find(s => s.nombre === especialidadSeleccionada);
+                          setServicioDelMedico(servElegido);
+                        }}
+                      >
+                        <span className="step-busqueda-item-icono">👨‍⚕️</span>
+                        <div>
+                          <p className="step-busqueda-item-nombre">{medico.nombre} {medico.apellido || ''}</p>
+                          <p className="step-busqueda-item-sub">
+                            Costo: ${medico.servicios.find(s => s.nombre === especialidadSeleccionada)?.costoServicio || 0}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
 
