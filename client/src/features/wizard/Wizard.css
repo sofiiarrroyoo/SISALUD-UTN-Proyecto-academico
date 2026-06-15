@@ -1,0 +1,93 @@
+.wizard-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.wizard-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  margin-bottom: 3rem;
+}
+
+.wizard-progress-linea {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #e0e0e0;
+  z-index: 0;
+}
+
+.wizard-progress-fill {
+  height: 100%;
+  background-color: #1a73e8;
+  transition: width 0.4s ease;
+}
+
+.wizard-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 1;
+}
+
+.wizard-step-circulo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #e0e0e0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.wizard-step.activo .wizard-step-circulo {
+  background-color: #1a73e8;
+  color: white;
+}
+
+.wizard-step.completado .wizard-step-circulo {
+  background-color: #34a853;
+  color: white;
+}
+
+.wizard-step-nombre {
+  font-size: 0.75rem;
+  color: #999;
+  text-align: center;
+}
+
+.wizard-step.activo .wizard-step-nombre {
+  color: #1a73e8;
+  font-weight: 600;
+}
+
+.wizard-step.completado .wizard-step-nombre {
+  color: #34a853;
+}
+
+.wizard-contenido {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 600px) {
+  .wizard-step-nombre {
+    display: none;
+  }
+
+  .wizard-contenido {
+    padding: 1.5rem 1rem;
+  }
+}

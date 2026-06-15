@@ -55,7 +55,7 @@ const Home = () => {
         <div className="hero-content">
           <h2 className="hero-title">Tu salud, en manos de profesionales</h2>
           <p className="hero-subtitle">Cuidamos tu Salud con Excelencia y Calidad</p>
-          <button className="hero-cta-button" onClick={() => navigate('/turnos')}>
+          <button className="hero-cta-button" onClick={() => navigate('/reservar')}>
             Reservar Turno Online 🚀
           </button>
         </div>
