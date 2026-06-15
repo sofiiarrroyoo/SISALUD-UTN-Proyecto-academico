@@ -52,14 +52,8 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
         const data = await response.json();
         const turnosBackend = data.turnos || [];
         
-        // RADAR 1: Vemos las fechas originales
-        console.log("1. Fechas crudas del backend:", turnosBackend.map(t => t.fecha));
-
         const fechasTraducidas = turnosBackend.map(turno => formatearFechaDesdeBackend(turno.fecha));
         
-        // RADAR 2: Vemos cómo las tradujo nuestro código
-        console.log("2. Fechas traducidas a formato Calendario:", fechasTraducidas);
-
         const diasConTurno = [...new Set(fechasTraducidas)];
         setFechasDisponibles(diasConTurno);
       } catch (err) {
@@ -77,9 +71,6 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
     const fechaLocal = new Date(date.getTime() - (offset * 60 * 1000));
     const str = fechaLocal.toISOString().split('T')[0];
     
-    // RADAR 3 (Opcional, se va a imprimir muchas veces): Vemos qué busca el calendario
-    // console.log("El calendario está buscando:", str, "¿Está en nuestra lista?", fechasDisponibles.includes(str));
-
     return fechasDisponibles.includes(str);
   };
 
