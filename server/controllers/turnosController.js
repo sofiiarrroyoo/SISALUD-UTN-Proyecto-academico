@@ -168,6 +168,25 @@ export class TurnosController {
     }
   }
 
+  async buscarMedicos(req, res) {
+    try {
+      const { nombre } = req.query;
+      let medicos;
+
+      if (nombre) {
+        medicos = await this.medicoRepository.buscarMedicosPorNombre(nombre);
+      } else {
+        medicos = await this.medicoRepository.listarMedicos();
+      }
+
+      return res.json(medicos);
+
+    } catch (error) {
+      console.error("Error al buscar médicos:", error);
+      return res.status(500).json({ error: "Error interno del servidor" });
+    }
+  }
+
   async reservarTurno(req, res) {
     try {
       const espacioId = parseInt(req.body.espacioId);

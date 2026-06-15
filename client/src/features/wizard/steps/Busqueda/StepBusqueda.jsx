@@ -1,5 +1,5 @@
 // src/features/wizard/steps/StepBusqueda.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './StepBusqueda.css';
 
 const SERVICIOS_MOCK = [
@@ -11,8 +11,35 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
   const [busqueda, setBusqueda] = useState('');
   const [seleccionado, setSeleccionado] = useState(null);
 
+  const [medicosReal, setMedicosReal] = useState([]);
+  const [cargando, setCargando] = useState(false);
+
   const esPorMedico = tipo === 'medico';
 
+  useEffect(() => {
+    if (!esPorMedico) return;
+
+    const buscarMedicosEnBackend = async () => {
+      try {
+        setCargando(true);
+        // Le mandamos el término de búsqueda por la URL (?nombre=...)
+        const response = await fetch(`http://localhost:3000/medicos?nombre=${busqueda}`);
+        if (!response.ok) throw new Error('Error al buscar médicos');
+        const data = await response.json();
+        setMedicosReal(data); // Guardamos los médicos reales de tu BDD
+      } catch (err) {
+        console.error("Error en la integración:", err);
+      } finally {
+        setCargando(false);
+      }
+    };
+
+    const timeoutId = setTimeout(() => {
+      buscarMedicosEnBackend();
+    }, 300);
+    return () => clearTimeout(timeoutId);
+ }, [busqueda, esPorMedico]);
+    /*
   const medicosMock = [
     { id: 1, nombre: 'Juan Castro', especialidad: 'Cardiología' },
     { id: 2, nombre: 'Josefa Castro', especialidad: 'Odontología' },
@@ -21,7 +48,8 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
 
   const medicosFiltrados = medicosMock.filter(m =>
     m.nombre.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  );*/
+
 
   const handleAvanzar = () => {
     if (!seleccionado) return;
@@ -51,7 +79,7 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
             className="step-busqueda-input"
           />
           <div className="step-busqueda-resultados">
-            {medicosFiltrados.map(medico => (
+            {/*{medicosFiltrados.map(medico => (
               <div
                 key={medico.id}
                 className={`step-busqueda-item ${seleccionado?.id === medico.id ? 'seleccionado' : ''}`}
@@ -63,7 +91,24 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
                   <p className="step-busqueda-item-sub">{medico.especialidad}</p>
                 </div>
               </div>
+            ))}*/}
+            {medicosReal.map(medico => (
+              <div
+                key={medico.id}
+                className={`step-busqueda-item ${seleccionado?.id === medico.id ? 'seleccionado' : ''}`}
+                onClick={() => setSeleccionado(medico)}
+              >
+                <span className="step-busqueda-item-icono">👨‍⚕️</span>
+                <div>
+                  <p className="step-busqueda-item-nombre">{medico.nombre} {medico.apellido || ''}</p>
+                  <p className="step-busqueda-item-sub">{medico.especialidad || 'Profesional'}</p>
+                </div>
+              </div>
             ))}
+            
+            {!cargando && medicosReal.length === 0 && busqueda && (
+              <p style={{ color: '#666', padding: '1rem' }}>No se encontraron profesionales con ese nombre.</p>
+            )}
           </div>
         </div>
       ) : (

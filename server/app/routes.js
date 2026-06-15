@@ -27,6 +27,7 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.delete('/pacientes/:pacienteId', pacientesController.eliminarPaciente.bind(pacientesController));
 
   // --- MÉDICOS ---
+  app.get('/medicos', turnosController.buscarMedicos.bind(turnosController)); 
   app.post('/medicos', turnosController.registrarMedico.bind(turnosController));
   app.post('/medicos/turnos', turnosController.generarTurnos.bind(turnosController));
 

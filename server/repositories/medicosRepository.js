@@ -99,6 +99,15 @@ export class MedicosRepository{
     return medicosData.map(medicoData => this.instanciarMedico(medicoData))
   }
 
+  async buscarMedicosPorNombre(textoBusqueda) {
+    const medicosData = await this.medicosCollection.find({
+      // El $regex con la "i" hace que busque el texto ignorando mayúsculas y minúsculas
+      nombre: { $regex: new RegExp(textoBusqueda, "i") }
+    }).toArray();
+    
+    return medicosData.map(medicoData => this.instanciarMedico(medicoData));
+  }
+
   instanciarMedico(medicoData) {
       const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map(d =>
           new DisponibilidadHoraria(d.id, d.numero, d.mes, d.anio, d.horaInicio, d.horaFin, d.sede)
@@ -133,56 +142,6 @@ export class MedicosRepository{
     if (!medicoData) throw new MedicoInexistente(id)
     return this.instanciarMedico(medicoData)
   }
-/*
- async obtenerMedicoPorId(id){
-    const medicoData = await this.medicosCollection.findOne({ id: parseInt(id) });
-    
-    if (!medicoData) {
-        throw new MedicoInexistente(id);
-      //throw new Error(`El Medico con id: ${id} no existe`);
-    }
-    
-    const disponibilidadesInstanciadas = (medicoData.disponibilidades || []).map(d => 
-      new DisponibilidadHoraria(
-        d.id,
-        d.numero,
-        d.mes,
-        d.anio,
-        d.horaInicio,
-        d.horaFin,
-        d.sede
-      )
-    )
-
-    const serviciosData = medicoData.servicios || [];
-    const serviciosInstanciados = serviciosData.map(s => {
-      return new Servicio(
-        s.id || 1, 
-        s.nombre,
-        s.tipo,
-        s.duracionEnMins,
-        s.costoServicio
-      );
-    });
-
-    const espaciosInstanciados = (medicoData.espaciosAgenda || []).map(e => {
-      const espacio = new EspacioEnAgenda(e.id, e.fecha, e.hora, e.sede);
-      espacio.ocupado = e.ocupado || false; 
-      return espacio;
-    });
-
-    return new Medico(
-      medicoData.id,
-      medicoData.nombre,
-      medicoData.apellido,
-      medicoData.email,
-      serviciosInstanciados,
-      medicoData.sedes || [],
-      espaciosInstanciados,
-      disponibilidadesInstanciadas 
-    );
-  }*/
-
 
   async guardarMedico(medicoActualizado, idReal = null){
     const listaDisponibilidades = medicoActualizado.disponibilidades || [];
