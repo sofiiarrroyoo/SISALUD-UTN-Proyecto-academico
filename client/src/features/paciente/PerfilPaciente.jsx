@@ -3,42 +3,60 @@ import './PerfilPaciente.css';
 
 const PACIENTE_ID = 1;
 
+const MESES = {
+  enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5,
+  julio: 6, agosto: 7, septiembre: 8, octubre: 9, noviembre: 10, diciembre: 11,
+};
+
+const parsearFecha = (fechaStr) => {
+  const partes = fechaStr?.split(' de ');
+  if (!partes || partes.length !== 3) return null;
+  const dia = parseInt(partes[0]);
+  const mes = MESES[partes[1].toLowerCase()];
+  const anio = parseInt(partes[2]);
+  if (isNaN(dia) || mes === undefined || isNaN(anio)) return null;
+  return new Date(anio, mes, dia);
+};
+
 const PerfilPaciente = () => {
   const [paciente, setPaciente] = useState(null);
   const [turnos, setTurnos] = useState([]);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
 
+  const cargarDatos = async () => {
+    try {
+      setCargando(true);
+
+      const resPaciente = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}`);
+      if (!resPaciente.ok) throw new Error('Error al obtener los datos del paciente');
+      const dataPaciente = await resPaciente.json();
+      setPaciente(dataPaciente);
+
+      const resTurnos = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}/turnos`);
+      if (!resTurnos.ok) throw new Error('Error al obtener los turnos del paciente');
+      const dataTurnos = await resTurnos.json();
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      setTurnos((dataTurnos || []).filter(t => {
+        const fecha = parsearFecha(t.fecha);
+        return fecha && fecha < hoy;
+      }));
+
+      setCargando(false);
+    } catch (err) {
+      setError(err.message);
+      setCargando(false);
+    }
+  };
   useEffect(() => {
-    const cargarDatos = async () => {
-      try {
-        setCargando(true);
-
-        const resPaciente = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}`);
-        if (!resPaciente.ok) throw new Error('Error al obtener los datos del paciente');
-        const dataPaciente = await resPaciente.json();
-        setPaciente(dataPaciente);
-
-        const resTurnos = await fetch(`http://localhost:3000/turnos?pacienteId=${PACIENTE_ID}&limite=5&pagina=1`);
-        if (!resTurnos.ok) throw new Error('Error al obtener los turnos del paciente');
-        const dataTurnos = await resTurnos.json();
-        setTurnos(dataTurnos.turnos || []);
-
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setCargando(false);
-      }
-    };
-
     cargarDatos();
   }, []);
 
   if (cargando) return <div className="mensaje-cargando">Cargando perfil...</div>;
   if (error) return <div className="mensaje-error">Error: {error}</div>;
-  if (!paciente) return null;
+  if (!paciente) return <div className="mensaje-error">Error: No se encontró el paciente</div>;
 
-  // BACKEND: requiere que GET /pacientes/:id devuelva el objeto 'plan' con su array 'coberturas'
   const coberturas = paciente.plan?.coberturas ?? [];
 
   return (
@@ -54,7 +72,6 @@ const PerfilPaciente = () => {
 
       <div className="perfil-seccion">
         <h3 className="perfil-seccion-titulo">Plan de salud</h3>
-        {/* BACKEND: requiere que el repositorio hidrate el campo 'plan' del paciente al obtenerlo por ID */}
         {paciente.plan ? (
           <>
             <p><strong>Plan N°:</strong> {paciente.planId}</p>
@@ -70,26 +87,21 @@ const PerfilPaciente = () => {
                 ))}
               </div>
             ) : (
-              <p style={{ color: '#7f8c8d' }}>El plan no tiene coberturas registradas.</p>
+              <p className="perfil-texto-secundario">El plan no tiene coberturas registradas.</p>
             )}
           </>
         ) : (
-          <p style={{ color: '#7f8c8d' }}>No hay información de plan disponible.</p>
+          <p className="perfil-texto-secundario">No hay información de plan disponible.</p>
         )}
       </div>
 
       <div className="perfil-seccion">
-        <h3 className="perfil-seccion-titulo">Últimos turnos</h3>
+        <h3 className="perfil-seccion-titulo">Turnos previos</h3>
         {turnos.length === 0 ? (
           <div className="mensaje-vacio">No hay turnos registrados.</div>
         ) : (
-          // Reutiliza las clases turno-card, turno-header, turno-body, etc. de TableroTurnos.css
           <div className="turnos-grid">
             {turnos.map((turno) => {
-              const nombresServicios = turno.medico?.servicios?.length > 0
-                ? turno.medico.servicios.map(s => s.nombre).join(', ')
-                : 'No especificado';
-
               return (
                 <div key={turno.id} className="turno-card">
                   <div className="turno-header">
@@ -100,7 +112,7 @@ const PerfilPaciente = () => {
                   </div>
                   <div className="turno-body">
                     <p><strong>Médico:</strong> {turno.medico ? `${turno.medico.nombre} ${turno.medico.apellido}` : 'No asignado'}</p>
-                    <p><strong>Servicio:</strong> {nombresServicios}</p>
+                    <p><strong>Servicio:</strong> {turno.especialidad || 'No especificado'}</p>
                     <p><strong>Sede:</strong> {turno.sede}</p>
                   </div>
                   {turno.costoFinal !== undefined && (
