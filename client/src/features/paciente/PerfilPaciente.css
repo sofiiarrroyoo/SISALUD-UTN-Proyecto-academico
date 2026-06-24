@@ -64,3 +64,42 @@
 .perfil-texto-secundario {
   color: #7f8c8d;
 }
+
+.turnos-paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.paginacion-btn {
+  background-color: #2980b9;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.paginacion-btn:hover:not(:disabled) {
+  background-color: #1a6898;
+}
+
+.paginacion-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.paginacion-info {
+  font-size: 0.95rem;
+  color: #555;
+  min-width: 4rem;
+  text-align: center;
+}
