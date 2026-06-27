@@ -8,9 +8,27 @@ const SERVICIOS_MOCK = [
   'Traumatología', 'Oftalmología', 'Dermatología', 'Clínica Médica'
 ]; */
 
+const ItemMedico = ({ medico, isSeleccionado, onClick, subtexto }) => (
+  <li className={`step-busqueda-item ${isSeleccionado ? 'seleccionado' : ''}`} onClick={onClick}>
+    <span className="step-busqueda-item-icono" role="img" aria-label="Icono de médico">👨‍⚕️</span>
+    <article>
+      <p className="step-busqueda-item-nombre">
+        {medico.nombre} {medico.apellido || ''}
+      </p>
+      <p className="step-busqueda-item-sub">{subtexto}</p>
+    </article>
+  </li>
+);
+
+const ChipOpcion = ({ label, isSeleccionado, onClick }) => (
+  <button className={`step-servicio-chip ${isSeleccionado ? 'seleccionado' : ''}`} onClick={onClick}> 
+    {label}
+  </button>
+);
+
 const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servicioDelMedico, setBusqueda, setSeleccionado, setServicioDelMedico}) => {
   return(
-      <div className="step-busqueda-medico">
+    <section className="step-busqueda-medico">
       <input
         type="text"
         placeholder="Buscar médico..."
@@ -21,129 +39,109 @@ const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servi
           setServicioDelMedico(null); 
         }}
         className="step-busqueda-input"
+        aria-label="Buscar médico por nombre"
       />
-      <div className="step-busqueda-resultados">
+      
+      <ul className="step-busqueda-resultados">
         {medicosReal.map(medico => (
-          <div
+          <ItemMedico
             key={medico.id}
-            className={`step-busqueda-item ${seleccionado?.id === medico.id ? 'seleccionado' : ''}`}
+            medico={medico}
+            isSeleccionado={seleccionado?.id === medico.id}
             onClick={() => {
               setSeleccionado(medico);
-              setServicioDelMedico(null); // Resetea el servicio al cambiar de médico
+              setServicioDelMedico(null);
             }}
-          >
-            <span className="step-busqueda-item-icono">👨‍⚕️</span>
-            <div>
-              <p className="step-busqueda-item-nombre">{medico.nombre} {medico.apellido || ''}</p>
-              <p className="step-busqueda-item-sub">
-                {medico.servicios?.length > 0 
+            subtexto={
+              medico.servicios?.length > 0 
                 ? medico.servicios.map(s => s.nombre).join(' • ') 
-                : (medico.especialidad || 'Profesional')}
-              </p>
-            </div>
-          </div>
+                : (medico.especialidad || 'Profesional')
+            }
+          />
         ))}
         
         {!cargando && medicosReal.length === 0 && busqueda && (
-          <p style={{ color: '#665', padding: '1rem' }}>No se encontraron profesionales con ese nombre.</p>
+          <li className="step-mensaje-vacio">No se encontraron profesionales con ese nombre.</li>
         )}
-      </div>
+      </ul>
 
       {seleccionado && (
-        <div style={{ marginTop: '2rem', padding: '1.5rem', backgroundColor: '#f8fafc', borderRadius: '8px' }}>
-          <h4 style={{ margin: '0 0 1rem 0', color: '#1e293b' }}>
+        <section className="step-practicas-wrapper">
+          <h4 className="step-seccion-titulo">
             ¿Qué práctica te vas a realizar con {seleccionado.nombre}?
           </h4>
           
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <menu className="step-chips-container">
             {seleccionado.servicios?.length > 0 ? (
               seleccionado.servicios.map(servicio => (
-                <button
+                <ChipOpcion
                   key={servicio.id}
-                  className={`step-servicio-chip ${servicioDelMedico?.id === servicio.id ? 'seleccionado' : ''}`}
+                  label={`${servicio.nombre} - $${servicio.costoServicio || 0}`}
+                  isSeleccionado={servicioDelMedico?.id === servicio.id}
                   onClick={() => setServicioDelMedico(servicio)}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: '20px',
-                    border: servicioDelMedico?.id === servicio.id ? '2px solid #008BEA' : '1px solid #cbd5e1',
-                    backgroundColor: servicioDelMedico?.id === servicio.id ? '#e0f2fe' : 'white',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {servicio.nombre} - ${servicio.costoServicio || 0}
-                </button>
+                />
               ))
-            ) : (
-              <p style={{ color: '#e74c3c', fontSize: '0.9rem' }}>Este profesional no tiene prácticas cargadas.</p>
-            )}
-          </div>
-        </div>
+            ) : (<p className="step-mensaje-error">Este profesional no tiene prácticas cargadas.</p>)
+            }
+          </menu>
+        </section>
       )}
-
-    </div>)
+    </section>
+  );
 }
 
-const VistaBuscarEspecialidad=({especialidadesDisponibles, especialidadSeleccionada, medicosConEspecialidad,seleccionado, cargando, setEspecialidadSeleccionada, setSeleccionado, setServicioDelMedico})=>{
+const VistaBuscarEspecialidad = ({especialidadesDisponibles, especialidadSeleccionada, medicosConEspecialidad, seleccionado, cargando, setEspecialidadSeleccionada, setSeleccionado, setServicioDelMedico}) => {
   return(
-    <div className="step-busqueda-servicios-wrapper">
-      {cargando ? (
-          <p style={{ color: '#1a73e8', textAlign: 'center' }}>Cargando especialidades...</p>
-      ) : (
+    <section className="step-busqueda-servicios-wrapper">
+      {cargando ? (<p className="step-mensaje-cargando">Cargando especialidades...</p>) : 
+      (
         <>
-          <div className="step-busqueda-servicios">
+          <menu className="step-busqueda-servicios step-chips-container">
             {especialidadesDisponibles.map(servicio => (
-              <button
+              <ChipOpcion
                 key={servicio}
-                className={`step-servicio-chip ${especialidadSeleccionada === servicio ? 'seleccionado' : ''}`}
+                label={servicio}
+                isSeleccionado={especialidadSeleccionada === servicio}
                 onClick={() => {
                   setEspecialidadSeleccionada(servicio);
-                  setSeleccionado(null); // Resetea el médico si cambia de especialidad
+                  setSeleccionado(null); 
                   setServicioDelMedico(null);
                 }}
-              >
-                {servicio}
-              </button>
+              />
             ))}
+
             {especialidadesDisponibles.length === 0 && (
-              <p style={{ color: '#665' }}>No hay servicios cargados en el sistema.</p>
+              <p className="step-mensaje-vacio">No hay servicios cargados en el sistema.</p>
             )}
-          </div>
+          </menu>
 
           {especialidadSeleccionada && (
-            <div style={{ marginTop: '2rem', textAlign: 'left' }}>
-              <h4 style={{ marginBottom: '1rem', color: '#1e293b' }}>
+            <section className="step-resultados-wrapper">
+              <h4 className="step-seccion-titulo">
                 Profesionales disponibles para {especialidadSeleccionada}:
               </h4>
-              <div className="step-busqueda-resultados">
+              <ul className="step-busqueda-resultados">
                 {medicosConEspecialidad.map(medico => (
-                  <div
+                  <ItemMedico
                     key={medico.id}
-                    className={`step-busqueda-item ${seleccionado?.id === medico.id ? 'seleccionado' : ''}`}
+                    medico={medico}
+                    isSeleccionado={seleccionado?.id === medico.id}
                     onClick={() => {
                       setSeleccionado(medico);
-                      // Asignamos automáticamente el servicio correspondiente de este médico
                       const servElegido = medico.servicios.find(s => s.nombre === especialidadSeleccionada);
                       setServicioDelMedico(servElegido);
                     }}
-                  >
-                    <span className="step-busqueda-item-icono">👨‍⚕️</span>
-                    <div>
-                      <p className="step-busqueda-item-nombre">{medico.nombre} {medico.apellido || ''}</p>
-                      <p className="step-busqueda-item-sub">
-                        Costo: ${medico.servicios.find(s => s.nombre === especialidadSeleccionada)?.costoServicio || 0}
-                      </p>
-                    </div>
-                  </div>
+                    subtexto={`Costo: $${medico.servicios.find(s => s.nombre === especialidadSeleccionada)?.costoServicio || 0}`}
+                  />
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           )}
         </>
       )}
-    </div>
-  )
+    </section>
+  );
 }
-
 
 function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
   const [busqueda, setBusqueda] = useState('');

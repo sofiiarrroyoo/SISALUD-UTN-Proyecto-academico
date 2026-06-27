@@ -1,4 +1,3 @@
-// src/features/wizard/steps/Calendario/StepCalendario.jsx
 import React, { useState, useEffect } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
@@ -98,17 +97,17 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
   };
 
   return (
-    <div className="step-calendario-container">
+    <section className="step-calendario-container">
       <h2 className="step-titulo">Elegí una fecha para {seleccion.medico?.nombre || 'el profesional'}</h2>
       
       {cargando ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#1a73e8' }}>
+        <p className="step-calendario-cargando">
           🔄 Buscando días disponibles...
-        </div>
+        </p>
       ) : error ? (
-        <div style={{ backgroundColor: '#fadbd8', color: '#e74c3c', padding: '1rem', borderRadius: '8px' }}>
+        <article className="step-calendario-error">
           ⚠️ {error}
-        </div>
+        </article>
       ) : (
         <div className="step-calendario-wrapper">
           <Calendar
@@ -122,12 +121,12 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
       )}
 
       {fechaSeleccionada && !cargando && (
-        <p className="step-calendario-seleccion" style={{ marginTop: '1rem', textAlign: 'center' }}>
+        <p className="step-calendario-seleccion">
           📅 Elegiste: <strong>{fechaSeleccionada.toLocaleDateString('es-AR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</strong>
         </p>
       )}
 
-      <div className="step-botones">
+      <nav className="step-botones">
         <button className="btn-secundario" onClick={onRetroceder}>← Volver</button>
         <button
           className="btn-primario"
@@ -136,8 +135,8 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
         >
           Continuar →
         </button>
-      </div>
-    </div>
+      </nav>
+    </section>
   );
 }
 
