@@ -46,3 +46,64 @@
   justify-content: space-between;
   margin-top: 2rem;
 }
+.step-calendario-container {
+  padding: 1rem 0;
+}
+
+.step-calendario-wrapper {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+.step-calendario-wrapper .react-calendar {
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1rem;
+  font-family: inherit;
+  width: 100%;
+  max-width: 420px;
+}
+
+.step-calendario-wrapper .react-calendar__tile--active {
+  background: #1a73e8;
+  border-radius: 8px;
+}
+
+.step-calendario-wrapper .fecha-disponible {
+  background: #e6f4ea;
+  color: #1e7e34;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.step-calendario-wrapper .react-calendar__tile:disabled {
+  background: #f5f5f5;
+  color: #ccc;
+}
+
+.step-calendario-seleccion {
+  text-align: center;
+  color: #444;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step-calendario-cargando {
+  text-align: center;
+  padding: 3rem;
+  color: #1a73e8;
+}
+
+.step-calendario-error {
+  background-color: #fadbd8;
+  color: #e74c3c;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.step-botones {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
