@@ -7,6 +7,7 @@ import Home from './features/home/Home.jsx';
 import TableroTurnos from './features/turnos/TableroTurnos.jsx';
 import Wizard from './features/wizard/Wizard.jsx';
 import PerfilPaciente from './features/paciente/PerfilPaciente.jsx';
+import MisTurnos from './features/misTurnos/MisTurnos.jsx';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="turnos" element={<TableroTurnos />} />
           <Route path="reservar" element={<Wizard />} />
           <Route path="pacientes" element={<PerfilPaciente />} />
+          <Route path="mis-turnos" element={<MisTurnos />} />
         </Route>
       </Routes>
     </BrowserRouter>

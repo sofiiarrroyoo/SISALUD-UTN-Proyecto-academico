@@ -25,7 +25,7 @@ const Navbar = () => {
           <Link to="/reservar" className="nav-item">Reservar Turno</Link>
         </li>
         <li>
-          <Link to="/turnos" className="nav-item">Mis Turnos</Link>
+          <Link to="/mis-turnos" className="nav-item">Mis Turnos</Link>
         </li>
         <li>
           <Link to="/pacientes" className="nav-item">Mi Perfil</Link>

@@ -1,0 +1,87 @@
+/*Contenedor general*/
+.mis-turnos-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/*Secciones*/
+.mis-turnos-seccion {
+  margin-bottom: 2.5rem;
+}
+
+.mis-turnos-seccion-titulo {
+  font-size: 1.3rem;
+  color: #1E3A8A;
+  border-bottom: 2px solid #e1e8ed;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+
+/* Botón cancelar */
+.btn-cancelar {
+  margin-top: 1rem;
+  width: 100%;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-cancelar:hover { background: #c0392b; }
+.btn-cancelar:disabled { background: #ccc; cursor: not-allowed; }
+
+/* Lista resumida de pasados */
+.turnos-resumen-lista { list-style: none; padding: 0; margin: 0; }
+.turno-resumen-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.turno-resumen-fecha { font-weight: 700; color: #1F2937; }
+.turno-resumen-detalle { color: #4B5563; flex: 1; }
+
+/* Mensaje de éxito */
+.mensaje-exito {
+  background: #d4efdf;
+  color: #1e8449;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 420px;
+  width: 90%;
+}
+.modal h3 { margin-top: 0; }
+.modal-motivo {
+  width: 100%;
+  min-height: 70px;
+  margin: 1rem 0;
+  padding: 0.6rem;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+}
+.modal-botones { display: flex; gap: 1rem; justify-content: flex-end; }
