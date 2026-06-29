@@ -7,12 +7,22 @@ const TableroTurnos = () => {
   const [error, setError] = useState(null);
   const [reservandoId, setReservandoId] = useState(null); 
   
+  // Estado de alerta para feedback visual en vez de alert()
+  const [alerta, setAlerta] = useState(null); // { tipo: 'exito' | 'error', mensaje: '' }
+  
   // Nuevos estados para la paginación
   const [pagina, setPagina] = useState(1);
   const [totalTurnos, setTotalTurnos] = useState(0);
   const limite = 9; // Queremos ver de a 9 turnos
 
   const pacienteId = 1; 
+
+  const handleKeyDown = (e, callback) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      callback();
+    }
+  };
 
   const cargarTurnos = async () => {
     try {
@@ -66,9 +76,11 @@ const TableroTurnos = () => {
         throw new Error(errorData.error || 'Error al reservar el turno');
       }
 
-      alert('¡Turno reservado con éxito!');
+      setAlerta({ tipo: 'exito', mensaje: '¡Turno reservado con éxito!' });
+      setTimeout(() => setAlerta(null), 4000);
     } catch (error) {
-      alert(`Mensaje del servidor: ${error.message}`);
+      setAlerta({ tipo: 'error', mensaje: `Mensaje del servidor: ${error.message}` });
+      setTimeout(() => setAlerta(null), 5000);
     } finally {
       setReservandoId(null);
       cargarTurnos();
@@ -78,12 +90,35 @@ const TableroTurnos = () => {
   // Calculamos cuántas páginas hay en total redondeando hacia arriba
   const totalPaginas = Math.ceil(totalTurnos / limite);
 
-  if (cargando && turnos.length === 0) return <div className="mensaje-cargando">Cargando turnos...</div>;
+  if (cargando && turnos.length === 0) {
+    return (
+      <div className="tablero-container">
+        <h2 className="tablero-titulo">📅 Mis Turnos</h2>
+        <div className="turnos-grid">
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <div key={i} className="turno-card" style={{ opacity: 0.8, boxShadow: 'none' }}>
+              <div className="skeleton-text medium" style={{ height: '24px', marginBottom: '1.25rem' }}></div>
+              <div className="skeleton-text long"></div>
+              <div className="skeleton-text long"></div>
+              <div className="skeleton-text short"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (error) return <div className="mensaje-error">Error: {error}</div>;
 
   return (
     <div className="tablero-container">
       <h2 className="tablero-titulo">📅 Mis Turnos</h2>
+      
+      {alerta && (
+        <div className={`alerta-banner ${alerta.tipo}`} role="alert">
+          <span>{alerta.mensaje}</span>
+          <button className="alerta-close-btn" onClick={() => setAlerta(null)} aria-label="Cerrar alerta">×</button>
+        </div>
+      )}
       
       {turnos.length === 0 ? (
         <div className="mensaje-vacio">No hay turnos para mostrar.</div>
@@ -96,14 +131,19 @@ const TableroTurnos = () => {
                 : 'No especificado';
 
               const estaProcesando = reservandoId === turno.id;
+              const esDisponible = turno.estado === 'DISPONIBLE' && !estaProcesando;
 
               return (
                 <div 
                   key={turno.id} 
                   className="turno-card"
                   onClick={() => handleReservar(turno)}
+                  onKeyDown={(e) => handleKeyDown(e, () => handleReservar(turno))}
+                  role="button"
+                  tabIndex={esDisponible ? 0 : -1}
+                  aria-label={`Turno el ${turno.fecha} a las ${turno.hora} con médico ${turno.medico?.nombre || ''}. Estado: ${estaProcesando ? 'Reservando...' : (turno.estado || 'Disponible')}`}
                   style={{ 
-                    cursor: turno.estado === 'DISPONIBLE' && !estaProcesando ? 'pointer' : 'default',
+                    cursor: esDisponible ? 'pointer' : 'default',
                     opacity: estaProcesando ? 0.6 : 1 
                   }} 
                 >

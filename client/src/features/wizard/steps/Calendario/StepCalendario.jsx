@@ -101,9 +101,10 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
       <h2 className="step-titulo">Elegí una fecha para {seleccion.medico?.nombre || 'el profesional'}</h2>
       
       {cargando ? (
-        <p className="step-calendario-cargando">
-          🔄 Buscando días disponibles...
-        </p>
+        <div className="step-calendario-wrapper" style={{ opacity: 0.8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', padding: '1rem', background: '#f8fafc', borderRadius: '12px', width: '100%', maxWidth: '350px', margin: '0 auto' }}>
+          <div className="skeleton-text" style={{ height: '30px', width: '180px' }}></div>
+          <div className="skeleton-btn" style={{ height: '240px', width: '100%' }}></div>
+        </div>
       ) : error ? (
         <article className="step-calendario-error">
           ⚠️ {error}

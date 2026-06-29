@@ -50,3 +50,9 @@
   width: auto;
   object-fit: contain;
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}

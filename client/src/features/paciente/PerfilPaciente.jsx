@@ -55,7 +55,39 @@ const PerfilPaciente = () => {
     cargarDatos();
   }, []);
 
-  if (cargando) return <div className="mensaje-cargando">Cargando perfil...</div>;
+  if (cargando) {
+    return (
+      <div className="perfil-container">
+        <h2 className="tablero-titulo">👤 Mi Perfil</h2>
+        
+        <div className="perfil-seccion" style={{ opacity: 0.8 }}>
+          <div className="skeleton-text medium" style={{ height: '20px', marginBottom: '1.5rem' }}></div>
+          <div className="skeleton-text long"></div>
+          <div className="skeleton-text long"></div>
+          <div className="skeleton-text short"></div>
+        </div>
+
+        <div className="perfil-seccion" style={{ opacity: 0.8 }}>
+          <div className="skeleton-text medium" style={{ height: '20px', marginBottom: '1.5rem' }}></div>
+          <div className="skeleton-text long"></div>
+          <div className="skeleton-text short"></div>
+        </div>
+
+        <div className="perfil-seccion" style={{ opacity: 0.8 }}>
+          <div className="skeleton-text medium" style={{ height: '20px', marginBottom: '1.5rem' }}></div>
+          <div className="turnos-grid">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="turno-card" style={{ border: '1px solid #e1e8ed', boxShadow: 'none' }}>
+                <div className="skeleton-text medium"></div>
+                <div className="skeleton-text long"></div>
+                <div className="skeleton-text short"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (error) return <div className="mensaje-error">Error: {error}</div>;
   if (!paciente) return <div className="mensaje-error">Error: No se encontró el paciente</div>;
 
@@ -141,6 +173,7 @@ const PerfilPaciente = () => {
                   className="paginacion-btn"
                   onClick={() => setPaginaTurnos(p => p - 1)}
                   disabled={paginaTurnos === 0}
+                  aria-label="Página anterior"
                 >
                   &#8592;
                 </button>
@@ -151,6 +184,7 @@ const PerfilPaciente = () => {
                   className="paginacion-btn"
                   onClick={() => setPaginaTurnos(p => p + 1)}
                   disabled={paginaTurnos === totalPaginas - 1}
+                  aria-label="Página siguiente"
                 >
                   &#8594;
                 </button>

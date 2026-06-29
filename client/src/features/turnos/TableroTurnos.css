@@ -137,3 +137,56 @@
   color: #2c3e50;
   font-weight: 500;
 }
+
+/* Alerta Banner */
+.alerta-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-md, 8px);
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  animation: tabFadeIn 0.3s ease;
+}
+
+.alerta-banner.exito {
+  background-color: #d4efdf;
+  color: #1e8449;
+  border-color: #c3e6cb;
+}
+
+.alerta-banner.error {
+  background-color: #fadbd8;
+  color: #e74c3c;
+  border-color: #f5c6cb;
+}
+
+.alerta-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 1rem;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.alerta-close-btn:hover {
+  opacity: 1;
+}
+
+.turno-card:focus-visible {
+  outline: 3px solid var(--color-secondary, #3b82f6);
+  outline-offset: 3px;
+}
+
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
