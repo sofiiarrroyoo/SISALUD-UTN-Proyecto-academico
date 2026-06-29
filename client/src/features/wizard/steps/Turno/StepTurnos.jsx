@@ -35,6 +35,28 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
   const [guardando, setGuardando] = useState(false);
   const [errorServidor, setErrorServidor] = useState(null);
 
+  // Escuchar tecla Escape para cerrar modal de confirmacion
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setConfirmando(false);
+      }
+    };
+    if (confirmando) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [confirmando]);
+
+  const handleKeyDownCard = (e, targetTurno) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setTurnoSeleccionado(targetTurno);
+    }
+  };
+
   const fechaFormateada = seleccion.fecha?.toLocaleDateString('es-AR', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
@@ -138,8 +160,15 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
       )}
 
       {cargando ? (
-        <div style={{ padding: '3rem', textAlign: 'center', color: '#1a73e8', fontWeight: '600' }}>
-          🔄 Extrayendo los horarios disponibles de la base de datos...
+        <div className="step-turnos-grilla" style={{ opacity: 0.8 }}>
+          {[1, 2, 3].map(i => (
+            <div key={i} className="step-turno-card" style={{ cursor: 'default', pointerEvents: 'none' }}>
+              <div className="skeleton-text short" style={{ height: '18px', marginBottom: '1rem' }}></div>
+              <div className="skeleton-text long"></div>
+              <div className="skeleton-text long"></div>
+              <div className="skeleton-text short"></div>
+            </div>
+          ))}
         </div>
       ) : turnosDelDia.length === 0 ? (
         <div style={{ padding: '3rem', textAlign: 'center', color: '#666' }}>
@@ -152,6 +181,11 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
               key={turno.id}
               className={`step-turno-card ${turnoSeleccionado?.id === turno.id ? 'seleccionado' : ''}`}
               onClick={() => setTurnoSeleccionado(turno)}
+              onKeyDown={(e) => handleKeyDownCard(e, turno)}
+              role="button"
+              tabIndex="0"
+              aria-selected={turnoSeleccionado?.id === turno.id}
+              aria-label={`Horario ${turno.hora} en ${turno.sede || 'Sede Central'}. Costo: $${turno.monto?.toLocaleString('es-AR') || 0}.`}
             >
               <p className="step-turno-hora">{turno.hora} hs</p>
               <p><strong>Médico:</strong> {seleccion.medico?.nombre} {seleccion.medico?.apellido || ''}</p>
@@ -176,9 +210,9 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
       </div>
 
       {confirmando && (
-        <div className="step-modal-overlay">
-          <div className="step-modal">
-            <h3>Confirmar reserva</h3>
+        <div className="step-modal-overlay" onClick={() => setConfirmando(false)}>
+          <div className="step-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+            <h3 id="confirm-modal-title">Confirmar reserva</h3>
             <p>¿Confirmás el turno con <strong>{seleccion.medico?.nombre}</strong> el <strong>{fechaFormateada}</strong> a las <strong>{turnoSeleccionado?.hora} hs</strong>?</p>
             <div className="step-modal-botones">
               <button className="btn-secundario" onClick={() => setConfirmando(false)} disabled={guardando}>Cancelar</button>
