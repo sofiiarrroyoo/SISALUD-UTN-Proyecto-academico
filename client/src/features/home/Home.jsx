@@ -6,7 +6,6 @@ import './Home.css';
 const Home = () => {
   const navigate = useNavigate();
 
-  // 📝 Array de historias con las extensiones de tus imágenes reales
   const historias = [
     {
       id: 1,
@@ -48,8 +47,6 @@ const Home = () => {
 
   return (
     <div className="home-container">
-
-      
       <section className="hero-section">
         <div className="hero-overlay"></div>
         <div className="hero-content">
@@ -61,7 +58,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/*  TARJETAS DE CARACTERÍSTICAS */}
       <section className="features-section">
         <h3 className="section-title">¿Por qué elegir Sweet Medical?</h3>
         <div className="features-grid">
@@ -112,10 +108,6 @@ const Home = () => {
               <p className="testimonial-author">
                 <strong>{historiaActiva.author}</strong>: {historiaActiva.info}
               </p>
-              
-              <button className="testimonial-btn" onClick={() => navigate('/turnos')}>
-                Ver Especialidades
-              </button>
             </div>
           </div>
 
