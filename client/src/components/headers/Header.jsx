@@ -6,7 +6,6 @@ const Header = ({ username, usuarioId = 'PACIENTE1' }) => {
   return (
     <header className="site-header">
       <div className="header-brand">
-        {/* 🚀 Chau emoji, hola logo real integrado */}
         <img 
           src={`${process.env.PUBLIC_URL}/img/logox.png`} 
           alt="Sweet Medical Logo" 

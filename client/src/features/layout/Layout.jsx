@@ -8,7 +8,6 @@ import Footer from "../../components/footers/Footer.jsx"; // 🚀 1. Importamos 
 const Layout = () => {
   return (
     <>
-      {/* El Header con el saludo institucional */}
       <Header username="Paciente de Sweet Medical" />
       
       {/* El Navbar con los botones de Inicio, Turnos, Perfil */}
@@ -17,7 +16,7 @@ const Layout = () => {
       {/* El comodín donde React Router va a meter la Home */}
       <Outlet />
 
-      <Footer /> {/* 🚀 2. Lo estampamos abajo de todo */}
+      <Footer />
     </>
   );
 };

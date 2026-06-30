@@ -214,13 +214,12 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
     };
 
     if (esPorMedico) {
-      // Tiene un pequeño delay (debounce) para no saturar la API mientras el usuario tipea
+      // delay para no saturar la API mientras el usuario tipea
       const timeoutId = setTimeout(() => {
         fetchMedicos(`http://localhost:3000/medicos?nombre=${busqueda}`);
       }, 300);
       return () => clearTimeout(timeoutId);
     } else {
-      // Si es por especialidad, traemos todos de una vez al montar el componente
       fetchMedicos(`http://localhost:3000/medicos`);
     }
   }, [busqueda, esPorMedico]);
