@@ -17,3 +17,6 @@
 
 ## Diagrama De Clases
 ![Diagrama de clases](./diagramaClases.png)
+
+## FIGMA
+- [Figma :](https://www.figma.com/proto/Y0RK9UJP8PRcn1VFxVjQmN/Sin-t%C3%ADtulo?node-id=2-63&t=edDjf1W2qQSL4BeN-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A63) 
