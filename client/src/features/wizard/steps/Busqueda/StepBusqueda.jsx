@@ -131,7 +131,7 @@ const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servi
   );
 }
 
-const VistaBuscarEspecialidad = ({especialidadesDisponibles, especialidadSeleccionada, medicosConEspecialidad, seleccionado, cargando, setEspecialidadSeleccionada, setSeleccionado, setServicioDelMedico}) => {
+const VistaBuscarEspecialidad = ({especialidadesDisponibles, especialidadSeleccionada, medicosConEspecialidad, seleccionado, cargando, setEspecialidadSeleccionada, setSeleccionado, setServicioDelMedico, handleElegirEspecialidad}) => {
   return(
     <section className="step-busqueda-servicios-wrapper">
       {cargando ? (
@@ -145,11 +145,7 @@ const VistaBuscarEspecialidad = ({especialidadesDisponibles, especialidadSelecci
                 key={servicio}
                 label={servicio}
                 isSeleccionado={especialidadSeleccionada === servicio}
-                onClick={() => {
-                  setEspecialidadSeleccionada(servicio);
-                  setSeleccionado(null); 
-                  setServicioDelMedico(null);
-                }}
+                onClick={() => handleElegirEspecialidad(servicio)}
               />
             ))}
 
@@ -193,6 +189,7 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
   const [servicioDelMedico, setServicioDelMedico] = useState(null);
   const [especialidadSeleccionada, setEspecialidadSeleccionada] = useState(null);
 
+  const [especialidadesDisponibles, setEspecialidadesDisponibles] = useState([]);
   const [medicosReal, setMedicosReal] = useState([]);
   const [cargando, setCargando] = useState(false);
 
@@ -220,14 +217,51 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
       }, 300);
       return () => clearTimeout(timeoutId);
     } else {
-      fetchMedicos(`http://localhost:3000/medicos`);
+      const fetchEspecialidades = async () => {
+        try {
+          setCargando(true);
+          const response = await fetch('http://localhost:3000/servicios');
+          const data = await response.json();
+          setEspecialidadesDisponibles(data); // data es: ['Cardiología', 'Oftalmología', ...]
+        } catch (err) {
+          console.error("Error trayendo especialidades:", err);
+        } finally {
+          setCargando(false);
+        }
+      };
+      fetchEspecialidades();
     }
   }, [busqueda, esPorMedico]);
 
+  const handleElegirEspecialidad = async (especialidadStr) => {
+    setEspecialidadSeleccionada(especialidadStr);
+    setSeleccionado(null); 
+    setServicioDelMedico(null);
+    setCargando(true);
+
+    try {
+      const response = await fetch(`http://localhost:3000/medicos?especialidad=${especialidadStr}`);
+      const data = await response.json();
+      
+      // Filtramos en el front por precaución si tu backend aún no filtra por query params
+      const medicosFiltrados = data.filter(m => 
+        m.servicios?.some(s => s.nombre === especialidadStr)
+      );
+      
+      setMedicosReal(medicosFiltrados);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCargando(false);
+    }
+  };
+
   // Extraemos dinámicamente las especialidades únicas de los médicos traídos
+  /*
   const especialidadesDisponibles = Array.from(
     new Set(medicosReal.flatMap(medico => medico.servicios?.map(s => s.nombre) || []))
   ).sort();
+  */
 
   // Filtramos a los médicos que ofrecen la especialidad seleccionada
   const medicosConEspecialidad = medicosReal.filter(m => 
@@ -271,7 +305,8 @@ return (
           cargando = {cargando}
           setEspecialidadSeleccionada = {setEspecialidadSeleccionada}
           setSeleccionado = {setSeleccionado}
-          setServicioDelMedico = {setServicioDelMedico}>
+          setServicioDelMedico = {setServicioDelMedico}
+          handleElegirEspecialidad = {handleElegirEspecialidad}>
         </VistaBuscarEspecialidad>
       )}
 

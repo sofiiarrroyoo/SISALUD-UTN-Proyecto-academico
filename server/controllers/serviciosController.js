@@ -43,6 +43,37 @@ export class ServiciosController  {
     }
   }
 
+  async listarEspecialidadesUnicas(req, res) {
+    try {
+      // 1. Obtenemos todos los médicos
+      const medicos = await this.medicosRepository.listarMedicos();
+      
+      // 2. Usamos un Set para asegurar que no haya duplicados
+      const especialidadesSet = new Set();
+
+      medicos.forEach(medico => {
+        const servicios = typeof medico.obtenerServicios === 'function' 
+          ? medico.obtenerServicios() 
+          : (medico.servicios || []);
+
+        servicios.forEach(servicio => {
+          if (servicio.nombre) {
+            especialidadesSet.add(servicio.nombre.trim());
+          }
+        });
+      });
+
+      // 3. Convertimos el Set a Array y lo ordenamos alfabéticamente
+      const especialidadesUnicas = Array.from(especialidadesSet).sort();
+
+      // Devolvemos el array limpio: ["Cardiología", "Consulta", "Oftalmología", ...]
+      res.status(200).json(especialidadesUnicas);
+    } catch (error) {
+      console.error("Error al listar especialidades únicas:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
+    }
+  }
+
   async obtenerServicio(req, res) {
     try {
       const medicoId = parseInt(req.params.medicoId)

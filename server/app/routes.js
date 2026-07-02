@@ -45,7 +45,9 @@ export const configureRoutes = (app, {turnosController, pacientesController, dis
   app.post('/medicos/:medicoId/servicios', serviciosController.crearServicio.bind(serviciosController));
   app.put('/medicos/:medicoId/servicios/:servicioId', serviciosController.actualizarServicio.bind(serviciosController));
   app.delete('/medicos/:medicoId/servicios/:servicioId', serviciosController.eliminarServicio.bind(serviciosController));
-  
+  app.get('/servicios', (req, res) => serviciosController.listarEspecialidadesUnicas(req, res));  
+
+
   //NOTIS
   app.get('/notificaciones/:idUsuario', notificacionesController.obtenerNotificaciones.bind(notificacionesController));
   app.patch('/notificaciones/:idNotificacion', notificacionesController.marcarComoLeida.bind(notificacionesController));
