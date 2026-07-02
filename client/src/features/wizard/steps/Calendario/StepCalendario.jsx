@@ -99,6 +99,7 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
   return (
     <section className="step-calendario-container">
       <h2 className="step-titulo">Elegí una fecha para {seleccion.medico?.nombre || 'el profesional'}</h2>
+      <p><strong>Servicio:</strong> {seleccion.servicio?.nombre}</p>
       
       {cargando ? (
         <div className="step-calendario-wrapper" style={{ opacity: 0.8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', padding: '1rem', background: '#f8fafc', borderRadius: '12px', width: '100%', maxWidth: '350px', margin: '0 auto' }}>

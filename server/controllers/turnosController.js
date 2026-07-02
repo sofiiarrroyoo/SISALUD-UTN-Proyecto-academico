@@ -253,7 +253,8 @@ export class TurnosController {
       turno.validarYCancelar(rol, actor, motivo);
       
       //Persistimos cambios
-      await this.medicoRepository.borrarTurno(turno);
+      //await this.medicoRepository.borrarTurno(turno);
+      await this.medicoRepository.guardarTurno(turno);
       await this.medicoRepository.guardarMedico(turno.medico);
 
       const nuevaNoti = Notificacion.porCancelacion(rol, turno, actor, motivo);

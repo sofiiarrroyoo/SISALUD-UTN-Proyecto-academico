@@ -142,7 +142,7 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
       <div className="step-turnos-exito">
         <span className="step-turnos-exito-icono">✅</span>
         <h2>¡Turno confirmado con éxito!</h2>
-        <p>Tu cita con <strong>{seleccion.medico?.nombre} {seleccion.medico?.apellido || ''}</strong> el día <strong>{fechaFormateada}</strong> a las <strong>{turnoSeleccionado.hora} hs</strong> ya fue persistida en la base de datos.</p>
+        <p>Tu cita con <strong>{seleccion.medico?.nombre} {seleccion.medico?.apellido || ''}</strong> el día <strong>{fechaFormateada}</strong> a las <strong>{turnoSeleccionado.hora} hs</strong> para un servicio de <strong>{seleccion.servicio?.nombre}</strong> ya fue agendada!</p>
         <button className="btn-primario" onClick={onReiniciar}>Reservar otro turno</button>
       </div>
     );
@@ -190,6 +190,7 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
               <p className="step-turno-hora">{turno.hora} hs</p>
               <p><strong>Médico:</strong> {seleccion.medico?.nombre} {seleccion.medico?.apellido || ''}</p>
               <p><strong>Sede:</strong> {turno.sede || 'Sede Central'}</p>
+              <p><strong>Servicio:</strong> {seleccion.servicio?.nombre}</p>
               {turno.monto !== undefined && (
                 <p className="step-turno-costo">Costo: ${turno.monto.toLocaleString('es-AR')}</p>
               )}
@@ -214,6 +215,8 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
           <div className="step-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
             <h3 id="confirm-modal-title">Confirmar reserva</h3>
             <p>¿Confirmás el turno con <strong>{seleccion.medico?.nombre}</strong> el <strong>{fechaFormateada}</strong> a las <strong>{turnoSeleccionado?.hora} hs</strong>?</p>
+            <p><strong>Servicio:</strong> {seleccion.servicio?.nombre}</p>
+            <p><strong>Sede:</strong> {turnoSeleccionado.sede}</p>
             <div className="step-modal-botones">
               <button className="btn-secundario" onClick={() => setConfirmando(false)} disabled={guardando}>Cancelar</button>
               <button className="btn-primario" onClick={handleConfirmar} disabled={guardando}>

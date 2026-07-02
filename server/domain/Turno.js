@@ -65,7 +65,7 @@ export class Turno {
         }
 
         this.medico.liberarEspacioHorario(this.fecha, this.hora)
-        this.cambiarEstado(Estado.DISPONIBLE, actor, motivo);
+        this.cambiarEstado(Estado.CANCELADO, actor, motivo);
         
     }
 
