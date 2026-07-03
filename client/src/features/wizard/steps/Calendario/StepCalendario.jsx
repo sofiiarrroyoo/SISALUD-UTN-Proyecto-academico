@@ -63,7 +63,8 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
     };
 
     cargarAgendaMedico();
-  }, [seleccion.medico]);
+    
+  }, [seleccion.medico?.id]);
 
   const esFechaDisponible = (date) => {
     const offset = date.getTimezoneOffset();
