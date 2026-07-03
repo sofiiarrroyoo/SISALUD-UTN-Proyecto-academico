@@ -63,7 +63,8 @@ const ChipOpcion = ({ label, isSeleccionado, onClick }) => (
   </button>
 );
 
-const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servicioDelMedico, setBusqueda, setSeleccionado, setServicioDelMedico}) => {
+const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servicioDelMedico, setBusqueda, setSeleccionado, setServicioDelMedico, setPagina, setMedicosReal, pagina, totalPaginas}) => { 
+  const numerosPaginas = Array.from({ length: totalPaginas }, (_, i) => i + 1);
   return(
     <section className="step-busqueda-medico">
       <input
@@ -74,6 +75,8 @@ const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servi
           setBusqueda(e.target.value); 
           setSeleccionado(null); 
           setServicioDelMedico(null); 
+          setPagina(1); 
+          setMedicosReal([]);
         }}
         className="step-busqueda-input"
         aria-label="Buscar médico por nombre"
@@ -105,6 +108,51 @@ const VistaBuscarMedico = ({busqueda, medicosReal, seleccionado, cargando, servi
           )}
         </ul>
       )}
+      {totalPaginas > 1 && (
+        <div className="paginacion-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', margin: '1rem 0' }}>
+          
+          {/* Flecha Izquierda */}
+          <button 
+            type="button" 
+            className="btn-secundario" 
+            style={{ padding: '0.4rem 0.8rem', minWidth: '40px' }}
+            disabled={pagina === 1}
+            onClick={() => setPagina(prev => prev - 1)}
+          >
+            ←
+          </button>
+
+          {/* Números de páginas */}
+          {numerosPaginas.map(num => (
+            <button
+              key={num}
+              type="button"
+              className={pagina === num ? "btn-primario" : "btn-secundario"}
+              style={{ 
+                padding: '0.4rem 0.8rem', 
+                minWidth: '40px',
+                backgroundColor: pagina === num ? '#1a73e8' : '#fff',
+                color: pagina === num ? '#fff' : '#1a73e8'
+              }}
+              onClick={() => setPagina(num)}
+            >
+              {num}
+            </button>
+          ))}
+
+          {/* Flecha Derecha */}
+          <button 
+            type="button" 
+            className="btn-secundario" 
+            style={{ padding: '0.4rem 0.8rem', minWidth: '40px' }}
+            disabled={pagina === totalPaginas}
+            onClick={() => setPagina(prev => prev + 1)}
+          >
+            →
+          </button>
+        </div>
+      )}
+       
 
       {seleccionado && (
         <section className="step-practicas-wrapper">
@@ -195,6 +243,11 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
 
   const esPorMedico = tipo === 'medico';
 
+  //paginado
+  const [pagina, setPagina] = useState(1);
+  const [tieneMasMedicos, setTieneMasMedicos] = useState(false);
+  const LIMITE_MEDICOS = 5; // Traemos de a 5
+
   useEffect(() => {
     const fetchMedicos = async (url) => {
       try {
@@ -202,7 +255,17 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
         const response = await fetch(url);
         if (!response.ok) throw new Error('Error al buscar médicos');
         const data = await response.json();
-        setMedicosReal(data);
+        
+        const todosLosMedicos = data.medicos || data;
+
+        const indiceInicial = (pagina - 1) * LIMITE_MEDICOS;
+        const indiceFinal = indiceInicial + LIMITE_MEDICOS;
+        
+        const medicosDeLaPagina = todosLosMedicos.slice(indiceInicial, indiceFinal);
+        setMedicosReal(medicosDeLaPagina);
+        
+        const totalPaginas = Math.ceil(todosLosMedicos.length / LIMITE_MEDICOS);
+        setTieneMasMedicos(totalPaginas); 
       } catch (err) {
         console.error("Error en la integración:", err);
       } finally {
@@ -211,18 +274,21 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
     };
 
     if (esPorMedico) {
-      // delay para no saturar la API mientras el usuario tipea
-      const timeoutId = setTimeout(() => {
-        fetchMedicos(`http://localhost:3000/medicos?nombre=${busqueda}`);
-      }, 300);
-      return () => clearTimeout(timeoutId);
+      if (busqueda.trim() !== "") {
+        const timeoutId = setTimeout(() => {
+          fetchMedicos(`http://localhost:3000/medicos?nombre=${busqueda}&limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
+        }, 300);
+        return () => clearTimeout(timeoutId);
+      } else {
+        fetchMedicos(`http://localhost:3000/medicos?limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
+      }
     } else {
       const fetchEspecialidades = async () => {
         try {
           setCargando(true);
           const response = await fetch('http://localhost:3000/servicios');
           const data = await response.json();
-          setEspecialidadesDisponibles(data); // data es: ['Cardiología', 'Oftalmología', ...]
+          setEspecialidadesDisponibles(data);
         } catch (err) {
           console.error("Error trayendo especialidades:", err);
         } finally {
@@ -231,7 +297,7 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
       };
       fetchEspecialidades();
     }
-  }, [busqueda, esPorMedico]);
+  }, [busqueda, esPorMedico, pagina]);
 
   const handleElegirEspecialidad = async (especialidadStr) => {
     setEspecialidadSeleccionada(especialidadStr);
@@ -243,7 +309,6 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
       const response = await fetch(`http://localhost:3000/medicos?especialidad=${especialidadStr}`);
       const data = await response.json();
       
-      // Filtramos en el front por precaución si tu backend aún no filtra por query params
       const medicosFiltrados = data.filter(m => 
         m.servicios?.some(s => s.nombre === especialidadStr)
       );
@@ -256,20 +321,12 @@ function StepBusqueda({ tipo, onAvanzar, onRetroceder }) {
     }
   };
 
-  // Extraemos dinámicamente las especialidades únicas de los médicos traídos
-  /*
-  const especialidadesDisponibles = Array.from(
-    new Set(medicosReal.flatMap(medico => medico.servicios?.map(s => s.nombre) || []))
-  ).sort();
-  */
-
-  // Filtramos a los médicos que ofrecen la especialidad seleccionada
+  
   const medicosConEspecialidad = medicosReal.filter(m => 
     m.servicios?.some(s => s.nombre === especialidadSeleccionada)
   );
 
   const handleAvanzar = () => {
-    // Ambos flujos ahora garantizan tener un médico y un servicio seleccionados
     if (!seleccionado || !servicioDelMedico) return;
     onAvanzar({ medico: seleccionado, servicio: servicioDelMedico });
   };
@@ -293,7 +350,11 @@ return (
           servicioDelMedico={servicioDelMedico}
           setBusqueda={setBusqueda}
           setSeleccionado={setSeleccionado}
-          setServicioDelMedico={setServicioDelMedico}> 
+          setServicioDelMedico={setServicioDelMedico}
+          setPagina={setPagina}
+          setMedicosReal={setMedicosReal}
+          pagina={pagina}               
+          totalPaginas={tieneMasMedicos}> 
         </VistaBuscarMedico>
       ) : (
         //BUSQUEDA POR ESPECIALIDAD

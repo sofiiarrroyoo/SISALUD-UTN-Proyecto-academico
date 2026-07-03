@@ -23,8 +23,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  max-height: 300px;
-  overflow-y: auto;
+  max-height: none;
+  overflow-y: visible;
+  padding:0;
+  margin: 1rem 0;
+}
+@media (max-width: 600px) {
+  .step-busqueda-resultados {
+    max-height: 280px; 
+    overflow-y: auto;
+  }
 }
 
 .step-busqueda-item {
