@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import './Wizard.css';
 import StepTipo from './steps/Tipo/StepTipo.jsx';
-import StepBusqueda from './steps/Busqueda/StepBusqueda.jsx';
+import StepBusquedaMedico from './steps/Busqueda/StepBusquedaMedico.jsx';
+import StepBusquedaEspecialidad from './steps/Busqueda/StepBusquedaEspecialidad.jsx';
 import StepCalendario from './steps/Calendario/StepCalendario.jsx';
 import StepTurnos from './steps/Turno/StepTurnos.jsx';
+
+
+//paso de búsqueda según el tipo
+const BUSQUEDA_POR_TIPO = {
+  medico: StepBusquedaMedico,
+  servicio: StepBusquedaEspecialidad,
+};
 
 const PASOS = ['Tipo de búsqueda', 'Búsqueda', 'Fecha', 'Turno'];
 
@@ -34,7 +42,10 @@ function Wizard() {
   const renderPaso = () => {
     switch (pasoActual) {
       case 0: return <StepTipo onAvanzar={avanzar} />;
-      case 1: return <StepBusqueda tipo={seleccion.tipo} onAvanzar={avanzar} onRetroceder={retroceder} />;
+      case 1: {
+        const PasoBusqueda = BUSQUEDA_POR_TIPO[seleccion.tipo];
+        return <PasoBusqueda onAvanzar={avanzar} onRetroceder={retroceder} />;
+      }
       case 2: return <StepCalendario seleccion={seleccion} onAvanzar={avanzar} onRetroceder={retroceder} />;
       case 3: return <StepTurnos seleccion={seleccion} onRetroceder={retroceder} onReiniciar={reiniciar} />;
       default: return null;
