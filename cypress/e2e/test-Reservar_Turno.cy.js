@@ -1,4 +1,4 @@
-describe('template spec', () => {
+describe('template test-Reservar_Turno', () => {
   it('passes', () => {
     cy.visit('localhost:3001')
     cy.get('#root button.hero-cta-button').click();
