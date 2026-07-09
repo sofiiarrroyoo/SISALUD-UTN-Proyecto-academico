@@ -97,7 +97,7 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
     };
 
     cargarHorariosDisponibles();
-  }, [seleccion.fecha, seleccion.medico]);
+  }, []);
 
   //  PERSISTENCIA: Registra el turno real en la Base de Datos
   const handleConfirmar = async () => {
