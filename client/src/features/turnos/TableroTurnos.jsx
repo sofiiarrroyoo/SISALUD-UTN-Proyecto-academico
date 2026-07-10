@@ -45,10 +45,10 @@ const TableroTurnos = () => {
     }
   };
 
-  // Agregamos "pagina" al arreglo de dependencias para que recargue cuando cambies de página
+  // Recarga cuando cambia de página
   useEffect(() => {
     cargarTurnos();
-  }, [pacienteId, pagina]);
+  }, [pagina]);
 
   const handleReservar = async (turno) => {
     if (turno.estado !== 'DISPONIBLE' || reservandoId === turno.id) return;
