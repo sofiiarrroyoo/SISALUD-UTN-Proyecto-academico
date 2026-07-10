@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './PerfilPaciente.css';
+import TurnosPrevios from './components/TurnosPrevios.jsx';
 
 const PACIENTE_ID = 1;
-const TURNOS_POR_PAGINA = 9;
 
 const MESES = {
   enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5,
@@ -24,7 +24,6 @@ const PerfilPaciente = () => {
   const [turnos, setTurnos] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
-  const [paginaTurnos, setPaginaTurnos] = useState(0);
 
   const cargarDatos = async () => {
     try {
@@ -93,18 +92,6 @@ const PerfilPaciente = () => {
 
   const coberturas = paciente.plan?.coberturas ?? [];
 
-  const turnosOrdenados = [...turnos].sort((a, b) => {
-    const fa = parsearFecha(a.fecha);
-    const fb = parsearFecha(b.fecha);
-    if (!fa || !fb) return 0;
-    return fb - fa;
-  });
-  const totalPaginas = Math.ceil(turnosOrdenados.length / TURNOS_POR_PAGINA);
-  const turnosPagina = turnosOrdenados.slice(
-    paginaTurnos * TURNOS_POR_PAGINA,
-    (paginaTurnos + 1) * TURNOS_POR_PAGINA
-  );
-
   return (
     <div className="perfil-container">
       <h2 className="tablero-titulo">👤 Mi Perfil</h2>
@@ -141,58 +128,7 @@ const PerfilPaciente = () => {
         )}
       </div>
 
-      <div className="perfil-seccion">
-        <h3 className="perfil-seccion-titulo">Turnos previos</h3>
-        {turnos.length === 0 ? (
-          <div className="mensaje-vacio">No hay turnos registrados.</div>
-        ) : (
-          <>
-            <div className="turnos-grid">
-              {turnosPagina.map((turno) => (
-                <div key={turno.id} className="turno-card">
-                  <div className="turno-header">
-                    <h3 className="turno-fecha-hora">{turno.fecha} - {turno.hora} hs</h3>
-                    <span className={`turno-estado ${turno.estado ? turno.estado.toLowerCase() : ''}`}>
-                      {turno.estado || 'DISPONIBLE'}
-                    </span>
-                  </div>
-                  <div className="turno-body">
-                    <p><strong>Médico:</strong> {turno.medico ? `${turno.medico.nombre} ${turno.medico.apellido}` : 'No asignado'}</p>
-                    <p><strong>Servicio:</strong> {turno.especialidad || 'No especificado'}</p>
-                    <p><strong>Sede:</strong> {turno.sede}</p>
-                  </div>
-                  {turno.costoFinal !== undefined && (
-                    <div className="turno-costo">Costo Final: ${turno.costoFinal}</div>
-                  )}
-                </div>
-              ))}
-            </div>
-            {totalPaginas > 1 && (
-              <div className="turnos-paginacion">
-                <button
-                  className="paginacion-btn"
-                  onClick={() => setPaginaTurnos(p => p - 1)}
-                  disabled={paginaTurnos === 0}
-                  aria-label="Página anterior"
-                >
-                  &#8592;
-                </button>
-                <span className="paginacion-info">
-                  {paginaTurnos + 1} / {totalPaginas}
-                </span>
-                <button
-                  className="paginacion-btn"
-                  onClick={() => setPaginaTurnos(p => p + 1)}
-                  disabled={paginaTurnos === totalPaginas - 1}
-                  aria-label="Página siguiente"
-                >
-                  &#8594;
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      <TurnosPrevios turnos={turnos} />
     </div>
   );
 };
