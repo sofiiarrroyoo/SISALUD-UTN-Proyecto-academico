@@ -16,7 +16,7 @@ function StepBusquedaEspecialidad({ onAvanzar, onRetroceder }) {
     const fetchEspecialidades = async () => {
       try {
         setCargando(true);
-        const response = await fetch('http://localhost:3000/servicios');
+        const response = await fetch('${process.env.REACT_APP_API_URL}/servicios');
         const data = await response.json();
         setEspecialidadesDisponibles(data);
       } catch (err) {
@@ -35,7 +35,7 @@ function StepBusquedaEspecialidad({ onAvanzar, onRetroceder }) {
     setCargando(true);
 
     try {
-      const response = await fetch(`http://localhost:3000/medicos?especialidad=${especialidadStr}`);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/medicos?especialidad=${especialidadStr}`);
       const data = await response.json();
 
       const medicosFiltrados = data.filter(m =>

@@ -70,7 +70,7 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
         setCargando(true);
         setErrorServidor(null);
         
-        const response = await fetch(`http://localhost:3000/turnos?medicoId=${seleccion.medico.id}&limite=100`);
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/turnos?medicoId=${seleccion.medico.id}&limite=100`);
         if (!response.ok) throw new Error('Error al obtener los espacios de agenda del servidor');
         
         const data = await response.json();
@@ -117,7 +117,7 @@ function StepTurnos({ seleccion, onRetroceder, onReiniciar }) {
       };
 
 
-      const response = await fetch('http://localhost:3000/turnos', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/turnos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cuerpoPeticion),

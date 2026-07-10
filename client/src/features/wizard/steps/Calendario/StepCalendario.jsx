@@ -44,7 +44,7 @@ function StepCalendario({ seleccion, onAvanzar, onRetroceder }) {
 
       try {
         setCargando(true);
-        const response = await fetch(`http://localhost:3000/turnos?medicoId=${seleccion.medico.id}&limite=100`);
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/turnos?medicoId=${seleccion.medico.id}&limite=100`);
         
         if (!response.ok) throw new Error('Error al obtener la agenda');
         

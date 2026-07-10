@@ -43,7 +43,7 @@ const MisTurnos = () => {
     try {
       setCargando(true);
       setError(null);
-      const res = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}/turnos`);
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/pacientes/${PACIENTE_ID}/turnos`);
       if (!res.ok) throw new Error('Error al obtener los turnos');
       const data = await res.json();
       setTurnos(data || []);
@@ -97,7 +97,7 @@ const MisTurnos = () => {
     setCancelando(true);
     setErrorModal(null);
     try {
-      const res = await fetch(`http://localhost:3000/turnos/${turnoACancelar.id}`, {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/turnos/${turnoACancelar.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

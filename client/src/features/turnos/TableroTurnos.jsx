@@ -30,7 +30,7 @@ const TableroTurnos = () => {
     try {
       setCargando(true);
       // Le agregamos "limite" y "pagina" a la URL de tu backend
-      const response = await fetch(`http://localhost:3000/turnos?pacienteId=${pacienteId}&limite=${limite}&pagina=${pagina}`);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/turnos?pacienteId=${pacienteId}&limite=${limite}&pagina=${pagina}`);
       
       if (!response.ok) throw new Error('Error al obtener los turnos del servidor');
       const data = await response.json();
@@ -62,7 +62,7 @@ const TableroTurnos = () => {
     setReservandoId(turno.id);
 
     try {
-      const response = await fetch('http://localhost:3000/turnos', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/turnos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

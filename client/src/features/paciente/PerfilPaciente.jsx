@@ -29,12 +29,12 @@ const PerfilPaciente = () => {
     try {
       setCargando(true);
 
-      const resPaciente = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}`);
+      const resPaciente = await fetch(`${process.env.REACT_APP_API_URL}/pacientes/${PACIENTE_ID}`);
       if (!resPaciente.ok) throw new Error('Error al obtener los datos del paciente');
       const dataPaciente = await resPaciente.json();
       setPaciente(dataPaciente);
 
-      const resTurnos = await fetch(`http://localhost:3000/pacientes/${PACIENTE_ID}/turnos`);
+      const resTurnos = await fetch(`${process.env.REACT_APP_API_URL}/pacientes/${PACIENTE_ID}/turnos`);
       if (!resTurnos.ok) throw new Error('Error al obtener los turnos del paciente');
       const dataTurnos = await resTurnos.json();
       const hoy = new Date();
