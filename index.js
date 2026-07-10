@@ -12,7 +12,7 @@ import cors from "cors"
 const spec = parse(readFileSync('./docs.yaml', 'utf-8'))
 const app = express()
 
-const DB_URI = "mongodb://localhost:27017";
+const DB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/sweetmedical";
 const DB_CLIENT = await conectarDB(DB_URI)
 const appContext = buildAppContext(DB_CLIENT)
 
@@ -28,5 +28,6 @@ configureRoutes(app, appContext)
 
 //app.use('/', router)
 
-export const server = app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"));
+const PORT = process.env.PORT || 3000;
+export const server = app.listen(3000, () => console.log(`Servidor corriendo en puerto ${PORT}`));
 export { app };
