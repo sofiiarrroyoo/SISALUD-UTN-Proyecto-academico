@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './TableroTurnos.css';
+import Paginacion from '../../components/Paginacion.jsx';
+
 
 const TableroTurnos = () => {
   const [turnos, setTurnos] = useState([]);
@@ -168,30 +170,11 @@ const TableroTurnos = () => {
             })}
           </div>
 
-          {/* Controles de Paginación */}
-          {totalPaginas > 1 && (
-            <div className="paginacion-container">
-              <button 
-                className="btn-paginacion" 
-                onClick={() => setPagina(pagina - 1)} 
-                disabled={pagina === 1}
-              >
-                Anterior
-              </button>
-              
-              <span className="paginacion-info">
-                Página {pagina} de {totalPaginas}
-              </span>
-              
-              <button 
-                className="btn-paginacion" 
-                onClick={() => setPagina(pagina + 1)} 
-                disabled={pagina === totalPaginas}
-              >
-                Siguiente
-              </button>
-            </div>
-          )}
+          <Paginacion
+            pagina={pagina}
+            totalPaginas={totalPaginas}
+            onPaginaChange={setPagina}
+          />
         </>
       )}
     </div>
