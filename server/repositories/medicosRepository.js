@@ -494,9 +494,6 @@ export class MedicosRepository{
 
   async agregarTurno(turno) {
     const turnoDB = this.aTurnoDB(turno);
-
-    // Si ese mismo horario ya tiene un turno CANCELADO, reutilizamos ese documento
-    // (en vez de insertar uno nuevo) para no chocar con el índice único de medicoId+fecha+hora.
     const cancelado = await this.turnosCollection.findOne({
       medicoId: turnoDB.medicoId, fecha: turnoDB.fecha, hora: turnoDB.hora, estadoActual: Estado.CANCELADO
     });
