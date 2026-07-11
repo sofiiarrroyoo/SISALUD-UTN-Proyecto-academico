@@ -16,7 +16,8 @@ function StepBusquedaEspecialidad({ onAvanzar, onRetroceder }) {
     const fetchEspecialidades = async () => {
       try {
         setCargando(true);
-        const response = await fetch('${process.env.REACT_APP_API_URL}/servicios');
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/servicios`);
+        //const response = await fetch('${process.env.REACT_APP_API_URL}/servicios');
         const data = await response.json();
         setEspecialidadesDisponibles(data);
       } catch (err) {
