@@ -40,11 +40,11 @@ function StepBusquedaMedico({ onAvanzar, onRetroceder }) {
 
     if (busqueda.trim() !== "") {
       const timeoutId = setTimeout(() => {
-        fetchMedicos(`http://localhost:3000/medicos?nombre=${busqueda}&limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
+        fetchMedicos(`${process.env.REACT_APP_API_URL}/medicos?nombre=${busqueda}&limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
       }, 300);
       return () => clearTimeout(timeoutId);
     } else {
-      fetchMedicos(`http://localhost:3000/medicos?limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
+      fetchMedicos(`${process.env.REACT_APP_API_URL}/medicos?limite=${LIMITE_MEDICOS}&pagina=${pagina}`);
     }
   }, [busqueda, pagina]);
 

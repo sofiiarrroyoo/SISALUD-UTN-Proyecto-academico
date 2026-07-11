@@ -15,10 +15,10 @@ const Notificaciones = ({ usuarioId }) => {
     if (!usuarioId) return;
     try {
       if (!silencioso) setCargando(true);
-      const resUnread = await fetch(`http://localhost:3000/notificaciones/${usuarioId}?leidas=false`);
+      const resUnread = await fetch(`${process.env.REACT_APP_API_URL}/notificaciones/${usuarioId}?leidas=false`);
       const unreadData = await resUnread.json();
 
-      const resRead = await fetch(`http://localhost:3000/notificaciones/${usuarioId}?leidas=true`);
+      const resRead = await fetch(`${process.env.REACT_APP_API_URL}/notificaciones/${usuarioId}?leidas=true`);
       const readData = await resRead.json();
 
       setUnreadList(Array.isArray(unreadData) ? unreadData : []);
@@ -62,7 +62,7 @@ const Notificaciones = ({ usuarioId }) => {
     if (procesandoId === idNoti) return;
     setProcesandoId(idNoti);
     try {
-      const response = await fetch(`http://localhost:3000/notificaciones/${idNoti}`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/notificaciones/${idNoti}`, {
         method: 'PATCH',
       });
       if (response.ok) {
