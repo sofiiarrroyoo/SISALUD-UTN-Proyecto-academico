@@ -1,0 +1,58 @@
+/* client/src/components/headers/Header.css */
+.site-header {
+  background-color: var(--color-white);
+  display: flex;
+  justify-content: space-between; /* Título a la izquierda, usuario a la derecha */
+  align-items: center;
+  padding: 1.25rem 2rem;
+  border-bottom: 2px solid #F3F4F6;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-icon {
+  font-size: 2rem; /* El emoji de hospital bien nítido */
+}
+
+.brand-title {
+  color: var(--color-primary);
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  background-color: var(--color-bg-light); /* Fondo celeste clarito para el cartel de bienvenida */
+  padding: 0.5rem 1rem;
+  border-radius: 20px; /* Bordes redondeados tipo píldora */
+}
+
+.user-welcome {
+  color: var(--color-text-muted);
+}
+
+.user-name {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.brand-logo-img {
+  height: 45px; /* Ajusta el tamaño para que quede armónico con el texto */
+  width: auto;
+  object-fit: contain;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}

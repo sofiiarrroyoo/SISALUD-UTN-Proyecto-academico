@@ -1,0 +1,84 @@
+/* Contenedor principal */
+.step-calendario-container {
+  padding: 1rem 0;
+}
+
+.step-calendario-wrapper {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+/* Estilos base del calendario */
+.step-calendario-wrapper .react-calendar {
+  border: 1px solid #e5e7eb; /* Borde un poco más suave */
+  border-radius: 12px;
+  padding: 1rem;
+  font-family: inherit;
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); /* Sombra muy sutil para darle profundidad */
+}
+
+/* 1. Fechas NO disponibles (Grisáceos) */
+.step-calendario-wrapper .react-calendar__tile:disabled {
+  background: #f9fafb;
+  color: #9ca3af; /* Gris más oscuro para que se lean los números */
+  cursor: not-allowed;
+}
+
+/* 2. Fechas disponibles (Para reservar - Blancos) */
+.step-calendario-wrapper .fecha-disponible {
+  background: #ffffff;
+  color: #1f2937; /* Texto oscuro para buen contraste */
+  font-weight: 600;
+  border-radius: 16px;
+  border: 1px solid #141415; /* Borde súper sutil */
+  transition: all 0.2s ease;
+}
+
+/* Efecto al pasar el mouse por las fechas disponibles */
+.step-calendario-wrapper .fecha-disponible:hover:not(:disabled) {
+  background-color: #f0fdf4; /* Un tono levísimo para indicar que es clickeable */
+  border-color: #1a73e8;
+  color: #1a73e8;
+}
+
+/* 3. Fecha seleccionada (Azul) */
+.step-calendario-wrapper .react-calendar__tile--active,
+.step-calendario-wrapper .react-calendar__tile--active:enabled:focus {
+  background: #1a73e8 !important; /* Azul vibrante */
+  color: #ffffff !important; /* TEXTO BLANCO obligatorio para el contraste */
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* Otros estilos de la interfaz */
+.step-calendario-seleccion {
+  text-align: center;
+  color: #374151; /* Gris oscuro, mejor contraste que #444 */
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.step-calendario-cargando {
+  text-align: center;
+  padding: 3rem;
+  color: #1a73e8;
+}
+
+.step-calendario-error {
+  background-color: #fef2f2;
+  color: #dc2626;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.step-botones {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}

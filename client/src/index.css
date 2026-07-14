@@ -1,0 +1,73 @@
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* client/src/index.css */
+:root {
+  /* Paleta Sweet Medical (Azules y Celestes) */
+  --color-primary: #1E3A8A;
+  /* Azul Oscuro para headers y elementos de confianza */
+  --color-secondary: #3B82F6;
+  /* Celeste Vivo para botones de acción y destaques */
+  --color-bg-light: #F0F9FF;
+  /* Celeste ultra claro para fondos de secciones y tarjetas */
+  --color-text-dark: #1F2937;
+  /* Gris oscuro para textos principales (buen contraste) */
+  --color-text-muted: #4B5563;
+  /* Gris medio para textos secundarios */
+  --color-white: #FFFFFF;
+
+  /* Utilidades visuales */
+  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --radius-md: 8px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--color-white);
+  color: var(--color-text-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*SKELETONS*/
+@keyframes loadingSkeleton {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-text {
+  height: 12px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: loadingSkeleton 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.skeleton-text.short {
+  width: 40%;
+}
+
+.skeleton-text.medium {
+  width: 60%;
+}
+
+.skeleton-text.long {
+  width: 90%;
+}
+
+.skeleton-btn {
+  height: 38px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: loadingSkeleton 1.5s infinite;
+  border-radius: 8px;
+  width: 100%;
+}

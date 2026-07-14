@@ -1,0 +1,105 @@
+.perfil-container {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.perfil-seccion {
+  background-color: #ffffff;
+  border: 1px solid #e1e8ed;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.perfil-seccion p {
+  margin: 0.5rem 0;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.perfil-seccion strong {
+  color: #2c3e50;
+}
+
+.perfil-seccion-titulo {
+  color: #2980b9;
+  font-size: 1.1rem;
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #eee;
+}
+
+.perfil-coberturas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.perfil-cobertura-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: #f9fbfd;
+  border-radius: 6px;
+  border: 1px solid #e1e8ed;
+}
+
+.perfil-cobertura-item p {
+  margin: 0;
+}
+
+.perfil-especialidad {
+  text-transform: capitalize;
+  font-weight: 500;
+  color: #34495e;
+}
+
+.perfil-texto-secundario {
+  color: #7f8c8d;
+}
+
+.turnos-paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.paginacion-btn {
+  background-color: #2980b9;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.paginacion-btn:hover:not(:disabled) {
+  background-color: #1a6898;
+}
+
+.paginacion-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.paginacion-info {
+  font-size: 0.95rem;
+  color: #555;
+  min-width: 4rem;
+  text-align: center;
+}

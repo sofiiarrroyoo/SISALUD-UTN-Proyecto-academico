@@ -1,0 +1,197 @@
+/* src/features/wizard/steps/StepBusqueda.css */
+.step-busqueda-container {
+  padding: 1rem 0;
+}
+
+.step-busqueda-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.step-busqueda-input:focus {
+  border-color: #1a73e8;
+}
+
+.step-busqueda-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: none;
+  overflow-y: visible;
+  padding:0;
+  margin: 1rem 0;
+}
+@media (max-width: 600px) {
+  .step-busqueda-resultados {
+    max-height: 280px; 
+    overflow-y: auto;
+  }
+}
+
+.step-busqueda-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.step-busqueda-item:hover {
+  border-color: #1a73e8;
+  background: #f0f7ff;
+}
+
+.step-busqueda-item.seleccionado {
+  border-color: #1a73e8;
+  background: #e8f0fe;
+}
+
+.step-busqueda-item-icono {
+  font-size: 1.5rem;
+}
+
+.step-busqueda-item-nombre {
+  font-weight: 600;
+  margin: 0;
+  color: #1a1a2e;
+}
+
+.step-busqueda-item-sub {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0;
+}
+
+.step-busqueda-servicios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.step-servicio-chip {
+  padding: 0.6rem 1.2rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.step-servicio-chip:hover {
+  border-color: #1a73e8;
+  color: #1a73e8;
+}
+
+.step-servicio-chip.seleccionado {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: white;
+}
+
+.step-botones {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.btn-primario {
+  background: #1a73e8;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primario:hover {
+  background: #1557b0;
+}
+
+.btn-primario:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-secundario {
+  background: white;
+  color: #1a73e8;
+  border: 2px solid #1a73e8;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secundario:hover {
+  background: #f0f7ff;
+}
+
+.step-mensaje-vacio {
+  color: #666655;
+  padding: 1rem;
+}
+
+.step-mensaje-cargando {
+  color: #1a73e8;
+  text-align: center;
+}
+
+.step-mensaje-error {
+  color: #e74c3c;
+  font-size: 0.9rem;
+}
+
+/* --- CONTENEDORES DE SECCIONES --- */
+.step-practicas-wrapper {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background-color: #f8fafc;
+  border-radius: 8px;
+}
+
+.step-resultados-wrapper {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.step-seccion-titulo {
+  margin: 0 0 1rem 0;
+  color: #1e293b;
+}
+
+.step-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* --- CHIPS DE SERVICIOS --- */
+.step-servicio-chip {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s ease; /* Un toque de fluidez al cambiar */
+}
+
+/* Esta clase se activa dinámicamente desde React */
+.step-servicio-chip.seleccionado {
+  border: 2px solid #008BEA;
+  background-color: #e0f2fe;
+}

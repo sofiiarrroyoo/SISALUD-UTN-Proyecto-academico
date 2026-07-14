@@ -9,6 +9,6 @@ const doc = {
 
 const outputFile = './swagger-output.json'
 //const routes = ['./routes/turnosRoutes.js']
-const routes = ['./routes/router.js']
+const routes = ['./server/routes/router.js']
 
 swaggerAutogen()(outputFile, routes, doc)

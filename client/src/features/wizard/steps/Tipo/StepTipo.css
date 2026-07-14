@@ -1,0 +1,60 @@
+/* src/features/wizard/steps/StepTipo.css */
+.step-tipo-container {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.step-titulo {
+  font-size: 1.6rem;
+  color: #1a1a2e;
+  margin-bottom: 0.5rem;
+}
+
+.step-subtitulo {
+  color: #666;
+  margin-bottom: 2.5rem;
+}
+
+.step-tipo-opciones {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.step-tipo-card {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem 2.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 200px;
+}
+
+.step-tipo-card:hover {
+  border-color: #1a73e8;
+  box-shadow: 0 4px 16px rgba(26, 115, 232, 0.15);
+  transform: translateY(-2px);
+}
+
+.step-tipo-icono {
+  font-size: 2.5rem;
+}
+
+.step-tipo-card h3 {
+  font-size: 1.1rem;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.step-tipo-card p {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0;
+  text-align: center;
+}
